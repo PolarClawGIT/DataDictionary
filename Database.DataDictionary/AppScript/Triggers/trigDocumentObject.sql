@@ -1,5 +1,5 @@
 ﻿CREATE TRIGGER [AppScript].[trigDocumentObject]
-	ON [AppScript].[DocumentObject]
+	ON [AppScript].[DocumentSubject]
 	FOR DELETE, INSERT, UPDATE
 	AS
 	BEGIN

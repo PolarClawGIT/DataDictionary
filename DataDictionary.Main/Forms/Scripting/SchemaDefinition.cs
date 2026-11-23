@@ -180,7 +180,7 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 dialog.MultiSelect = true;
                 dialog.FilterScopes.AddRange(XmlBuilder.SupportedScopes());
-                dialog.BuildData(formBinding.DocumentData.Select(s => new PathItem(s.ObjectPath)));
+                dialog.BuildData(formBinding.DocumentData.Select(s => new PathItem(s.SubjectPath)));
 
                 if (dialog.ShowDialog(this) is DialogResult.OK)
                 {
@@ -188,11 +188,11 @@ namespace DataDictionary.Main.Forms.Scripting
                     foreach (INamedScopeValue item in dialog.SelectedByNamedScope())
                     {
                         if (formBinding.SchemaData.TryGetSingle(out SchemaDefinitionValue? schemaValue)
-                            && !formBinding.DocumentData.Any(w => item.Path.Equals(new PathItem(w.ObjectPath)) && item.Scope == w.ObjectScope))
+                            && !formBinding.DocumentData.Any(w => item.Path.Equals(new PathItem(w.SubjectPath)) && item.Scope == w.SubjectScope))
                         {
                             var newDocument = new SchemaDocumentValue(templateIndex, schemaIndex);
-                            newDocument.ObjectScope = item.Scope;
-                            newDocument.ObjectPath = item.Path.MemberFullPath;
+                            newDocument.SubjectScope = item.Scope;
+                            newDocument.SubjectPath = item.Path.MemberFullPath;
                             newDocument.DataFileName = String.Concat(schemaValue.FilePrefix, item.Path.Member, schemaValue.FileSuffix, ".", schemaValue.FileExtension);
 
                             formBinding.DocumentData.Add(newDocument);

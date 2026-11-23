@@ -5,11 +5,11 @@ using System.Text;
 namespace DataDictionary.DataLayer.AppScript
 {
     /// <summary>
-    /// Static class containing constants related to the Document Object database operations.
+    /// Static class containing constants related to the Document Subject database operations.
     /// </summary>
-    static class DocumentObject
+    static class DocumentSubject
     {
-        static readonly DatabaseNaming dataObject = new DatabaseNaming(typeof(DocumentObject));
+        static readonly DatabaseNaming dataObject = new DatabaseNaming(typeof(DocumentSubject));
 
         /// <summary>
         /// Stored procedure to retrieve an DocumentObject.

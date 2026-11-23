@@ -38,16 +38,16 @@
             TableLayoutPanel transformLayout;
             templateTitleData = new DataDictionary.Main.Controls.TextBoxData();
             documentTitleData = new DataDictionary.Main.Controls.TextBoxData();
-            objectTab = new TabPage();
-            objectPathData = new DataDictionary.Main.Controls.SelectTextBoxData();
-            objectScopeData = new DataDictionary.Main.Controls.ComboBoxData();
-            objectToolStrip = new ToolStrip();
-            objectAddCommand = new ToolStripButton();
-            objectDeleteCommand = new ToolStripButton();
-            objectData = new DataGridView();
-            objectScopeColumn = new DataGridViewComboBoxColumn();
-            objectPathColumn = new DataGridViewTextBoxColumn();
-            isObjectInModelData = new CheckBox();
+            subjectTab = new TabPage();
+            subjectPathData = new DataDictionary.Main.Controls.SelectTextBoxData();
+            subjectScopeData = new DataDictionary.Main.Controls.ComboBoxData();
+            subjectToolStrip = new ToolStrip();
+            subjectAddCommand = new ToolStripButton();
+            subjectDeleteCommand = new ToolStripButton();
+            subjectData = new DataGridView();
+            subjectScopeColumn = new DataGridViewComboBoxColumn();
+            subjectPathColumn = new DataGridViewTextBoxColumn();
+            isInModelData = new CheckBox();
             includeObjectData = new CheckBox();
             schemaTab = new TabPage();
             schemaIdData = new DataDictionary.Main.Controls.ComboBoxData();
@@ -83,7 +83,7 @@
             bindingOther = new BindingSource(components);
             saveFileDialog = new SaveFileDialog();
             openFileDialog = new OpenFileDialog();
-            bindingObject = new BindingSource(components);
+            bindingSubject = new BindingSource(components);
             documentLayout = new TableLayoutPanel();
             documentTabs = new TabControl();
             objectLayout = new TableLayoutPanel();
@@ -92,10 +92,10 @@
             transformLayout = new TableLayoutPanel();
             documentLayout.SuspendLayout();
             documentTabs.SuspendLayout();
-            objectTab.SuspendLayout();
+            subjectTab.SuspendLayout();
             objectLayout.SuspendLayout();
-            objectToolStrip.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)objectData).BeginInit();
+            subjectToolStrip.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)subjectData).BeginInit();
             objectOptionLayout.SuspendLayout();
             schemaTab.SuspendLayout();
             schemaTabLayout.SuspendLayout();
@@ -112,7 +112,7 @@
             ((System.ComponentModel.ISupportInitialize)bindingDocument).BeginInit();
             ((System.ComponentModel.ISupportInitialize)errorProvider).BeginInit();
             ((System.ComponentModel.ISupportInitialize)bindingOther).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)bindingObject).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)bindingSubject).BeginInit();
             SuspendLayout();
             // 
             // documentLayout
@@ -160,7 +160,7 @@
             // 
             // documentTabs
             // 
-            documentTabs.Controls.Add(objectTab);
+            documentTabs.Controls.Add(subjectTab);
             documentTabs.Controls.Add(schemaTab);
             documentTabs.Controls.Add(transformTab);
             documentTabs.Controls.Add(scriptTab);
@@ -171,26 +171,26 @@
             documentTabs.Size = new Size(536, 559);
             documentTabs.TabIndex = 2;
             // 
-            // objectTab
+            // subjectTab
             // 
-            objectTab.BackColor = SystemColors.Control;
-            objectTab.Controls.Add(objectLayout);
-            objectTab.Location = new Point(4, 24);
-            objectTab.Name = "objectTab";
-            objectTab.Padding = new Padding(3);
-            objectTab.Size = new Size(528, 531);
-            objectTab.TabIndex = 3;
-            objectTab.Text = "Object selection (input)";
+            subjectTab.BackColor = SystemColors.Control;
+            subjectTab.Controls.Add(objectLayout);
+            subjectTab.Location = new Point(4, 24);
+            subjectTab.Name = "subjectTab";
+            subjectTab.Padding = new Padding(3);
+            subjectTab.Size = new Size(528, 531);
+            subjectTab.TabIndex = 3;
+            subjectTab.Text = "Subject (input)";
             // 
             // objectLayout
             // 
             objectLayout.ColumnCount = 2;
             objectLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             objectLayout.ColumnStyles.Add(new ColumnStyle());
-            objectLayout.Controls.Add(objectPathData, 0, 3);
-            objectLayout.Controls.Add(objectScopeData, 0, 2);
-            objectLayout.Controls.Add(objectToolStrip, 0, 0);
-            objectLayout.Controls.Add(objectData, 0, 1);
+            objectLayout.Controls.Add(subjectPathData, 0, 3);
+            objectLayout.Controls.Add(subjectScopeData, 0, 2);
+            objectLayout.Controls.Add(subjectToolStrip, 0, 0);
+            objectLayout.Controls.Add(subjectData, 0, 1);
             objectLayout.Controls.Add(objectOptionLayout, 1, 2);
             objectLayout.Dock = DockStyle.Fill;
             objectLayout.Location = new Point(3, 3);
@@ -203,100 +203,102 @@
             objectLayout.Size = new Size(522, 525);
             objectLayout.TabIndex = 0;
             // 
-            // objectPathData
+            // subjectPathData
             // 
-            objectPathData.AutoSize = true;
-            objectPathData.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            objectLayout.SetColumnSpan(objectPathData, 2);
-            objectPathData.Dock = DockStyle.Fill;
-            objectPathData.HeaderText = "Object";
-            objectPathData.Location = new Point(3, 478);
-            objectPathData.Name = "objectPathData";
-            objectPathData.ReadOnly = false;
-            objectPathData.SelectIcon = (Image)resources.GetObject("objectPathData.SelectIcon");
-            objectPathData.Size = new Size(516, 44);
-            objectPathData.TabIndex = 9;
-            objectPathData.SelectCommand += ObjectPathData_SelectCommand;
+            subjectPathData.AutoSize = true;
+            subjectPathData.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            objectLayout.SetColumnSpan(subjectPathData, 2);
+            subjectPathData.Dock = DockStyle.Fill;
+            subjectPathData.HeaderText = "Subject Path";
+            subjectPathData.Location = new Point(3, 478);
+            subjectPathData.Name = "subjectPathData";
+            subjectPathData.ReadOnly = false;
+            subjectPathData.SelectIcon = (Image)resources.GetObject("subjectPathData.SelectIcon");
+            subjectPathData.Size = new Size(516, 44);
+            subjectPathData.TabIndex = 9;
+            subjectPathData.SelectCommand += SubjectPathData_SelectCommand;
             // 
-            // objectScopeData
+            // subjectScopeData
             // 
-            objectScopeData.AutoSize = true;
-            objectScopeData.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            objectScopeData.Dock = DockStyle.Fill;
-            objectScopeData.DropDownStyle = ComboBoxStyle.DropDownList;
-            objectScopeData.HeaderText = "Object Scope";
-            objectScopeData.Location = new Point(3, 422);
-            objectScopeData.Name = "objectScopeData";
-            objectScopeData.ReadOnly = false;
-            objectScopeData.Size = new Size(396, 50);
-            objectScopeData.TabIndex = 2;
+            subjectScopeData.AutoSize = true;
+            subjectScopeData.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            subjectScopeData.Dock = DockStyle.Fill;
+            subjectScopeData.DropDownStyle = ComboBoxStyle.DropDownList;
+            subjectScopeData.HeaderText = "Subject Scope";
+            subjectScopeData.Location = new Point(3, 422);
+            subjectScopeData.Name = "subjectScopeData";
+            subjectScopeData.ReadOnly = false;
+            subjectScopeData.Size = new Size(396, 50);
+            subjectScopeData.TabIndex = 2;
             // 
-            // objectToolStrip
+            // subjectToolStrip
             // 
-            objectLayout.SetColumnSpan(objectToolStrip, 2);
-            objectToolStrip.Items.AddRange(new ToolStripItem[] { objectAddCommand, objectDeleteCommand });
-            objectToolStrip.Location = new Point(0, 0);
-            objectToolStrip.Name = "objectToolStrip";
-            objectToolStrip.Size = new Size(522, 25);
-            objectToolStrip.TabIndex = 0;
-            objectToolStrip.Text = "Open Tools";
+            objectLayout.SetColumnSpan(subjectToolStrip, 2);
+            subjectToolStrip.Items.AddRange(new ToolStripItem[] { subjectAddCommand, subjectDeleteCommand });
+            subjectToolStrip.Location = new Point(0, 0);
+            subjectToolStrip.Name = "subjectToolStrip";
+            subjectToolStrip.Size = new Size(522, 25);
+            subjectToolStrip.TabIndex = 0;
+            subjectToolStrip.Text = "Open Tools";
             // 
-            // objectAddCommand
+            // subjectAddCommand
             // 
-            objectAddCommand.DisplayStyle = ToolStripItemDisplayStyle.Image;
-            objectAddCommand.Image = (Image)resources.GetObject("objectAddCommand.Image");
-            objectAddCommand.ImageTransparentColor = Color.Magenta;
-            objectAddCommand.Name = "objectAddCommand";
-            objectAddCommand.Size = new Size(23, 22);
-            objectAddCommand.Text = "Object Add";
-            objectAddCommand.Click += ObjectAddCommand_Click;
+            subjectAddCommand.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            subjectAddCommand.Image = (Image)resources.GetObject("subjectAddCommand.Image");
+            subjectAddCommand.ImageTransparentColor = Color.Magenta;
+            subjectAddCommand.Name = "subjectAddCommand";
+            subjectAddCommand.Size = new Size(23, 22);
+            subjectAddCommand.Text = "Object Add";
+            subjectAddCommand.Click += SubjectAddCommand_Click;
             // 
-            // objectDeleteCommand
+            // subjectDeleteCommand
             // 
-            objectDeleteCommand.DisplayStyle = ToolStripItemDisplayStyle.Image;
-            objectDeleteCommand.Image = (Image)resources.GetObject("objectDeleteCommand.Image");
-            objectDeleteCommand.ImageTransparentColor = Color.Magenta;
-            objectDeleteCommand.Name = "objectDeleteCommand";
-            objectDeleteCommand.Size = new Size(23, 22);
-            objectDeleteCommand.Text = "Object Delete";
-            objectDeleteCommand.Click += ObjectDeleteCommand_Click;
+            subjectDeleteCommand.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            subjectDeleteCommand.Image = (Image)resources.GetObject("subjectDeleteCommand.Image");
+            subjectDeleteCommand.ImageTransparentColor = Color.Magenta;
+            subjectDeleteCommand.Name = "subjectDeleteCommand";
+            subjectDeleteCommand.Size = new Size(23, 22);
+            subjectDeleteCommand.Text = "Object Delete";
+            subjectDeleteCommand.Click += SubjectDeleteCommand_Click;
             // 
-            // objectData
+            // subjectData
             // 
-            objectData.AllowUserToAddRows = false;
-            objectData.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            objectData.Columns.AddRange(new DataGridViewColumn[] { objectScopeColumn, objectPathColumn });
-            objectLayout.SetColumnSpan(objectData, 2);
-            objectData.Dock = DockStyle.Fill;
-            objectData.Location = new Point(3, 28);
-            objectData.Name = "objectData";
-            objectData.ReadOnly = true;
-            objectData.Size = new Size(516, 388);
-            objectData.TabIndex = 1;
+            subjectData.AllowUserToAddRows = false;
+            subjectData.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            subjectData.Columns.AddRange(new DataGridViewColumn[] { subjectScopeColumn, subjectPathColumn });
+            objectLayout.SetColumnSpan(subjectData, 2);
+            subjectData.Dock = DockStyle.Fill;
+            subjectData.Location = new Point(3, 28);
+            subjectData.Name = "subjectData";
+            subjectData.ReadOnly = true;
+            subjectData.Size = new Size(516, 388);
+            subjectData.TabIndex = 1;
             // 
-            // objectScopeColumn
+            // subjectScopeColumn
             // 
-            objectScopeColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            objectScopeColumn.FillWeight = 70F;
-            objectScopeColumn.HeaderText = "Object Scope";
-            objectScopeColumn.Name = "objectScopeColumn";
-            objectScopeColumn.ReadOnly = true;
-            objectScopeColumn.Resizable = DataGridViewTriState.True;
-            objectScopeColumn.SortMode = DataGridViewColumnSortMode.Automatic;
+            subjectScopeColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            subjectScopeColumn.DataPropertyName = "SubjectScope";
+            subjectScopeColumn.FillWeight = 70F;
+            subjectScopeColumn.HeaderText = "Subject Scope";
+            subjectScopeColumn.Name = "subjectScopeColumn";
+            subjectScopeColumn.ReadOnly = true;
+            subjectScopeColumn.Resizable = DataGridViewTriState.True;
+            subjectScopeColumn.SortMode = DataGridViewColumnSortMode.Automatic;
             // 
-            // objectPathColumn
+            // subjectPathColumn
             // 
-            objectPathColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            objectPathColumn.HeaderText = "Object Path";
-            objectPathColumn.Name = "objectPathColumn";
-            objectPathColumn.ReadOnly = true;
+            subjectPathColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            subjectPathColumn.DataPropertyName = "SubjectPath";
+            subjectPathColumn.HeaderText = "Subject Path";
+            subjectPathColumn.Name = "subjectPathColumn";
+            subjectPathColumn.ReadOnly = true;
             // 
             // objectOptionLayout
             // 
             objectOptionLayout.AutoSize = true;
             objectOptionLayout.ColumnCount = 1;
             objectOptionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            objectOptionLayout.Controls.Add(isObjectInModelData, 0, 0);
+            objectOptionLayout.Controls.Add(isInModelData, 0, 0);
             objectOptionLayout.Controls.Add(includeObjectData, 0, 1);
             objectOptionLayout.Dock = DockStyle.Fill;
             objectOptionLayout.Location = new Point(405, 422);
@@ -307,16 +309,16 @@
             objectOptionLayout.Size = new Size(114, 50);
             objectOptionLayout.TabIndex = 10;
             // 
-            // isObjectInModelData
+            // isInModelData
             // 
-            isObjectInModelData.AutoSize = true;
-            isObjectInModelData.Enabled = false;
-            isObjectInModelData.Location = new Point(3, 3);
-            isObjectInModelData.Name = "isObjectInModelData";
-            isObjectInModelData.Size = new Size(73, 19);
-            isObjectInModelData.TabIndex = 8;
-            isObjectInModelData.Text = "In Model";
-            isObjectInModelData.UseVisualStyleBackColor = true;
+            isInModelData.AutoSize = true;
+            isInModelData.Enabled = false;
+            isInModelData.Location = new Point(3, 3);
+            isInModelData.Name = "isInModelData";
+            isInModelData.Size = new Size(73, 19);
+            isInModelData.TabIndex = 8;
+            isInModelData.Text = "In Model";
+            isInModelData.UseVisualStyleBackColor = true;
             // 
             // includeObjectData
             // 
@@ -705,12 +707,12 @@
             documentLayout.ResumeLayout(false);
             documentLayout.PerformLayout();
             documentTabs.ResumeLayout(false);
-            objectTab.ResumeLayout(false);
+            subjectTab.ResumeLayout(false);
             objectLayout.ResumeLayout(false);
             objectLayout.PerformLayout();
-            objectToolStrip.ResumeLayout(false);
-            objectToolStrip.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)objectData).EndInit();
+            subjectToolStrip.ResumeLayout(false);
+            subjectToolStrip.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)subjectData).EndInit();
             objectOptionLayout.ResumeLayout(false);
             objectOptionLayout.PerformLayout();
             schemaTab.ResumeLayout(false);
@@ -734,7 +736,7 @@
             ((System.ComponentModel.ISupportInitialize)bindingDocument).EndInit();
             ((System.ComponentModel.ISupportInitialize)errorProvider).EndInit();
             ((System.ComponentModel.ISupportInitialize)bindingOther).EndInit();
-            ((System.ComponentModel.ISupportInitialize)bindingObject).EndInit();
+            ((System.ComponentModel.ISupportInitialize)bindingSubject).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -782,17 +784,17 @@
         private BindingSource bindingOther;
         private SaveFileDialog saveFileDialog;
         private OpenFileDialog openFileDialog;
-        private TabPage objectTab;
-        private ToolStrip objectToolStrip;
-        private DataGridView objectData;
-        private BindingSource bindingObject;
-        private Controls.SelectTextBoxData objectPathData;
-        private CheckBox isObjectInModelData;
-        private Controls.ComboBoxData objectScopeData;
-        private ToolStripButton objectAddCommand;
-        private ToolStripButton objectDeleteCommand;
+        private TabPage subjectTab;
+        private ToolStrip subjectToolStrip;
+        private DataGridView subjectData;
+        private BindingSource bindingSubject;
+        private Controls.SelectTextBoxData subjectPathData;
+        private CheckBox isInModelData;
+        private Controls.ComboBoxData subjectScopeData;
+        private ToolStripButton subjectAddCommand;
+        private ToolStripButton subjectDeleteCommand;
         private CheckBox includeObjectData;
-        private DataGridViewComboBoxColumn objectScopeColumn;
-        private DataGridViewTextBoxColumn objectPathColumn;
+        private DataGridViewComboBoxColumn subjectScopeColumn;
+        private DataGridViewTextBoxColumn subjectPathColumn;
     }
 }

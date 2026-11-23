@@ -76,8 +76,8 @@ namespace DataDictionary.Main.Forms.Scripting
                 formBinding.SchemaData.AddBinding(localPathData, e => e.InitialDirectory);
 
                 ScopeNameList.Load(objectScopeData, XmlBuilder.SupportedScopes());
-                formBinding.DocumentData.AddBinding(objectScopeData, e => e.ObjectScope, ScopeNameList.NullValue);
-                formBinding.DocumentData.AddBinding(objectPathData, e => e.ObjectPath);
+                formBinding.DocumentData.AddBinding(objectScopeData, e => e.SubjectScope, ScopeNameList.NullValue);
+                formBinding.DocumentData.AddBinding(objectPathData, e => e.SubjectPath);
                 formBinding.DocumentData.AddBinding(schemaFileNameData, e => e.DataFileName);
                 formBinding.DocumentData.AddBinding(documentContentData, e => e.FileContent);
 
@@ -147,13 +147,13 @@ namespace DataDictionary.Main.Forms.Scripting
                     dialog.MultiSelect = false;
                     dialog.FilterScopes.AddRange(XmlBuilder.SupportedScopes());
 
-                    dialog.BuildData(new List<PathItem>() { new PathItem(fileValue.ObjectPath) });
+                    dialog.BuildData(new List<PathItem>() { new PathItem(fileValue.SubjectPath) });
 
                     if (dialog.ShowDialog(this) is DialogResult.OK
                         && dialog.SelectedByNamedScope().TryGetSingle(out INamedScopeValue? selected))
                     {
-                        fileValue.ObjectPath = selected.Path.MemberFullPath;
-                        fileValue.ObjectScope = selected.Scope;
+                        fileValue.SubjectPath = selected.Path.MemberFullPath;
+                        fileValue.SubjectScope = selected.Scope;
 
                         if (formBinding.SchemaData.TryGetSingle(out SchemaDefinitionValue? schemaValue))
                         {

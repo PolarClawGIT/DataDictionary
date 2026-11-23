@@ -55,7 +55,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <summary>
         /// The Objects of the templates
         /// </summary>
-        IDocumentObjectData DocumentObjects { get; }
+        IDocumentSubjectData DocumentSubjects { get; }
 
         /// <summary>
         /// List of <b>default</b> XmlBuilders supported by the application.
@@ -160,8 +160,8 @@ namespace DataDictionary.BusinessLayer.AppScripting
         DocumentData documentValues;
 
         /// <inheritdoc/>
-        public IDocumentObjectData DocumentObjects { get { return objectValues; } }
-        DocumentObjectData objectValues;
+        public IDocumentSubjectData DocumentSubjects { get { return subjectValues; } }
+        DocumentSubjectData subjectValues;
 
         /// <inheritdoc/>
         public IEnumerable<XmlBuilder> XmlBuilders { get { return xmlBuilderValues; } }
@@ -176,7 +176,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             transformValues = new TransformData();
             transformDocumentValues = new TransformDocumentData();
             documentValues = new DocumentData();
-            objectValues = new DocumentObjectData();
+            subjectValues = new DocumentSubjectData();
         }
 
         /// <inheritdoc/>
@@ -204,7 +204,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(factory.CreateLoad(transformValues, (IModelKey)dataKey));
             work.AddRange(factory.CreateLoad(transformDocumentValues, (IModelKey)dataKey));
             work.AddRange(factory.CreateLoad(documentValues, (IModelKey)dataKey));
-            work.AddRange(factory.CreateLoad(objectValues, (IModelKey)dataKey));
+            work.AddRange(factory.CreateLoad(subjectValues, (IModelKey)dataKey));
             return work;
         }
 
@@ -219,7 +219,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(factory.CreateLoad(transformValues, (IModelKey)dataKey, asOfUtcDate));
             work.AddRange(factory.CreateLoad(transformDocumentValues, (IModelKey)dataKey, asOfUtcDate));
             work.AddRange(factory.CreateLoad(documentValues, (IModelKey)dataKey, asOfUtcDate));
-            work.AddRange(factory.CreateLoad(objectValues, (IModelKey)dataKey, asOfUtcDate));
+            work.AddRange(factory.CreateLoad(subjectValues, (IModelKey)dataKey, asOfUtcDate));
             return work;
         }
 
@@ -234,7 +234,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(factory.CreateLoad(transformValues, (ITemplateKey)dataKey));
             work.AddRange(factory.CreateLoad(transformDocumentValues, (ITemplateKey)dataKey));
             work.AddRange(factory.CreateLoad(documentValues, (ITemplateKey)dataKey));
-            work.AddRange(factory.CreateLoad(objectValues, (ITemplateKey)dataKey));
+            work.AddRange(factory.CreateLoad(subjectValues, (ITemplateKey)dataKey));
             return work;
         }
 
@@ -249,7 +249,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(factory.CreateLoad(transformValues, (ITemplateKey)dataKey, asOfUtcDate));
             work.AddRange(factory.CreateLoad(transformDocumentValues, (ITemplateKey)dataKey, asOfUtcDate));
             work.AddRange(factory.CreateLoad(documentValues, (ITemplateKey)dataKey, asOfUtcDate));
-            work.AddRange(factory.CreateLoad(objectValues, (ITemplateKey)dataKey, asOfUtcDate));
+            work.AddRange(factory.CreateLoad(subjectValues, (ITemplateKey)dataKey, asOfUtcDate));
             return work;
         }
 
@@ -264,7 +264,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(factory.CreateSave(transformValues, (ITemplateKey)dataKey));
             work.AddRange(factory.CreateSave(transformDocumentValues, (ITemplateKey)dataKey));
             work.AddRange(factory.CreateSave(documentValues, (ITemplateKey)dataKey));
-            work.AddRange(factory.CreateSave(objectValues, (ITemplateKey)dataKey));
+            work.AddRange(factory.CreateSave(subjectValues, (ITemplateKey)dataKey));
             return work;
         }
 
@@ -279,7 +279,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(factory.CreateSave(transformValues, (IModelKey)dataKey));
             work.AddRange(factory.CreateSave(transformDocumentValues, (IModelKey)dataKey));
             work.AddRange(factory.CreateSave(documentValues, (IModelKey)dataKey));
-            work.AddRange(factory.CreateSave(objectValues, (IModelKey)dataKey));
+            work.AddRange(factory.CreateSave(subjectValues, (IModelKey)dataKey));
             return work;
         }
 
@@ -293,7 +293,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(transformValues.Delete(dataKey));
             work.AddRange(transformDocumentValues.Delete(dataKey));
             work.AddRange(documentValues.Delete(dataKey));
-            work.AddRange(objectValues.Delete(dataKey));
+            work.AddRange(subjectValues.Delete(dataKey));
             return work;
         }
 
@@ -308,7 +308,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(transformValues.Delete());
             work.AddRange(transformDocumentValues.Delete());
             work.AddRange(documentValues.Delete());
-            work.AddRange(objectValues.Delete());
+            work.AddRange(subjectValues.Delete());
             return work;
         }
 
@@ -327,7 +327,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             transformValues.Remove(dataKey);
             transformDocumentValues.Remove(dataKey);
             documentValues.Remove(dataKey);
-            objectValues.Remove(dataKey);
+            subjectValues.Remove(dataKey);
         }
 
         /// <inheritdoc/>
@@ -341,7 +341,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             transformValues.Clear();
             transformDocumentValues.Clear();
             documentValues.Clear();
-            objectValues.Clear();
+            subjectValues.Clear();
         }
 
         /// <inheritdoc/>
@@ -377,7 +377,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             result.Add(transformValues.ToDataTable());
             result.Add(transformDocumentValues.ToDataTable());
             result.Add(documentValues.ToDataTable());
-            result.Add(objectValues.ToDataTable());
+            result.Add(subjectValues.ToDataTable());
 
             return result;
         }
@@ -392,7 +392,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             transformValues.Load(source);
             transformDocumentValues.Load(source);
             documentValues.Load(source);
-            objectValues.Load(source);
+            subjectValues.Load(source);
         }
 
         /// <summary>

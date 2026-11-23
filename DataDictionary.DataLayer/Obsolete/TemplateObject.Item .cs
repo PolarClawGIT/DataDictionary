@@ -1,9 +1,12 @@
-﻿namespace DataDictionary.DataLayer.AppScript
+﻿using DataDictionary.DataLayer.AppScript;
+
+namespace DataDictionary.DataLayer.Obsolete
 {
     /// <summary>
     /// Interface for the Scripting TemplateObject
     /// </summary>
-    public interface ITemplateObjectItem : ITemplateKey, ITemplateObjectKey
+    [Obsolete("Merged to Schema Document")]
+    public interface ITemplateObjectItem : ITemplateKey, IDocumentSubjectKey
     {
         /// <summary>
         /// Do not include the matching Object in the results.

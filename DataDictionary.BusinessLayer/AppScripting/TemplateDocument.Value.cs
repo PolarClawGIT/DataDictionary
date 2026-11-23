@@ -12,7 +12,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
     /// <inheritdoc/>
     [Obsolete]
     public interface ITemplateDocumentValue : ITemplateDocumentItem,
-        IDocumentIndex, ITemplateIndex, ISchemaDefinitionIndex, ITransformIndex, ITemplateObjectIndex,
+        IDocumentIndex, ITemplateIndex, ISchemaDefinitionIndex, ITransformIndex, IDocumentSubjectIndex,
         IScopeType, ITemporal
     { }
 

@@ -1,7 +1,7 @@
-﻿CREATE PROCEDURE [AppScript].[procSetDocumentObject]
+﻿CREATE PROCEDURE [AppScript].[procSetDocumentSubject]
 		@ModelId UniqueIdentifier = Null,
 		@TemplateId UniqueIdentifier = Null,
-		@Data [AppScript].[udttDocumentObject] ReadOnly
+		@Data [AppScript].[udttDocumentSubject] ReadOnly
 AS
 -- Transaction Handling
 Declare	@TRN_IsNewTran Bit = 0 -- Indicates that the stored procedure started the transaction. Used to handle nested Transactions
@@ -47,13 +47,13 @@ Begin Try
 				([IsExcluded] = 1 Or [KeepOrphaned] = 1)),
 	[Data] As (
 		Select	IsNull(D.[TemplateId], @TemplateId) As [TemplateId],
-				D.[ObjectScope],
+				D.[SubjectScope] As [ObjectScope],
 				P.[QualifiedName] As [ObjectPath]
 		From	@Data D
-				Cross Apply [AppGeneral].[funcParseName](D.[ObjectPath]) P
+				Cross Apply [AppGeneral].[funcParseName](D.[SubjectPath]) P
 		Where	P.[IsBase] = 1 And
-				D.[ObjectPath] is Not Null And
-				D.[ObjectScope] is Not Null),
+				D.[SubjectPath] is Not Null And
+				D.[SubjectScope] is Not Null),
 	[Combine] As (
 		Select	[TemplateId],
 				[ObjectScope],
@@ -101,10 +101,10 @@ Begin Try
 			Left Join [AppScript].[TemplateModel] M
 			On	D.[TemplateId] = M.[TemplateId] And
 				@ModelId = M.[ModelId]
-			Cross Apply  [AppGeneral].[funcParseName](D.[ObjectPath]) P
+			Cross Apply  [AppGeneral].[funcParseName](D.[SubjectPath]) P
 			Left Join @Objects O
 			On	IsNull(D.[TemplateId], @TemplateId) = O.[TemplateId] And
-				D.[ObjectScope] = O.[ObjectScope] And
+				D.[SubjectScope] = O.[ObjectScope] And
 				P.[QualifiedName] = O.[ObjectPath]
 			Cross Apply (
 				Select	Coalesce(D.[DocumentId], NewId()) As [DocumentId]) X
@@ -118,8 +118,8 @@ Begin Try
 	-- Apply Changes
 	Exec [AppScript].[procSetTemplateObject] @ModelId = @ModelId, @TemplateId = @TemplateId, @Data = @Objects
 
-	Delete From [AppScript].[DocumentObject]
-	From	[AppScript].[DocumentObject] T
+	Delete From [AppScript].[DocumentSubject]
+	From	[AppScript].[DocumentSubject] T
 			Inner Join [AppScript].[Document] P
 			On	T.[DocumentId] = P.[DocumentId]
 			Left Join @Values S
@@ -135,13 +135,13 @@ Begin Try
 				Where	[ModelId] = @ModelId))
 	Print FormatMessage ('Delete [AppScript].[DocumentObject]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
 
-	Insert Into [AppScript].[DocumentObject] (
+	Insert Into [AppScript].[DocumentSubject] (
 			[DocumentId],
 			[ObjectId])
 	Select	S.[DocumentId],
 			S.[ObjectId]
 	From	@Values S
-			Left Join [AppScript].[DocumentObject] T
+			Left Join [AppScript].[DocumentSubject] T
 			On	S.[DocumentId] = T.[DocumentId] And
 				S.[ObjectId] = T.[ObjectId]
 			Cross Apply [AppSecurity].[funcScriptingAuthorization](S.[TemplateId], 1)

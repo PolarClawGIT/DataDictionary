@@ -11,17 +11,17 @@ using Toolbox.Threading;
 namespace DataDictionary.BusinessLayer.AppScripting
 {
     /// <summary>
-    /// Interface component for the Scripting Document
+    /// Interface component for the Scripting Document Subject
     /// </summary>
-    public interface IDocumentObjectData :
-        IBindingData<DocumentObjectValue>,
+    public interface IDocumentSubjectData :
+        IBindingData<DocumentSubjectValue>,
         IGetTemporal<IModelIndex>, IGetTemporal<ITemplateIndex>,
         ILoadData, ILoadData<IModelIndex>, ISaveData<IModelIndex>,
         ILoadData<ITemplateIndex>, ISaveData<ITemplateIndex>,
         IDeleteData, IRemoveData<IDocumentIndex>
     { }
 
-    class DocumentObjectData : DocumentObjectCollection<DocumentObjectValue>, IDocumentObjectData
+    class DocumentSubjectData : DocumentObjectCollection<DocumentSubjectValue>, IDocumentSubjectData
     {
         /// <inheritdoc/>
         public IReadOnlyList<WorkItem> Load(IDatabaseWork factory)

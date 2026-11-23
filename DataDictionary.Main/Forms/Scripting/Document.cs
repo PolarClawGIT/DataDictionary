@@ -50,7 +50,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 schemaBinding: bindingSchema,
                 transformBinding: bindingTransform,
                 documentBinding: bindingDocument,
-                objectBinding: bindingObject,
+                subjectBinding: bindingSubject,
                 otherBinding: bindingOther);
 
             SetRowState(bindingDocument);
@@ -59,9 +59,9 @@ namespace DataDictionary.Main.Forms.Scripting
 
             SetCommand(ButtonType.Delete);
 
-            objectAddCommand.Image = ScopeType.ModelObject.GetImage(ButtonType.Add);
-            objectDeleteCommand.Image = ScopeType.ModelObject.GetImage(ButtonType.Delete);
-            objectPathData.SelectIcon = ScopeType.ModelObject.GetImage(ButtonType.Select);
+            subjectAddCommand.Image = ScopeType.ModelObject.GetImage(ButtonType.Add);
+            subjectDeleteCommand.Image = ScopeType.ModelObject.GetImage(ButtonType.Delete);
+            subjectPathData.SelectIcon = ScopeType.ModelObject.GetImage(ButtonType.Select);
 
             schemaOpenCommand.Image = ScopeType.ScriptingSchema.GetImage(ButtonType.Open);
             schemaBuildCommand.Image = ScopeType.ScriptingSchema.GetImage(ButtonType.Export);
@@ -114,13 +114,13 @@ namespace DataDictionary.Main.Forms.Scripting
                 formBinding.DocumentData.AddBinding(documentTitleData, e => e.DocumentTitle);
 
                 // Object tab (Input)
-                ScopeNameList.Load(objectScopeColumn, XmlBuilder.SupportedScopes());
-                ScopeNameList.Load(objectScopeData, XmlBuilder.SupportedScopes());
+                ScopeNameList.Load(subjectScopeColumn, XmlBuilder.SupportedScopes());
+                ScopeNameList.Load(subjectScopeData, XmlBuilder.SupportedScopes());
 
-                formBinding.ObjectData.AddBinding(objectData);
-                formBinding.ObjectData.AddBinding(objectScopeData, e => e.ObjectScope, ScopeNameList.NullValue);
-                formBinding.ObjectData.AddBinding(objectPathData, e => e.ObjectPath);
-                formBinding.OtherData.AddBinding(isObjectInModelData, e => e.IsObjectInModel);
+                formBinding.SubjectData.AddBinding(subjectData);
+                formBinding.SubjectData.AddBinding(subjectScopeData, e => e.SubjectScope, ScopeNameList.NullValue);
+                formBinding.SubjectData.AddBinding(subjectPathData, e => e.SubjectPath);
+                formBinding.OtherData.AddBinding(isInModelData, e => e.IsObjectInModel);
 
                 // Schema Tab (Input)
                 SchemaDefinitionList.Load(schemaIdData, formBinding.SchemaData.AsBindingList());
@@ -193,7 +193,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 if (key.HasValue)
                 {
                     formBinding.SchemaData.TrySetCurrent(w => key.Equals(w));
-                    objectPathData.ValidateChildren();
+                    subjectPathData.ValidateChildren();
                 }
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur
@@ -220,22 +220,22 @@ namespace DataDictionary.Main.Forms.Scripting
         }
 
 
-        private void ObjectPathData_SelectCommand(object sender, EventArgs e)
+        private void SubjectPathData_SelectCommand(object sender, EventArgs e)
         {
             if (bindingDocument is not null
-                && formBinding.ObjectData.TryGetCurrent(out DocumentObjectValue? value))
+                && formBinding.SubjectData.TryGetCurrent(out DocumentSubjectValue? subject))
             {
                 using (SelectionDialog dialog = new SelectionDialog(this))
                 {
                     dialog.FilterScopes.AddRange(XmlBuilder.SupportedScopes());
 
-                    dialog.BuildData(formBinding.ObjectData.Select(s => new PathIndex(new TemplateObjectIndex(s))));
+                    dialog.BuildData(formBinding.SubjectData.Select(s => new PathIndex(new DocumentSubjectIndex(s))));
 
                     if (dialog.ShowDialog(this) is DialogResult.OK)
                     {
                         foreach (INamedScopeValue item in dialog.SelectedByNamedScope())
                         {
-                            if(value.ObjectScope is ScopeType.Null
+                            if(subject.SubjectScope is ScopeType.Null
                                 && formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                                 && formBinding.SchemaData.TryGetCurrent(out SchemaDefinitionValue? schemaValue))
                             {
@@ -252,10 +252,10 @@ namespace DataDictionary.Main.Forms.Scripting
             }
         }
 
-        private void ObjectScopeData_Validated(object sender, EventArgs e)
-        { objectPathData.ValidateChildren(); }
+        private void SubjectScopeData_Validated(object sender, EventArgs e)
+        { subjectPathData.ValidateChildren(); }
 
-        private void ObjectPathData_Validated(object sender, EventArgs e)
+        private void SubjectPathData_Validated(object sender, EventArgs e)
         {
             schemaBuildCommand.Enabled = false;
 
@@ -267,12 +267,12 @@ namespace DataDictionary.Main.Forms.Scripting
             }
         }
 
-        private void ObjectAddCommand_Click(object sender, EventArgs e)
+        private void SubjectAddCommand_Click(object sender, EventArgs e)
         {
 
         }
 
-        private void ObjectDeleteCommand_Click(object sender, EventArgs e)
+        private void SubjectDeleteCommand_Click(object sender, EventArgs e)
         {
 
         }

@@ -14,7 +14,7 @@ namespace DataDictionary.DataLayer.AppScript
         IWriteData<IModelKey>, IWriteData<ITemplateKey>,
         IRemoveItem<ITemplateKey>, IRemoveItem<IDocumentKey>,
         IReadTemporal<IModelKey>, IReadTemporal<ITemplateKey>
-        where TItem : BindingTableRow, IDocumentObjectItem, new()
+        where TItem : BindingTableRow, IDocumentSubjectItem, new()
     {
         /// <inheritdoc/>
         public Command LoadCommand(IConnection connection)
@@ -50,7 +50,7 @@ namespace DataDictionary.DataLayer.AppScript
         {
             Command command = connection.CreateCommand();
             command.CommandType = CommandType.StoredProcedure;
-            command.CommandText = DocumentObject.GetProcedure;
+            command.CommandText = DocumentSubject.GetProcedure;
             command.AddParameter(Model.Identifier, modelId);
             command.AddParameter(Template.Identifier, TemplateId);
             command.AddParameter(Temporal.AsOfUtcDate, asOfUtcDate);
@@ -70,13 +70,13 @@ namespace DataDictionary.DataLayer.AppScript
         {
             Command command = connection.CreateCommand();
             command.CommandType = CommandType.StoredProcedure;
-            command.CommandText = DocumentObject.SetProcedure;
+            command.CommandText = DocumentSubject.SetProcedure;
             command.AddParameter(Model.Identifier, modelId);
             command.AddParameter(Template.Identifier, TemplateId);
 
             IEnumerable<TItem> data = this.Where(w =>
                 (TemplateId is null || w.TemplateId == TemplateId));
-            command.AddParameter(WriteData.Data, DocumentObject.TableType, data);
+            command.AddParameter(WriteData.Data, DocumentSubject.TableType, data);
             return command;
         }
 

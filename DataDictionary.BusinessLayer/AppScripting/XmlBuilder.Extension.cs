@@ -36,10 +36,10 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <param name="namedScope"></param>
         /// <param name="templateObject"></param>
         /// <returns></returns>
-        public static IEnumerable<INamedScopeSourceValue> GetData(this INamedScopeData namedScope, ITemplateObjectIndex templateObject)
+        public static IEnumerable<INamedScopeSourceValue> GetData(this INamedScopeData namedScope, IDocumentSubjectIndex templateObject)
         {
-            TemplateObjectIndex key = new TemplateObjectIndex(templateObject);
-            PathItem path = new PathItem(key.ObjectPath);
+            DocumentSubjectIndex key = new DocumentSubjectIndex(templateObject);
+            PathItem path = new PathItem(key.SubjectPath);
 
             return namedScope.PathKeys(path).Select(s => namedScope.GetData(s));
         }

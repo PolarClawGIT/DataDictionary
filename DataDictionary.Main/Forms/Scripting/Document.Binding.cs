@@ -37,7 +37,7 @@ namespace DataDictionary.Main.Forms.Scripting
             public required TryGetCurrent<SchemaDefinitionValue> GetSchema { private get; init; }
             public required TryGetCurrent<TransformValue> GetTransform { private get; init; }
             public required TryGetCurrent<DocumentValue> GetDocument { private get; init; }
-            public required TryGetCurrent<DocumentObjectValue> GetObject { private get; init; }
+            public required TryGetCurrent<DocumentSubjectValue> GetSubject { private get; init; }
 
             public String SchemaDirectory
             {
@@ -305,7 +305,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 get
                 {
 
-                    if (GetObject(out DocumentObjectValue? value))
+                    if (GetSubject(out DocumentSubjectValue? value))
                     { return BusinessData.Model.IsInModel(value); }
                     else { return false; }
                 }
@@ -330,7 +330,7 @@ namespace DataDictionary.Main.Forms.Scripting
             public DataBinding<SchemaDefinitionValue> SchemaData { get; }
             public DataBinding<TransformValue> TransformData { get; }
             public DataBinding<DocumentValue> DocumentData { get; }
-            public DataBinding<DocumentObjectValue> ObjectData { get; }
+            public DataBinding<DocumentSubjectValue> SubjectData { get; }
 
             /// <summary>
             /// This is additional data elements for Data Binding.
@@ -347,14 +347,14 @@ namespace DataDictionary.Main.Forms.Scripting
                 BindingSource schemaBinding,
                 BindingSource transformBinding,
                 BindingSource documentBinding,
-                BindingSource objectBinding,
+                BindingSource subjectBinding,
                 BindingSource otherBinding) : base()
             {
                 TemplateData = new DataBinding<TemplateValue>(templateBinding, GetData);
                 SchemaData = new DataBinding<SchemaDefinitionValue>(schemaBinding, () => GetData().Schemata);
                 TransformData = new DataBinding<TransformValue>(transformBinding, () => GetData().Transforms);
                 DocumentData = new DataBinding<DocumentValue>(documentBinding, () => GetData().Documents);
-                ObjectData = new DataBinding<DocumentObjectValue>(objectBinding, () => GetData().DocumentObjects);
+                SubjectData = new DataBinding<DocumentSubjectValue>(subjectBinding, () => GetData().DocumentSubjects);
 
                 otherValue = new OtherBinding()
                 {
@@ -362,7 +362,7 @@ namespace DataDictionary.Main.Forms.Scripting
                     GetSchema = SchemaData.TryGetCurrent,
                     GetTransform = TransformData.TryGetCurrent,
                     GetDocument = DocumentData.TryGetCurrent,
-                    GetObject = ObjectData.TryGetCurrent
+                    GetSubject = SubjectData.TryGetCurrent
                 };
 
                 IBindingList<OtherBinding> otherValues = new BindingView<OtherBinding>(new BindingList<OtherBinding>()) { otherValue };
@@ -376,7 +376,7 @@ namespace DataDictionary.Main.Forms.Scripting
             public override void LoadValue(DocumentIndex key)
             {
                 DocumentData.LoadBinding(w => key.Equals(w));
-                ObjectData.LoadBinding(w => key.Equals(w));
+                SubjectData.LoadBinding(w => key.Equals(w));
 
                 if (DocumentData.TryGetSingle(out DocumentValue? document))
                 {
@@ -394,7 +394,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 TemplateData.ListChanged += TemplateData_ListChanged;
                 SchemaData.ListChanged += SchemaData_ListChanged;
                 TransformData.ListChanged += TransformData_ListChanged;
-                ObjectData.CurrentChanged += ObjectData_CurrentChanged;
+                SubjectData.CurrentChanged += ObjectData_CurrentChanged;
 
                 void DocumentData_ListChanged(Object? sender, ListChangedEventArgs e)
                 {

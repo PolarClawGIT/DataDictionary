@@ -107,10 +107,10 @@ namespace DataDictionary.BusinessLayer.ToolSet
         /// var source = new SchemaDocumentValue(); // or TransformDocumentValue ...
         /// var x = new PathIndex(new TemplateObjectIndex(source));
         /// </example>
-        public PathIndex(AppScripting.TemplateObjectIndex source) : this()
+        public PathIndex(AppScripting.DocumentSubjectIndex source) : this()
         {   // This is needed to deal with situations where ISchemaDocumentValue is a ITemplateObjectIndex and a IPathValue
-            Path = new PathItem(PathItem.Parse(source.ObjectPath));
-            Scope = source.ObjectScope;
+            Path = new PathItem(PathItem.Parse(source.SubjectPath));
+            Scope = source.SubjectScope;
         }
 
         #region IEquatable

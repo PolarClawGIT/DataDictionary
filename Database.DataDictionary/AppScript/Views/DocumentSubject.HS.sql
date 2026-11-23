@@ -1,17 +1,17 @@
-﻿CREATE VIEW [AppScript].[DocumentObjectHS] AS
+﻿CREATE VIEW [AppScript].[DocumentSubjectHS] AS
 -- Temporal View
 With [Dates] As (
 	Select	[DocumentId],
 			[ObjectId],
 			[SysStart],
 			[SysEnd]
-	From	[AppScript].[DocumentObject]
+	From	[AppScript].[DocumentSubject]
 	Union
 	Select	[DocumentId],
 			[ObjectId],
 			[SysStart],
 			[SysEnd]
-	From	[HsScript].[DocumentObject]
+	From	[HsScript].[DocumentSubject]
 	Where	[SysStart] != [SysEnd])
 Select	D.[DocumentId], -- PK
 		FP.[TemplateId],
@@ -29,7 +29,7 @@ Select	D.[DocumentId], -- PK
 		Convert(Bit, IIF([PriorDate] = D.[SysStart], 1, 0)) As [IsUpdated],
 		Convert(Bit, IIF([NextDate] is Null And D.[SysEnd] < SysUtcDateTime(), 1, 0)) As [IsDeleted],
 		Convert(Bit, IIF(SysUtcDateTime() >= D.[SysStart] And SysUtcDateTime() < D.[SysEnd], 1, 0)) As [IsCurrent]
-From	[AppScript].[DocumentObject] D
+From	[AppScript].[DocumentSubject] D
 		Outer Apply (
 			Select	Max([SysEnd]) As [PriorDate]
 			From	[Dates]

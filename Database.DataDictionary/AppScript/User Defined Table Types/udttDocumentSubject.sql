@@ -1,9 +1,9 @@
-﻿CREATE TYPE [AppScript].[udttDocumentObject] AS TABLE
+﻿CREATE TYPE [AppScript].[udttDocumentSubject] AS TABLE
 (
 	[DocumentId]			UniqueIdentifier Null,
 	[TemplateId]			UniqueIdentifier Null,
-	[ObjectScope]			[AppGeneral].[uddtScopeName] Null,
-	[ObjectPath]			[AppGeneral].[uddtPath] Null, -- Full Name including Member Name
+	[SubjectScope]			[AppGeneral].[uddtScopeName] Null,
+	[SubjectPath]			[AppGeneral].[uddtPath] Null, -- Full Name including Member Name
 	-- Temporal Data
 	[CreatedOn]             DateTime2 (7) Null,
 	[CreatedBy]             NVarChar(4000) Null,

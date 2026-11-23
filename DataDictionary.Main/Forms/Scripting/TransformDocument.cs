@@ -87,7 +87,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
                 if (formBinding.TryGetSchemaDocument(out SchemaDocumentValue? schemaDocument))
                 {
-                    schemaSourceObjectData.Text = schemaDocument.ObjectPath ?? String.Empty;
+                    schemaSourceObjectData.Text = schemaDocument.SubjectPath ?? String.Empty;
                     sourceDocumentData.Text = schemaDocument.FileContent;
                 }
                 else
@@ -179,7 +179,7 @@ namespace DataDictionary.Main.Forms.Scripting
         {
             if (formBinding.TryGetSchemaDocument(out SchemaDocumentValue? schemaDocument))
             {
-                schemaSourceObjectData.Text = schemaDocument.ObjectPath ?? String.Empty;
+                schemaSourceObjectData.Text = schemaDocument.SubjectPath ?? String.Empty;
                 sourceDocumentData.Text = schemaDocument.FileContent;
             }
             else

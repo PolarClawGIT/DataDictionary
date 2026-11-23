@@ -652,7 +652,7 @@
     <Build Include="Obsolete\Stored Procedures\procSetSchemaNodeOwner.sql" />
     <Build Include="Obsolete\Views\SchemaNodeOwner.HS.sql" />
     <Build Include="AppScript\Tables\Document.sql" />
-    <Build Include="AppScript\Tables\DocumentObject.sql" />
+    <Build Include="AppScript\Tables\DocumentSubject.sql" />
     <Build Include="Obsolete\Tables\TemplateDocument.sql" />
     <Build Include="Obsolete\Views\TemplateDocument.HS.sql" />
     <Build Include="Obsolete\User Defined Table Types\udttTemplateDocument.sql" />
@@ -662,15 +662,15 @@
     <Build Include="Obsolete\History\TemplateDocument.sql" />
     <Build Include="AppScript\Triggers\trigDocumentObject.sql" />
     <Build Include="AppScript\Triggers\trigDocument.sql" />
-    <Build Include="AppScript\User Defined Table Types\udttDocumentObject.sql" />
+    <Build Include="AppScript\User Defined Table Types\udttDocumentSubject.sql" />
     <Build Include="AppScript\User Defined Table Types\udttDocument.sql" />
     <Build Include="HsScript\Tables\Document.sql" />
-    <Build Include="HsScript\Tables\DocumentObject.sql" />
-    <Build Include="AppScript\Views\DocumentObject.HS.sql" />
+    <Build Include="HsScript\Tables\DocumentSubject.sql" />
+    <Build Include="AppScript\Views\DocumentSubject.HS.sql" />
     <Build Include="AppScript\Stored Procedures\procGetDocument.sql" />
     <Build Include="AppScript\Stored Procedures\procSetDocument.sql" />
-    <Build Include="AppScript\Stored Procedures\procGetDocumentObject.sql" />
-    <Build Include="AppScript\Stored Procedures\procSetDocumentObject.sql" />
+    <Build Include="AppScript\Stored Procedures\procGetDocumentSubject.sql" />
+    <Build Include="AppScript\Stored Procedures\procSetDocumentSubject.sql" />
   </ItemGroup>
   <ItemGroup>
     <RefactorLog Include="DataDictionary.Database.refactorlog" />
