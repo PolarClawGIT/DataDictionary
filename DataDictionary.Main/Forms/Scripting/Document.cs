@@ -6,6 +6,7 @@ using DataDictionary.Main.Controls.ComboBoxList;
 using DataDictionary.Main.Dialogs;
 using DataDictionary.Main.Enumerations;
 using DataDictionary.Main.Messages;
+using DataDictionary.Resource;
 using DataDictionary.Resource.Enumerations;
 using System.ComponentModel;
 using Toolbox.BindingTable;
@@ -222,34 +223,37 @@ namespace DataDictionary.Main.Forms.Scripting
 
         private void SubjectPathData_SelectCommand(object sender, EventArgs e)
         {
-            if (bindingDocument is not null
-                && formBinding.SubjectData.TryGetCurrent(out DocumentSubjectValue? subject))
+            using (SelectionDialog dialog = new SelectionDialog(this))
             {
-                using (SelectionDialog dialog = new SelectionDialog(this))
+                dialog.MultiSelect = true;
+                dialog.FilterScopes.AddRange(XmlBuilder.SupportedScopes());
+                dialog.BuildData(formBinding.SubjectData.Select(s => new PathIndex(new DocumentSubjectIndex(s))));
+
+                if (dialog.ShowDialog(this) is DialogResult.OK)
                 {
-                    dialog.FilterScopes.AddRange(XmlBuilder.SupportedScopes());
+                    var selected = dialog.SelectedByNamedScope().OfType<IPathIndex>().Select(s => new PathIndex(s)).ToList();
+                    var current = formBinding.SubjectData.Where(w => BusinessData.Model.IsInModel(w)).ToList();
 
-                    dialog.BuildData(formBinding.SubjectData.Select(s => new PathIndex(new DocumentSubjectIndex(s))));
+                    var toRemove = current.ExceptBy(selected, k => new PathIndex(new DocumentSubjectIndex(k))).ToList();
+                    var toAdd = selected.Except(current.Select(s => new PathIndex(new DocumentSubjectIndex(s)))).ToList();
 
-                    if (dialog.ShowDialog(this) is DialogResult.OK)
+                    if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
                     {
-                        foreach (INamedScopeValue item in dialog.SelectedByNamedScope())
+                        foreach (PathIndex item in toAdd)
+                        { formBinding.SubjectData.Add(new DocumentSubjectValue(document, item)); }
+
+                        formBinding.SubjectData.RemoveRange(toRemove);
+
+                        if (formBinding.SubjectData.TryGetSingle(out DocumentSubjectValue? value)
+                            && formBinding.SchemaData.TryGetCurrent(out SchemaDefinitionValue? schema))
                         {
-                            if(subject.SubjectScope is ScopeType.Null
-                                && formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
-                                && formBinding.SchemaData.TryGetCurrent(out SchemaDefinitionValue? schemaValue))
-                            {
-                                    document.DocumentTitle = item.Path.Member;
-                                    document.StructuredFile.FileName = String.Concat(schemaValue.FilePrefix, item.Path.Member, schemaValue.FileSuffix, ".", schemaValue.FileExtension);
-                            }
-
-                            // TODO: add new, remove old, handle current
+                            document.DocumentTitle = value.SubjectPath.Member;
+                            document.StructuredFile.FileName = String.Concat(schema.FilePrefix, value.SubjectPath.Member, schema.FileSuffix, ".", schema.FileExtension);
                         }
-
-
                     }
                 }
             }
+
         }
 
         private void SubjectScopeData_Validated(object sender, EventArgs e)
