@@ -11,12 +11,12 @@ namespace DataDictionary.BusinessLayer.AppScripting
     { }
 
     /// <inheritdoc/>
-    public class DocumentSubjectValue : DocumentObjectItem, IDocumentSubjectValue
+    public class DocumentSubjectValue : DocumentSubjectItem, IDocumentSubjectValue
     {
         /// <inheritdoc/>
         public ScopeType Scope { get { return ScopeType.ScriptingObject; } }
 
-        /// <inheritdoc cref="DocumentObjectItem.SubjectPath"/>
+        /// <inheritdoc cref="DocumentSubjectItem.SubjectPath"/>
         public new PathItem SubjectPath
         {
             get
@@ -41,8 +41,19 @@ namespace DataDictionary.BusinessLayer.AppScripting
         public DocumentSubjectValue() : base()
         { }
 
-        /// <inheritdoc cref="DocumentObjectItem.DocumentObjectItem(IDocumentItem)"/>
+        /// <inheritdoc cref="DocumentSubjectItem(IDocumentItem)"/>
         public DocumentSubjectValue(IDocumentValue document) : base(document)
         { }
+
+        /// <summary>
+        /// Constructor for a new Document Subject by Document and Path.
+        /// </summary>
+        /// <param name="document"></param>
+        /// <param name="path"></param>
+        public DocumentSubjectValue(IDocumentValue document, IPathIndex path) : base(document)
+        {
+            SubjectScope = path.Scope;
+            SubjectPath = path.Path;
+        }
     }
 }

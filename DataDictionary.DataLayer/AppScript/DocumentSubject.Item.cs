@@ -17,7 +17,7 @@ namespace DataDictionary.DataLayer.AppScript
     /// <summary>
     /// Implementation for the Scripting Schema Document.
     /// </summary>
-    public class DocumentObjectItem : BindingTableRow, IDocumentSubjectItem, ISerializable
+    public class DocumentSubjectItem : BindingTableRow, IDocumentSubjectItem, ISerializable
     {
         /// <inheritdoc/>
         public virtual Guid? DocumentId
@@ -62,7 +62,7 @@ namespace DataDictionary.DataLayer.AppScript
         /// Constructor for Scripting Schema Document
         /// </summary>
         /// <remarks>This is an incomplete initialization for use in derived classes that require the new() constraint.</remarks>
-        protected DocumentObjectItem() : base()
+        protected DocumentSubjectItem() : base()
         {
             Temporal = new TemporalItem()
             {
@@ -75,7 +75,7 @@ namespace DataDictionary.DataLayer.AppScript
         /// <summary>
         /// Constructor for Scripting Schema Document
         /// </summary>
-        public DocumentObjectItem(IDocumentItem document) : this()
+        public DocumentSubjectItem(IDocumentItem document) : this()
         {
             TemplateId = document.TemplateId;
             DocumentId = document.DocumentId;
@@ -100,7 +100,7 @@ namespace DataDictionary.DataLayer.AppScript
         /// </summary>
         /// <param name="serializationInfo"></param>
         /// <param name="streamingContext"></param>
-        protected DocumentObjectItem(SerializationInfo serializationInfo, StreamingContext streamingContext) : base(serializationInfo, streamingContext)
+        protected DocumentSubjectItem(SerializationInfo serializationInfo, StreamingContext streamingContext) : base(serializationInfo, streamingContext)
         {
             Temporal = new TemporalItem()
             {
