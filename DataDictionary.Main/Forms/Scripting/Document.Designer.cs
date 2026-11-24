@@ -216,6 +216,7 @@
             subjectPathData.SelectIcon = (Image)resources.GetObject("subjectPathData.SelectIcon");
             subjectPathData.Size = new Size(516, 44);
             subjectPathData.TabIndex = 9;
+            subjectPathData.Validating += SubjectPathData_Validating;
             subjectPathData.SelectCommand += SubjectPathData_SelectCommand;
             // 
             // subjectScopeData

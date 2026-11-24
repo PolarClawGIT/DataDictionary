@@ -3,7 +3,7 @@
     static class BindingExtension
     {
         /// <summary>
-        /// Adds to the Binding object Parsing and Formating functions to deal with complex data types.
+        /// Adds to the Binding object Parsing and Formatting functions to deal with complex data types.
         /// </summary>
         /// <typeparam name="TData">The native type of the data.</typeparam>
         /// <typeparam name="TControl">The type the Control wants.</typeparam>
@@ -15,8 +15,8 @@
         /// This was built to handle types that Binding does not handle "as is" for two way binding.
         /// Binding will general handle strings, integers and other simple well known types.
         /// It does not handle custom types.
-        /// The key is that there must be a why of converting the custom type
-        /// to a simple type (usally a String) and back again.
+        /// The key is that there must be a way of converting the custom type
+        /// to a simple type (usually a String) and back again.
         /// The general case will be that toControlType and toBaseType are static or Linq functions.
         /// Any exception handling should be resolved in the function.
         /// </remarks>
@@ -26,7 +26,7 @@
         ///             bindingSource,
         ///             nameof(propertyName))
         ///             .WithParse<propertyType, String>(
-        ///                 (p) => propertyType.Formater(p),
+        ///                 (p) => propertyType.Formatter(p),
         ///                 (s) => propertyType.Parser(s)));]]>
         ///</example>
         public static Binding WithParse<TData, TControl>(this Binding binding, Func<TData, TControl>  toControlType, Func<TControl, TData> toBaseType)

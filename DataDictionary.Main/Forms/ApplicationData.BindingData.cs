@@ -191,6 +191,23 @@ namespace DataDictionary.Main.Forms
             }
 
             /// <summary>
+            /// Try to set the Position of the current row to the value passed.
+            /// </summary>
+            /// <param name="value"></param>
+            /// <returns></returns>
+            public virtual Boolean TrySetCurrent(TRow value)
+            {
+                if (bindingValues.Contains(value))
+                {
+                    Int32 position = bindingValues.IndexOf(value);
+                    if (position >= 0)
+                    { BindingData.Position = position; return true; }
+                    else { return false; }
+                }
+                else { return false; }
+            }
+
+            /// <summary>
             /// Try to set the Position of the current row matching the Condition past and return the item, if successful.
             /// </summary>
             /// <param name="condition"></param>
@@ -573,7 +590,7 @@ namespace DataDictionary.Main.Forms
             }
 
             /// <summary>
-            /// Helper Method that binds a data field to a Control
+            /// Helper Method that binds a data field to a Control for use with simple binding (such as String).
             /// </summary>
             /// <typeparam name="TProperty">Data Type of the property of the expression.</typeparam>
             /// <param name="formControl">Control that is to be Bound</param>
@@ -593,6 +610,34 @@ namespace DataDictionary.Main.Forms
                 ex.Data.Add(nameof(GetType), formControl.GetType().Name);
                 throw ex;
             }
+
+            /// <summary>
+            /// Helper Method that binds a data field to a Control for use with complex Binding (such as to an object).
+            /// </summary>
+            /// <typeparam name="TProperty">Data Type of the property of the expression.</typeparam>
+            /// <typeparam name="TControl">Data Type of the Control Value. Usually String</typeparam>
+            /// <param name="formControl"></param>
+            /// <param name="expression"></param>
+            /// <param name="toControlType">Function that converts the Object data into the Control Value (usually String).</param>
+            /// <param name="toBaseType">Function that converts the Control Value (usually String) to Object data.</param>
+            /// <example><![CDATA[
+            /// dataBinding.AddBinding(control, e => e.PropertyName, (p) => propertyType.Formatter(p), (s) => propertyType.Parser(s));
+            /// ]]></example>
+            /// <remarks>This checks the values before calling DataBindings. Many binding errors are caught.</remarks>
+            /// <seealso cref="Controls.BindingExtension.WithParse{TData, TControl}(Binding, Func{TData, TControl}, Func{TControl, TData})"/>
+            public virtual void AddBinding<TProperty, TControl>(
+                Control formControl,
+                Expression<Func<TRow, TProperty>> expression,
+                Func<TProperty, TControl> toControlType,
+                Func<TControl, TProperty> toBaseType)
+            {   // Intended to trap issues when a control type does not have an overload.
+                // These may not bind as expected.
+                Exception ex = new NotSupportedException("Overload not defined");
+                ex.Data.Add(nameof(formControl), formControl.Name);
+                ex.Data.Add(nameof(GetType), formControl.GetType().Name);
+                throw ex;
+            }
+
 
             /// <inheritdoc cref="AddBinding{TProperty}(Control, Expression{Func{TRow, TProperty}})"/>
             public virtual void AddBinding<TProperty>(
@@ -624,13 +669,45 @@ namespace DataDictionary.Main.Forms
                 else { throw exception; }
             }
 
+            /// <inheritdoc cref="AddBinding{TProperty, TControl}(Control, Expression{Func{TRow, TProperty}}, Func{TProperty, TControl}, Func{TControl,TProperty})"/>
+            public virtual void AddBinding<TProperty, TControl>(
+                TextBoxData formControl,
+                Expression<Func<TRow, TProperty>> expression,
+                Func<TProperty, TControl> toControlType,
+                Func<TControl, TProperty> toBaseType)
+            {
+                if (ValidateProperty(formControl, expression, out Exception? exception))
+                {
+                    Binding binding = CreateBinding(nameof(formControl.Text), expression);
+                    binding.WithParse(toControlType, toBaseType);
+                    formControl.DataBindings.Add(binding);
+                }
+                else { throw exception; }
+            }
+
             /// <inheritdoc cref="AddBinding{TProperty}(Control, Expression{Func{TRow, TProperty}})"/>
             public virtual void AddBinding<TProperty>(
-                SelectTextBoxData formControl,
-                Expression<Func<TRow, TProperty>> expression)
+                    SelectTextBoxData formControl,
+                    Expression<Func<TRow, TProperty>> expression)
             {
                 if (ValidateProperty(formControl, expression, out Exception? exception))
                 { formControl.DataBindings.Add(CreateBinding(nameof(formControl.Text), expression)); }
+                else { throw exception; }
+            }
+
+            /// <inheritdoc cref="AddBinding{TProperty, TControl}(Control, Expression{Func{TRow, TProperty}}, Func{TProperty, TControl}, Func{TControl,TProperty})"/>
+            public virtual void AddBinding<TProperty, TControl>(
+                SelectTextBoxData formControl,
+                Expression<Func<TRow, TProperty>> expression,
+                Func<TProperty, TControl> toControlType,
+                Func<TControl, TProperty> toBaseType)
+            {
+                if (ValidateProperty(formControl, expression, out Exception? exception))
+                {
+                    Binding binding = CreateBinding(nameof(formControl.Text), expression);
+                    binding.WithParse(toControlType, toBaseType);
+                    formControl.DataBindings.Add(binding);
+                }
                 else { throw exception; }
             }
 

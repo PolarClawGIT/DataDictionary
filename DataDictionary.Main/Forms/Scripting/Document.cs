@@ -120,7 +120,10 @@ namespace DataDictionary.Main.Forms.Scripting
 
                 formBinding.SubjectData.AddBinding(subjectData);
                 formBinding.SubjectData.AddBinding(subjectScopeData, e => e.SubjectScope, ScopeNameList.NullValue);
-                formBinding.SubjectData.AddBinding(subjectPathData, e => e.SubjectPath);
+
+                formBinding.SubjectData.AddBinding(subjectPathData, e => e.SubjectPath,
+                    (p) => p.MemberFullPath, (c) => new PathItem(PathItem.Parse(c)));
+
                 formBinding.OtherData.AddBinding(isInModelData, e => e.IsObjectInModel);
 
                 // Schema Tab (Input)
@@ -273,14 +276,24 @@ namespace DataDictionary.Main.Forms.Scripting
 
         private void SubjectAddCommand_Click(object sender, EventArgs e)
         {
-
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
+            {
+                DocumentSubjectValue newValue = new DocumentSubjectValue(document);
+                formBinding.SubjectData.Add(newValue);
+                formBinding.SubjectData.TrySetCurrent(newValue);
+            }
         }
 
         private void SubjectDeleteCommand_Click(object sender, EventArgs e)
         {
-
+            if (formBinding.SubjectData.TryGetCurrent(out DocumentSubjectValue? subject))
+            { formBinding.SubjectData.Remove(subject); }
         }
 
+        private void SubjectPathData_Validating(object sender, CancelEventArgs e)
+        {
+
+        }
 
         private void SchemaOpenCommand_Click(object sender, EventArgs e)
         {
