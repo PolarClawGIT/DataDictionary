@@ -61,8 +61,8 @@ namespace DataDictionary.Main.Forms.Scripting
             SetCommand(ButtonType.Delete);
 
             subjectAddCommand.Image = ScopeType.ModelObject.GetImage(ButtonType.Add);
+            subjectSelectCommand.Image = ScopeType.ModelObject.GetImage(ButtonType.Select);
             subjectDeleteCommand.Image = ScopeType.ModelObject.GetImage(ButtonType.Delete);
-            subjectPathData.SelectIcon = ScopeType.ModelObject.GetImage(ButtonType.Select);
 
             schemaOpenCommand.Image = ScopeType.ScriptingSchema.GetImage(ButtonType.Open);
             schemaBuildCommand.Image = ScopeType.ScriptingSchema.GetImage(ButtonType.Export);
@@ -125,6 +125,7 @@ namespace DataDictionary.Main.Forms.Scripting
                     (p) => p.MemberFullPath, (c) => new PathItem(PathItem.Parse(c)));
 
                 formBinding.OtherData.AddBinding(isInModelData, e => e.IsObjectInModel);
+                formBinding.SubjectData.AddBinding(buildSubjectData, e => e.BuildSubject);
 
                 // Schema Tab (Input)
                 SchemaDefinitionList.Load(schemaIdData, formBinding.SchemaData.AsBindingList());
@@ -185,46 +186,8 @@ namespace DataDictionary.Main.Forms.Scripting
             base.HistoryCommand_Click(sender, e);
         }
 
-
-        private void SchemaIdData_Validated(object sender, EventArgs e)
-        {
-            errorProvider.SetError(schemaIdData.ErrorControl, String.Empty);
-
-            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
-            {
-                SchemaDefinitionIndex key = new SchemaDefinitionIndex(document);
-
-                if (key.HasValue)
-                {
-                    formBinding.SchemaData.TrySetCurrent(w => key.Equals(w));
-                    subjectPathData.ValidateChildren();
-                }
-            }
-            else { throw ThrowDataNotFound(sender); } // Should never occur
-        }
-
-        private void SchemaFileNameData_Validated(object sender, EventArgs e)
-        {
-            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
-            {
-                document.StructuredFile.IsValid(out Exception? exception);
-                errorProvider.SetError(structuredFileNameData.ErrorControl, exception);
-            }
-            else { throw ThrowDataNotFound(sender); } // Should never occur
-        }
-
-        private void SchemaFileContentData_Validated(object sender, EventArgs e)
-        {
-            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
-            {
-                document.StructuredFile.TryParseXml(out Exception? exception);
-                errorProvider.SetError(structuredFileContentData.ErrorControl, exception);
-            }
-            else { throw ThrowDataNotFound(sender); } // Should never occur
-        }
-
-
-        private void SubjectPathData_SelectCommand(object sender, EventArgs e)
+        #region Subject Tab
+        private void SubjectSelectCommand_Click(object sender, EventArgs e)
         {
             using (SelectionDialog dialog = new SelectionDialog(this))
             {
@@ -246,17 +209,11 @@ namespace DataDictionary.Main.Forms.Scripting
                         { formBinding.SubjectData.Add(new DocumentSubjectValue(document, item)); }
 
                         formBinding.SubjectData.RemoveRange(toRemove);
-
-                        if (formBinding.SubjectData.TryGetSingle(out DocumentSubjectValue? value)
-                            && formBinding.SchemaData.TryGetCurrent(out SchemaDefinitionValue? schema))
-                        {
-                            document.DocumentTitle = value.SubjectPath.Member;
-                            document.StructuredFile.FileName = String.Concat(schema.FilePrefix, value.SubjectPath.Member, schema.FileSuffix, ".", schema.FileExtension);
-                        }
                     }
+
+                    structuredFileNameData.ValidateChildren();
                 }
             }
-
         }
 
         private void SubjectScopeData_Validated(object sender, EventArgs e)
@@ -290,9 +247,71 @@ namespace DataDictionary.Main.Forms.Scripting
             { formBinding.SubjectData.Remove(subject); }
         }
 
-        private void SubjectPathData_Validating(object sender, CancelEventArgs e)
+        private void BindingSubject_CurrentChanged(object sender, EventArgs e)
         {
+            Boolean hasCurrent = formBinding.SubjectData.TryGetCurrent(out _);
+            subjectDeleteCommand.Enabled = hasCurrent;
+            subjectScopeData.Enabled = hasCurrent;
+            subjectPathData.Enabled = hasCurrent;
+        }
 
+        private void SubjectData_Validated(object sender, EventArgs e)
+        {
+            Boolean hasCurrent = formBinding.SubjectData.TryGetCurrent(out _);
+            subjectDeleteCommand.Enabled = hasCurrent;
+            subjectScopeData.Enabled = hasCurrent;
+            subjectPathData.Enabled = hasCurrent;
+        }
+        #endregion
+
+        private void SchemaIdData_Validated(object sender, EventArgs e)
+        {
+            errorProvider.SetError(schemaIdData.ErrorControl, String.Empty);
+
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
+            {
+                SchemaDefinitionIndex key = new SchemaDefinitionIndex(document);
+
+                if (key.HasValue)
+                {
+                    formBinding.SchemaData.TrySetCurrent(w => key.Equals(w));
+                    subjectPathData.ValidateChildren();
+                }
+            }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
+        }
+
+        private void StructuredFileNameData_Validated(object sender, EventArgs e)
+        {
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
+            {
+                if (formBinding.SubjectData.TryGetCurrent(out DocumentSubjectValue? subject)
+                    && formBinding.SchemaData.TryGetCurrent(out SchemaDefinitionValue? schema)
+                    && new SchemaDefinitionIndex(document).HasValue)
+                {
+                    if (String.IsNullOrWhiteSpace(document.DocumentTitle)
+                        || document.DocumentTitle == new DocumentValue().DocumentTitle)
+                    { document.DocumentTitle = subject.SubjectPath.Member; }
+
+                    if (String.IsNullOrWhiteSpace(document.StructuredFileName)
+                        || formBinding.SubjectData.Count == 1)
+                    { document.StructuredFile.FileName = String.Concat(schema.FilePrefix, subject.SubjectPath.Member, schema.FileSuffix, ".", schema.FileExtension); }
+                }
+
+                document.StructuredFile.IsValid(out Exception? exception);
+                errorProvider.SetError(structuredFileNameData.ErrorControl, exception);
+            }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
+        }
+
+        private void SchemaFileContentData_Validated(object sender, EventArgs e)
+        {
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
+            {
+                document.StructuredFile.TryParseXml(out Exception? exception);
+                errorProvider.SetError(structuredFileContentData.ErrorControl, exception);
+            }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
         }
 
         private void SchemaOpenCommand_Click(object sender, EventArgs e)
@@ -442,7 +461,5 @@ namespace DataDictionary.Main.Forms.Scripting
 
             return result;
         }
-
-
     }
 }

@@ -128,7 +128,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 documentOpenCommand.Enabled = false;
                 documentDeleteCommand.Enabled = false;
                 documentSaveCommand.Enabled = false;
-                formBinding.DocumentData.AddBinding(documentData);
+                //formBinding.DocumentData.AddBinding(documentData);
 
                 ValidateFile();
 

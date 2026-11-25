@@ -39,7 +39,6 @@
             templateTitleData = new DataDictionary.Main.Controls.TextBoxData();
             documentTitleData = new DataDictionary.Main.Controls.TextBoxData();
             subjectTab = new TabPage();
-            subjectPathData = new DataDictionary.Main.Controls.SelectTextBoxData();
             subjectScopeData = new DataDictionary.Main.Controls.ComboBoxData();
             subjectToolStrip = new ToolStrip();
             subjectAddCommand = new ToolStripButton();
@@ -48,7 +47,7 @@
             subjectScopeColumn = new DataGridViewComboBoxColumn();
             subjectPathColumn = new DataGridViewTextBoxColumn();
             isInModelData = new CheckBox();
-            includeObjectData = new CheckBox();
+            buildSubjectData = new CheckBox();
             schemaTab = new TabPage();
             schemaIdData = new DataDictionary.Main.Controls.ComboBoxData();
             schemaToolStrip = new ToolStrip();
@@ -84,6 +83,8 @@
             saveFileDialog = new SaveFileDialog();
             openFileDialog = new OpenFileDialog();
             bindingSubject = new BindingSource(components);
+            subjectPathData = new DataDictionary.Main.Controls.TextBoxData();
+            subjectSelectCommand = new ToolStripButton();
             documentLayout = new TableLayoutPanel();
             documentTabs = new TabControl();
             objectLayout = new TableLayoutPanel();
@@ -187,37 +188,21 @@
             objectLayout.ColumnCount = 2;
             objectLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             objectLayout.ColumnStyles.Add(new ColumnStyle());
-            objectLayout.Controls.Add(subjectPathData, 0, 3);
             objectLayout.Controls.Add(subjectScopeData, 0, 2);
             objectLayout.Controls.Add(subjectToolStrip, 0, 0);
             objectLayout.Controls.Add(subjectData, 0, 1);
             objectLayout.Controls.Add(objectOptionLayout, 1, 2);
+            objectLayout.Controls.Add(subjectPathData, 0, 3);
             objectLayout.Dock = DockStyle.Fill;
             objectLayout.Location = new Point(3, 3);
             objectLayout.Name = "objectLayout";
             objectLayout.RowCount = 4;
             objectLayout.RowStyles.Add(new RowStyle());
-            objectLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 66.6666641F));
+            objectLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             objectLayout.RowStyles.Add(new RowStyle());
             objectLayout.RowStyles.Add(new RowStyle());
             objectLayout.Size = new Size(522, 525);
             objectLayout.TabIndex = 0;
-            // 
-            // subjectPathData
-            // 
-            subjectPathData.AutoSize = true;
-            subjectPathData.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            objectLayout.SetColumnSpan(subjectPathData, 2);
-            subjectPathData.Dock = DockStyle.Fill;
-            subjectPathData.HeaderText = "Subject Path";
-            subjectPathData.Location = new Point(3, 478);
-            subjectPathData.Name = "subjectPathData";
-            subjectPathData.ReadOnly = false;
-            subjectPathData.SelectIcon = (Image)resources.GetObject("subjectPathData.SelectIcon");
-            subjectPathData.Size = new Size(516, 44);
-            subjectPathData.TabIndex = 9;
-            subjectPathData.Validating += SubjectPathData_Validating;
-            subjectPathData.SelectCommand += SubjectPathData_SelectCommand;
             // 
             // subjectScopeData
             // 
@@ -235,7 +220,7 @@
             // subjectToolStrip
             // 
             objectLayout.SetColumnSpan(subjectToolStrip, 2);
-            subjectToolStrip.Items.AddRange(new ToolStripItem[] { subjectAddCommand, subjectDeleteCommand });
+            subjectToolStrip.Items.AddRange(new ToolStripItem[] { subjectAddCommand, subjectSelectCommand, subjectDeleteCommand });
             subjectToolStrip.Location = new Point(0, 0);
             subjectToolStrip.Name = "subjectToolStrip";
             subjectToolStrip.Size = new Size(522, 25);
@@ -249,7 +234,7 @@
             subjectAddCommand.ImageTransparentColor = Color.Magenta;
             subjectAddCommand.Name = "subjectAddCommand";
             subjectAddCommand.Size = new Size(23, 22);
-            subjectAddCommand.Text = "Object Add";
+            subjectAddCommand.Text = "Add Subject";
             subjectAddCommand.Click += SubjectAddCommand_Click;
             // 
             // subjectDeleteCommand
@@ -259,7 +244,7 @@
             subjectDeleteCommand.ImageTransparentColor = Color.Magenta;
             subjectDeleteCommand.Name = "subjectDeleteCommand";
             subjectDeleteCommand.Size = new Size(23, 22);
-            subjectDeleteCommand.Text = "Object Delete";
+            subjectDeleteCommand.Text = "Delete Subject";
             subjectDeleteCommand.Click += SubjectDeleteCommand_Click;
             // 
             // subjectData
@@ -274,6 +259,7 @@
             subjectData.ReadOnly = true;
             subjectData.Size = new Size(516, 388);
             subjectData.TabIndex = 1;
+            subjectData.Validated += SubjectData_Validated;
             // 
             // subjectScopeColumn
             // 
@@ -300,7 +286,7 @@
             objectOptionLayout.ColumnCount = 1;
             objectOptionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             objectOptionLayout.Controls.Add(isInModelData, 0, 0);
-            objectOptionLayout.Controls.Add(includeObjectData, 0, 1);
+            objectOptionLayout.Controls.Add(buildSubjectData, 0, 1);
             objectOptionLayout.Dock = DockStyle.Fill;
             objectOptionLayout.Location = new Point(405, 422);
             objectOptionLayout.Name = "objectOptionLayout";
@@ -321,15 +307,15 @@
             isInModelData.Text = "In Model";
             isInModelData.UseVisualStyleBackColor = true;
             // 
-            // includeObjectData
+            // buildSubjectData
             // 
-            includeObjectData.AutoSize = true;
-            includeObjectData.Location = new Point(3, 28);
-            includeObjectData.Name = "includeObjectData";
-            includeObjectData.Size = new Size(108, 19);
-            includeObjectData.TabIndex = 9;
-            includeObjectData.Text = "Include in Build";
-            includeObjectData.UseVisualStyleBackColor = true;
+            buildSubjectData.AutoSize = true;
+            buildSubjectData.Location = new Point(3, 28);
+            buildSubjectData.Name = "buildSubjectData";
+            buildSubjectData.Size = new Size(108, 19);
+            buildSubjectData.TabIndex = 9;
+            buildSubjectData.Text = "Include in Build";
+            buildSubjectData.UseVisualStyleBackColor = true;
             // 
             // schemaTab
             // 
@@ -434,7 +420,7 @@
             structuredFileNameData.Size = new Size(180, 44);
             structuredFileNameData.TabIndex = 4;
             structuredFileNameData.WordWrap = true;
-            structuredFileNameData.Validated += SchemaFileNameData_Validated;
+            structuredFileNameData.Validated += StructuredFileNameData_Validated;
             // 
             // structuredFileContentData
             // 
@@ -695,6 +681,34 @@
             // 
             bindingOther.CurrentItemChanged += BindingOther_CurrentItemChanged;
             // 
+            // bindingSubject
+            // 
+            bindingSubject.CurrentChanged += BindingSubject_CurrentChanged;
+            // 
+            // subjectPathData
+            // 
+            subjectPathData.AutoSize = true;
+            objectLayout.SetColumnSpan(subjectPathData, 2);
+            subjectPathData.Dock = DockStyle.Fill;
+            subjectPathData.HeaderText = "Subject Path";
+            subjectPathData.Location = new Point(3, 478);
+            subjectPathData.Multiline = false;
+            subjectPathData.Name = "subjectPathData";
+            subjectPathData.ReadOnly = false;
+            subjectPathData.Size = new Size(516, 44);
+            subjectPathData.TabIndex = 11;
+            subjectPathData.WordWrap = true;
+            // 
+            // subjectSelectCommand
+            // 
+            subjectSelectCommand.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            subjectSelectCommand.Image = (Image)resources.GetObject("subjectSelectCommand.Image");
+            subjectSelectCommand.ImageTransparentColor = Color.Magenta;
+            subjectSelectCommand.Name = "subjectSelectCommand";
+            subjectSelectCommand.Size = new Size(23, 22);
+            subjectSelectCommand.Text = "Subject Select";
+            subjectSelectCommand.Click += SubjectSelectCommand_Click;
+            // 
             // Document
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -789,13 +803,14 @@
         private ToolStrip subjectToolStrip;
         private DataGridView subjectData;
         private BindingSource bindingSubject;
-        private Controls.SelectTextBoxData subjectPathData;
         private CheckBox isInModelData;
         private Controls.ComboBoxData subjectScopeData;
         private ToolStripButton subjectAddCommand;
         private ToolStripButton subjectDeleteCommand;
-        private CheckBox includeObjectData;
+        private CheckBox buildSubjectData;
         private DataGridViewComboBoxColumn subjectScopeColumn;
         private DataGridViewTextBoxColumn subjectPathColumn;
+        private ToolStripButton subjectSelectCommand;
+        private Controls.TextBoxData subjectPathData;
     }
 }

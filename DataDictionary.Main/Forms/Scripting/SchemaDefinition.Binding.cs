@@ -19,6 +19,8 @@ namespace DataDictionary.Main.Forms.Scripting
             public DataBinding<XmlBuilderNode> BuilderData { get; }
             BindingView<SchemaNodeValue> schemaNodes;
             XmlBuilderData nodeValues = new XmlBuilderData();
+
+            [Obsolete]
             public DataBinding<SchemaDocumentValue> DocumentData { get; }
 
             public FormBinding(

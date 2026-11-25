@@ -262,7 +262,7 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 exception = null;
 
-                if(TryGetSchemaFile(out IFileValue? source)
+                if (TryGetSchemaFile(out IFileValue? source)
                     && TryGetTransformFile(out IFileValue? process)
                     && TryGetScriptedFile(out IFileValue? result))
                 {
@@ -455,19 +455,32 @@ namespace DataDictionary.Main.Forms.Scripting
 
             public void BuildFileContent()
             {
-                throw new NotImplementedException();
+                if (DocumentData.TryGetCurrent(out DocumentValue? value))
+                {
+                    XDocument document = new XDocument(new XDeclaration("1.0", "utf-8", null));
+                    XElement root = new XElement("Root");
+                    var subjectValues = SubjectData.Where(w => w.BuildSubject).ToList();
 
-                //if (DocumentData.TryGetCurrent(out DocumentValue? value))
-                //{
-                //    SchemaDefinitionIndex schemaKey = new SchemaDefinitionIndex(value);
-                //    XmlBuilderData nodeValues = new XmlBuilderData();
-                //    nodeValues.Load(schemaKey, GetData().SchemataNodes);
+                    SchemaDefinitionIndex schemaKey = new SchemaDefinitionIndex(value);
 
-                //    var builder = BusinessData.Model.GetBuilder(value);
+                    XmlBuilderData nodeValues = new XmlBuilderData();
+                    nodeValues.Load(schemaKey, GetData().SchemataNodes);
 
-                //    if (builder is not null)
-                //    { value.StructuredFileName.FileContent = new XDocument(new XDeclaration("1.0", "utf-8", null), builder(nodeValues)).Format(); }
-                //}
+                    foreach (DocumentSubjectValue item in subjectValues)
+                    {
+                        var builder = BusinessData.Model.GetBuilder(item);
+
+                        if (builder is not null)
+                        {
+                            if (subjectValues.Count == 1)
+                            { root = builder(nodeValues); }
+                            else { root.Add(builder(nodeValues)); }
+                        }
+                    }
+
+                    document.Add(root);
+                    value.StructuredFile.FileContent = document.Format();
+                }
             }
 
             // TODO: Add other functions that are dependent on if a value is selected.

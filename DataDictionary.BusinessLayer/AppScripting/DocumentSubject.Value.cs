@@ -16,6 +16,12 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <inheritdoc/>
         public ScopeType Scope { get { return ScopeType.ScriptingObject; } }
 
+        /// <summary>
+        /// Include the Subject (Object) in the schema build process.
+        /// </summary>
+        /// <remarks>Currently not supported in the DB layer.</remarks>
+        public Boolean BuildSubject { get; set { field = value; OnPropertyChanged(nameof(BuildSubject)); } } = true;
+
         /// <inheritdoc cref="DocumentSubjectItem.SubjectPath"/>
         public new PathItem SubjectPath
         {
