@@ -15,16 +15,7 @@ namespace DataDictionary.Main.Forms.Scripting
 {
     partial class Document : ApplicationData
     {
-        // TODO (POC):  This brought out a design flaw.
-        // This works for a single object and file. 
-        // That covers the Visual Studio output where there a 1:1 relationship between object and file.
-        // This does not cover an Excel story where there is M:1 relationship between objects and file.
-        // This does cover the necessary coding elements and shows it all can be done.
-        //
-        // Possible Fix is to add a list of Objects. This will need a new table "Document Object".
-        // One schema would be used as it can already define the structures for multiple object types (Attribute, Entity, and Process).
-        //
-        // A second issue was identified is that XSML is not supported by browsers anymore.
+        // An issue was identified is that XSML is not supported by browsers anymore.
         // This means I cannot test the XML Transform in the browser.
         // The move appears to be to go with JSON for data (replacing XML).
         // But JSON has nothing that does the job of an XML Transform.
@@ -130,7 +121,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 // Schema Tab (Input)
                 SchemaDefinitionList.Load(schemaIdData, formBinding.SchemaData.AsBindingList());
                 formBinding.DocumentData.AddBinding(schemaIdData, e => e.SchemaId, SchemaDefinitionList.NullValue);
-                formBinding.OtherData.AddBinding(schemaFileLocationData, e => e.SchemaDirectory);
+                formBinding.OtherData.AddBinding(structuredFileLocationData, e => e.SchemaDirectory);
 
                 formBinding.DocumentData.AddBinding(structuredFileNameData, e => e.StructuredFile.FileName);
                 formBinding.DocumentData.AddBinding(structuredFileContentData, e => e.StructuredFile.FileContent);
@@ -186,6 +177,17 @@ namespace DataDictionary.Main.Forms.Scripting
             base.HistoryCommand_Click(sender, e);
         }
 
+        #region Main
+        private void DocumentTitleData_Validated(object sender, EventArgs e)
+        {
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
+                && formBinding.SubjectData.TryGetCurrent(out DocumentSubjectValue? subject)
+                && (String.IsNullOrWhiteSpace(document.DocumentTitle)
+                    || document.DocumentTitle == new DocumentValue().DocumentTitle))
+            { document.DocumentTitle = subject.SubjectPath.Member; }
+        }
+        #endregion
+
         #region Subject Tab
         private void SubjectSelectCommand_Click(object sender, EventArgs e)
         {
@@ -212,24 +214,21 @@ namespace DataDictionary.Main.Forms.Scripting
                     }
 
                     structuredFileNameData.ValidateChildren();
+                    documentTitleData.ValidateChildren();
                 }
             }
         }
 
         private void SubjectScopeData_Validated(object sender, EventArgs e)
-        { subjectPathData.ValidateChildren(); }
-
-        private void SubjectPathData_Validated(object sender, EventArgs e)
         {
-            schemaBuildCommand.Enabled = false;
-
-            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
-                && formBinding.OtherData.TryGetCurrent(out OtherBinding? other))
+            if (formBinding.OtherData.TryGetCurrent(out OtherBinding? other))
             {
-                schemaBuildCommand.Enabled = other.IsObjectInModel
-                    && new SchemaDefinitionIndex(document).HasValue;
+                other.OnPropertyChanged(nameof(other.IsObjectInModel));
             }
         }
+
+        private void SubjectPathData_Validated(object sender, EventArgs e)
+        { }
 
         private void SubjectAddCommand_Click(object sender, EventArgs e)
         {
@@ -262,23 +261,18 @@ namespace DataDictionary.Main.Forms.Scripting
             subjectScopeData.Enabled = hasCurrent;
             subjectPathData.Enabled = hasCurrent;
         }
+
+        private void IsInModelData_Validated(object sender, EventArgs e)
+        { }
         #endregion
+
+        #region Schema Tab
 
         private void SchemaIdData_Validated(object sender, EventArgs e)
         {
             errorProvider.SetError(schemaIdData.ErrorControl, String.Empty);
-
-            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
-            {
-                SchemaDefinitionIndex key = new SchemaDefinitionIndex(document);
-
-                if (key.HasValue)
-                {
-                    formBinding.SchemaData.TrySetCurrent(w => key.Equals(w));
-                    subjectPathData.ValidateChildren();
-                }
-            }
-            else { throw ThrowDataNotFound(sender); } // Should never occur
+            structuredFileLocationData.ValidateChildren();
+            structuredFileNameData.ValidateChildren();
         }
 
         private void StructuredFileNameData_Validated(object sender, EventArgs e)
@@ -287,15 +281,15 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 if (formBinding.SubjectData.TryGetCurrent(out DocumentSubjectValue? subject)
                     && formBinding.SchemaData.TryGetCurrent(out SchemaDefinitionValue? schema)
-                    && new SchemaDefinitionIndex(document).HasValue)
+                    && new SchemaDefinitionIndex(document).HasValue
+                    && (String.IsNullOrWhiteSpace(document.StructuredFileName)
+                        || formBinding.SubjectData.Count == 1))
                 {
-                    if (String.IsNullOrWhiteSpace(document.DocumentTitle)
-                        || document.DocumentTitle == new DocumentValue().DocumentTitle)
-                    { document.DocumentTitle = subject.SubjectPath.Member; }
-
-                    if (String.IsNullOrWhiteSpace(document.StructuredFileName)
-                        || formBinding.SubjectData.Count == 1)
-                    { document.StructuredFile.FileName = String.Concat(schema.FilePrefix, subject.SubjectPath.Member, schema.FileSuffix, ".", schema.FileExtension); }
+                    document.StructuredFile.FileName = String.Concat(
+                        schema.FilePrefix,
+                        subject.SubjectPath.Member,
+                        schema.FileSuffix,
+                        ".", schema.FileExtension);
                 }
 
                 document.StructuredFile.IsValid(out Exception? exception);
@@ -338,40 +332,13 @@ namespace DataDictionary.Main.Forms.Scripting
 
         private void SchemaBuildCommand_Click(object sender, EventArgs e)
         {
+            structuredFileNameData.ValidateChildren();
             formBinding.BuildFileContent();
+
             structuredFileContentData.ValidateChildren();
         }
-
-        private void BindingOther_CurrentItemChanged(object sender, EventArgs e)
-        {
-            if (formBinding.OtherData.TryGetCurrent(out OtherBinding? otherData))
-            {
-                if (otherData.TryGetSchemaDirectory(out IDirectoryValue? schemaDirectory))
-                {
-                    schemaDirectory.IsValid(out Exception? schema);
-                    schemaOpenCommand.Enabled = schema is null;
-                    schemaSaveCommand.Enabled = schema is null;
-                    errorProvider.SetError(schemaFileLocationData.ErrorControl, schema);
-                }
-
-                if (otherData.TryGetTransformDirectory(out IDirectoryValue? transformDirectory))
-                {
-                    transformDirectory.IsValid(out Exception? transform);
-                    transformOpenCommand.Enabled = transform is null;
-                    transformSaveCommand.Enabled = transform is null;
-                    errorProvider.SetError(transformFileLocationData.ErrorControl, transform);
-                }
-
-                if (otherData.TryGetScriptedDirectory(out IDirectoryValue? scriptedDirectory))
-                {
-                    scriptedDirectory.IsValid(out Exception? scripted);
-                    scriptedOpenCommand.Enabled = scripted is null;
-                    scriptedSaveCommand.Enabled = scripted is null;
-                    errorProvider.SetError(scriptedFileLocationData.ErrorControl, scripted);
-                }
-            }
-            else { throw ThrowDataNotFound(sender); } // Should never occur
-        }
+        #endregion
+        #region Transform Tab
 
         private void TransformIdData_Validated(object sender, EventArgs e)
         {
@@ -384,11 +351,8 @@ namespace DataDictionary.Main.Forms.Scripting
                 if (key.HasValue)
                 { formBinding.TransformData.TrySetCurrent(w => key.Equals(w)); }
 
-                if (formBinding.OtherData.TryGetCurrent(out OtherBinding? other))
-                {
-                    other.OnPropertyChanged(nameof(other.TransformFileName));
-                    other.OnPropertyChanged(nameof(other.TransformFileContent));
-                }
+                transformFileContentData.ValidateChildren();
+                transformFileNameData.ValidateChildren();
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
@@ -405,6 +369,9 @@ namespace DataDictionary.Main.Forms.Scripting
                 other.OnPropertyChanged(nameof(other.TransformFileName));
                 other.OnPropertyChanged(nameof(other.TransformFileContent));
 
+                transformFileContentData.ValidateChildren();
+                transformFileNameData.ValidateChildren();
+
                 if (args.Error is not null)
                 { throw args.Error; }
             }
@@ -412,9 +379,46 @@ namespace DataDictionary.Main.Forms.Scripting
 
         private void TransformSaveCommand_Click(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
+            if (formBinding.OtherData.TryGetCurrent(out OtherBinding? other)
+                && other.TryGetTransformDirectory(out IDirectoryValue? directory)
+                && other.TryGetTransformFile(out IFileValue? file))
+            { DoWork(saveFileDialog.SaveDialog(directory, file), onCompleting); }
+
+            void onCompleting(RunWorkerCompletedEventArgs args)
+            {
+                other.OnPropertyChanged(nameof(other.TransformFileName));
+                other.OnPropertyChanged(nameof(other.TransformFileContent));
+
+                if (args.Error is not null)
+                { throw args.Error; }
+            }
+
         }
 
+        private void TransformFileNameData_Validated(object sender, EventArgs e)
+        {
+            if (formBinding.OtherData.TryGetCurrent(out OtherBinding? other)
+                && other.TryGetTransformFile(out IFileValue? file))
+            {
+                file.IsValid(out Exception? exception);
+                errorProvider.SetError(transformFileNameData.ErrorControl, exception);
+            }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
+        }
+
+        private void TransformFileContentData_Validated(object sender, EventArgs e)
+        {
+            if (formBinding.OtherData.TryGetCurrent(out OtherBinding? other)
+                && other.TryGetTransformFile(out IFileValue? file))
+            {
+                file.TryParseXml(out Exception? exception);
+                errorProvider.SetError(transformFileContentData.ErrorControl, exception);
+            }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
+        }
+        #endregion
+
+        #region Scripted Tab
         private void ScriptedOpenCommand_Click(object sender, EventArgs e)
         {
             if (formBinding.OtherData.TryGetCurrent(out OtherBinding? other)
@@ -448,6 +452,39 @@ namespace DataDictionary.Main.Forms.Scripting
             throw new NotImplementedException();
         }
 
+        #endregion
+        private void BindingOther_CurrentItemChanged(object sender, EventArgs e)
+        {
+            if (formBinding.OtherData.TryGetCurrent(out OtherBinding? otherData))
+            {
+                if (otherData.TryGetSchemaDirectory(out IDirectoryValue? schemaDirectory))
+                {
+                    schemaDirectory.IsValid(out Exception? schema);
+                    schemaOpenCommand.Enabled = schema is null;
+                    schemaSaveCommand.Enabled = schema is null;
+                    errorProvider.SetError(structuredFileLocationData.ErrorControl, schema);
+                }
+
+                if (otherData.TryGetTransformDirectory(out IDirectoryValue? transformDirectory))
+                {
+                    transformDirectory.IsValid(out Exception? transform);
+                    transformOpenCommand.Enabled = transform is null;
+                    transformSaveCommand.Enabled = transform is null;
+                    errorProvider.SetError(transformFileLocationData.ErrorControl, transform);
+                }
+
+                if (otherData.TryGetScriptedDirectory(out IDirectoryValue? scriptedDirectory))
+                {
+                    scriptedDirectory.IsValid(out Exception? scripted);
+                    scriptedOpenCommand.Enabled = scripted is null;
+                    scriptedSaveCommand.Enabled = scripted is null;
+                    errorProvider.SetError(scriptedFileLocationData.ErrorControl, scripted);
+                }
+            }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
+        }
+
+
         private Exception ThrowDataNotFound(object source, params IEnumerable<KeyValuePair<String, String>> data)
         {   // This is never expected to be called as Data should always exist.
 
@@ -461,5 +498,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
             return result;
         }
+
+
     }
 }

@@ -130,10 +130,16 @@ namespace DataDictionary.Main.Forms.Scripting
                 }
                 set
                 {
-                    if (TryGetTransformFile(out IFileValue? file))
-                    { }
-                    else if (GetDocument(out DocumentValue? document))
-                    { document.TransformFile.FileName = value; }
+                    if (GetDocument(out DocumentValue? document))
+                    {
+                        if (document.TransformId != Guid.Empty)
+                        { document.TransformId = Guid.Empty; }
+
+                        if (GetTransform(out TransformValue? transform))
+                        { document.TransformFile.FileContent = transform.FileContent; }
+
+                        document.TransformFile.FileName = value;
+                    }
 
                     OnPropertyChanged(nameof(TransformFileName));
                 }
@@ -149,10 +155,13 @@ namespace DataDictionary.Main.Forms.Scripting
                 }
                 set
                 {
-                    if (TryGetTransformFile(out IFileValue? file))
-                    { }
-                    else if (GetDocument(out DocumentValue? document))
-                    { document.TransformFile.FileContent = value; }
+                    if (GetDocument(out DocumentValue? document))
+                    {
+                        if (document.TransformId != Guid.Empty)
+                        { document.TransformId = Guid.Empty; }
+
+                        document.TransformFile.FileContent = value;
+                    }
 
                     OnPropertyChanged(nameof(TransformFileContent));
                 }
@@ -394,7 +403,8 @@ namespace DataDictionary.Main.Forms.Scripting
                 TemplateData.ListChanged += TemplateData_ListChanged;
                 SchemaData.ListChanged += SchemaData_ListChanged;
                 TransformData.ListChanged += TransformData_ListChanged;
-                SubjectData.CurrentChanged += ObjectData_CurrentChanged;
+                SubjectData.CurrentChanged += SubjectData_CurrentChanged;
+                SubjectData.ListChanged += SubjectData_ListChanged;
 
                 void DocumentData_ListChanged(Object? sender, ListChangedEventArgs e)
                 {
@@ -404,7 +414,12 @@ namespace DataDictionary.Main.Forms.Scripting
                         { otherValue.OnPropertyChanged(nameof(otherValue.SchemaDirectory)); }
 
                         if (property.Name is nameof(DocumentValue.TransformId))
-                        { otherValue.OnPropertyChanged(nameof(otherValue.ScriptedDirectory)); }
+                        {
+                            otherValue.OnPropertyChanged(nameof(otherValue.ScriptedDirectory));
+                            otherValue.OnPropertyChanged(nameof(otherValue.TransformDirectory));
+                            otherValue.OnPropertyChanged(nameof(otherValue.TransformFileName));
+                            otherValue.OnPropertyChanged(nameof(otherValue.TransformFileContent));
+                        }
                     }
                 }
 
@@ -438,10 +453,16 @@ namespace DataDictionary.Main.Forms.Scripting
                     }
                 }
 
-                void ObjectData_CurrentChanged(Object? sender, EventArgs e)
+                void SubjectData_ListChanged(Object? sender, ListChangedEventArgs e)
                 {
-                    otherValue.OnPropertyChanged(nameof(otherValue.IsObjectInModel));
+                    if (e.PropertyDescriptor is PropertyDescriptor property
+                        && property.Name is nameof(DocumentSubjectValue.SubjectPath) or nameof(DocumentSubjectValue.SubjectScope))
+                    { otherValue.OnPropertyChanged(nameof(otherValue.IsObjectInModel)); }
                 }
+
+                void SubjectData_CurrentChanged(Object? sender, EventArgs e)
+                { otherValue.OnPropertyChanged(nameof(otherValue.IsObjectInModel)); }
+
             }
 
 
@@ -455,16 +476,15 @@ namespace DataDictionary.Main.Forms.Scripting
 
             public void BuildFileContent()
             {
-                if (DocumentData.TryGetCurrent(out DocumentValue? value))
+                if (DocumentData.TryGetCurrent(out DocumentValue? value)
+                    && SchemaData.TryGetCurrent(out SchemaDefinitionValue? schema))
                 {
                     XDocument document = new XDocument(new XDeclaration("1.0", "utf-8", null));
                     XElement root = new XElement("Root");
                     var subjectValues = SubjectData.Where(w => w.BuildSubject).ToList();
 
-                    SchemaDefinitionIndex schemaKey = new SchemaDefinitionIndex(value);
-
                     XmlBuilderData nodeValues = new XmlBuilderData();
-                    nodeValues.Load(schemaKey, GetData().SchemataNodes);
+                    nodeValues.Load(new SchemaDefinitionIndex(schema), GetData().SchemataNodes);
 
                     foreach (DocumentSubjectValue item in subjectValues)
                     {
