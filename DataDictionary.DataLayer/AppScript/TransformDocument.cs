@@ -3,6 +3,7 @@
     /// <summary>
     /// Static class containing constants related to the Document database operations.
     /// </summary>
+    [Obsolete("Remove", true)]
     static class TransformDocument
     {
         static readonly DatabaseNaming dataObject = new DatabaseNaming(typeof(TransformDocument));

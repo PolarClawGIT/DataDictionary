@@ -8,12 +8,14 @@ namespace DataDictionary.DataLayer.AppScript
     /// <summary>
     /// Interface for the Composite Key of the Schema and Document Name.
     /// </summary>
+    [Obsolete("Remove",true)]
     public interface ISchemaDocumentKeyName : ISchemaDefinitionKey, IDocumentNameKey
     { }
 
     /// <summary>
     /// Composite Key of the Schema and Document Name.
     /// </summary>
+    [Obsolete("Remove", true)]
     public class SchemaDocumentKeyName : ISchemaDocumentKeyName,
         IKeyEquality<SchemaDocumentKeyName>,
         IKeyEquality<ISchemaDocumentKeyName>

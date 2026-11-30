@@ -95,7 +95,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 formBinding.SchemaData.AddBinding(filePrefixData, e => e.FilePrefix);
                 formBinding.SchemaData.AddBinding(fileSuffixData, e => e.FileSuffix);
 
-                FileFormatList.Load(fileExtensionData, SchemaDocumentValue.FileFormats, formBinding.SchemaData.Select(s => s.FileExtension));
+                FileFormatList.Load(fileExtensionData, DocumentValue.StructuredFileFormats);
                 formBinding.SchemaData.AddBinding(fileExtensionData, e => e.FileExtension, FileFormatList.NullValue);
 
                 formBinding.SchemaData.AddBinding(localPathData, e => e.InitialDirectory);
@@ -176,45 +176,50 @@ namespace DataDictionary.Main.Forms.Scripting
 
         private void DocumentBuildCommand_Click(object sender, EventArgs e)
         {
-            using (SelectionDialog dialog = new SelectionDialog(this))
-            {
-                dialog.MultiSelect = true;
-                dialog.FilterScopes.AddRange(XmlBuilder.SupportedScopes());
-                dialog.BuildData(formBinding.DocumentData.Select(s => new PathItem(s.SubjectPath)));
+            throw new NotImplementedException();
+            //using (SelectionDialog dialog = new SelectionDialog(this))
+            //{
+            //    dialog.MultiSelect = true;
+            //    dialog.FilterScopes.AddRange(XmlBuilder.SupportedScopes());
+            //    dialog.BuildData(formBinding.DocumentData.Select(s => new PathItem(s.SubjectPath)));
 
-                if (dialog.ShowDialog(this) is DialogResult.OK)
-                {
-                    // Add missing
-                    foreach (INamedScopeValue item in dialog.SelectedByNamedScope())
-                    {
-                        if (formBinding.SchemaData.TryGetSingle(out SchemaDefinitionValue? schemaValue)
-                            && !formBinding.DocumentData.Any(w => item.Path.Equals(new PathItem(w.SubjectPath)) && item.Scope == w.SubjectScope))
-                        {
-                            var newDocument = new SchemaDocumentValue(templateIndex, schemaIndex);
-                            newDocument.SubjectScope = item.Scope;
-                            newDocument.SubjectPath = item.Path.MemberFullPath;
-                            newDocument.DataFileName = String.Concat(schemaValue.FilePrefix, item.Path.Member, schemaValue.FileSuffix, ".", schemaValue.FileExtension);
+            //    if (dialog.ShowDialog(this) is DialogResult.OK)
+            //    {
+            //        // Add missing
+            //        foreach (INamedScopeValue item in dialog.SelectedByNamedScope())
+            //        {
+            //            if (formBinding.SchemaData.TryGetSingle(out SchemaDefinitionValue? schemaValue)
+            //                && !formBinding.DocumentData.Any(w => item.Path.Equals(new PathItem(w.SubjectPath)) && item.Scope == w.SubjectScope))
+            //            {
+            //                var newDocument = new SchemaDocumentValue(templateIndex, schemaIndex);
+            //                newDocument.SubjectScope = item.Scope;
+            //                newDocument.SubjectPath = item.Path.MemberFullPath;
+            //                newDocument.DataFileName = String.Concat(schemaValue.FilePrefix, item.Path.Member, schemaValue.FileSuffix, ".", schemaValue.FileExtension);
 
-                            formBinding.DocumentData.Add(newDocument);
-                        }
-                    }
+            //                formBinding.DocumentData.Add(newDocument);
+            //            }
+            //        }
 
-                    // Build XML
-                    formBinding.BuildDocuments();
-                }
-            }
+            //        // Build XML
+            //        formBinding.BuildDocuments();
+            //    }
+            //}
         }
 
         private void DocumentNewCommand_Click(object sender, EventArgs e)
-        { Activate(() => new Forms.Scripting.SchemaDocument(schemaIndex, formBinding.GetData)); }
+        {
+            throw new NotImplementedException();
+            //Activate(() => new Forms.Scripting.SchemaDocument(schemaIndex, formBinding.GetData));
+        }
 
         private void DocumentOpenCommand_Click(object sender, EventArgs e)
         {
-            if (formBinding.DocumentData.TryGetCurrent(out SchemaDocumentValue? value))
-            {
-                DocumentIndex key = new DocumentIndex(value);
-                Activate(() => new Forms.Scripting.SchemaDocument(key, formBinding.GetData), o => o.IsOpenItem(key));
-            }
+            throw new NotImplementedException();
+            //if (formBinding.DocumentData.TryGetCurrent(out SchemaDocumentValue? value))
+            //{
+            //    DocumentIndex key = new DocumentIndex(value);
+            //    Activate(() => new Forms.Scripting.SchemaDocument(key, formBinding.GetData), o => o.IsOpenItem(key));
+            //}
         }
 
         private void DocumentDeleteCommand_Click(object sender, EventArgs e)
@@ -223,12 +228,13 @@ namespace DataDictionary.Main.Forms.Scripting
 
         private void DocumentSaveCommand_Click(object sender, EventArgs e)
         {
-            formBinding.SaveDocuments();
+            throw new NotImplementedException();
+            //formBinding.SaveDocuments();
         }
 
         private void BindingDocument_CurrentChanged(object sender, EventArgs e)
         {
-            if (formBinding.DocumentData.TryGetCurrent(out SchemaDocumentValue? value))
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentSubjectValue? value))
             {
                 documentOpenCommand.Enabled = true;
                 documentDeleteCommand.Enabled = true;

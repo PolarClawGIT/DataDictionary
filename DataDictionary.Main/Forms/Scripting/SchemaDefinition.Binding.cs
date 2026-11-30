@@ -20,8 +20,7 @@ namespace DataDictionary.Main.Forms.Scripting
             BindingView<SchemaNodeValue> schemaNodes;
             XmlBuilderData nodeValues = new XmlBuilderData();
 
-            [Obsolete]
-            public DataBinding<SchemaDocumentValue> DocumentData { get; }
+            public DataBinding<DocumentSubjectValue> DocumentData { get; }
 
             public FormBinding(
                 BindingSource templateBinding,
@@ -32,7 +31,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
                 TemplateData = new DataBinding<TemplateValue>(templateBinding, GetData);
                 SchemaData = new DataBinding<SchemaDefinitionValue>(schemaBinding, () => GetData().Schemata);
-                DocumentData = new DataBinding<SchemaDocumentValue>(documentBinding, () => GetData().SchemaDocuments);
+                DocumentData = new DataBinding<DocumentSubjectValue>(documentBinding, () => GetData().DocumentSubjects);
                 schemaNodes = new BindingView<SchemaNodeValue>(GetData().SchemataNodes, w => 1 == 2);
                 BuilderData = new DataBinding<XmlBuilderNode>(nodeBinding, () => nodeValues);
 
@@ -96,29 +95,9 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 GetData().Schemata.Remove(key);
                 GetData().SchemataNodes.Remove(key);
-                GetData().SchemaDocuments.Remove(key);
+                GetData().DocumentSubjects.Remove(key);
                 throw new NotImplementedException();
             }
-
-            public void BuildDocuments()
-            {
-                foreach (SchemaDocumentValue value in DocumentData.ToList())
-                { value.BuildContent(BusinessData.Model.GetBuilder, nodeValues); }
-            }
-
-            public void SaveDocuments()
-            {
-                if (SchemaData.TryGetCurrent(out SchemaDefinitionValue? schema))
-                {
-                    foreach (var document in DocumentData)
-                    {
-                        FileInfo file = new FileInfo(Path.Combine(schema.InitialDirectory, document.DataFileName));
-                        if (!document.IsExcluded)
-                        { document.Save(file); }
-                    }
-                }
-            }
-
 
         }
     }

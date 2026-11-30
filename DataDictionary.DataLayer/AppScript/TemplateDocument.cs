@@ -3,7 +3,7 @@
     /// <summary>
     /// Static class containing constants related to the Document database operations.
     /// </summary>
-    [Obsolete]
+    [Obsolete("Remove", true)]
     static class TemplateDocument
     {
         static readonly DatabaseNaming dataObject = new DatabaseNaming(typeof(TemplateDocument));

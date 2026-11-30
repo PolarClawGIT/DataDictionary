@@ -12,6 +12,7 @@ using Toolbox.BindingTable;
 
 namespace DataDictionary.Main.Forms.Scripting
 {
+    [Obsolete("Remove", true)]
     partial class SchemaDocument : ApplicationData
     {
         TemplateIndex templateIndex = new TemplateIndex();

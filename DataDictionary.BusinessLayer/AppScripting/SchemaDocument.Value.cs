@@ -9,12 +9,14 @@ using Toolbox.Threading;
 namespace DataDictionary.BusinessLayer.AppScripting
 {
     /// <inheritdoc/>
+    [Obsolete("Remove", true)]
     public interface ISchemaDocumentValue : ISchemaDocumentItem, IDocumentIndex, IDocumentSubjectIndex,
         ITemplateIndex, ISchemaDefinitionIndex, ISchemaDocumentIndex, 
         IScopeType, ITemporal, IFileValue
     { }
 
     /// <inheritdoc/>
+    [Obsolete("Remove", true)]
     public class SchemaDocumentValue : SchemaDocumentItem, ISchemaDocumentValue, IPathValue, INamedScopeSourceValue
     {
         IPathValue pathValue; // Backing field for IPathValue

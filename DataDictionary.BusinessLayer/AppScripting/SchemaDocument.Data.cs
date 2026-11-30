@@ -10,6 +10,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
     /// <summary>
     /// Interface component for the Scripting SchemaDocument
     /// </summary>
+    [Obsolete("Remove", true)]
     public interface ISchemaDocumentData :
         IBindingData<SchemaDocumentValue>,
         IGetTemporal<IModelIndex>, IGetTemporal<ITemplateIndex>,
@@ -18,6 +19,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         IDeleteData, IRemoveData<ISchemaDefinitionIndex>, IRemoveData<IDocumentIndex>
     { }
 
+    [Obsolete("Remove", true)]
     class SchemaDocumentData : SchemaDocumentCollection<SchemaDocumentValue>, ISchemaDocumentData
     {
         /// <inheritdoc/>

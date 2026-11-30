@@ -9,13 +9,14 @@ namespace DataDictionary.DataLayer.AppScript
     /// <summary>
     /// Interface for the Scripting Schema Document
     /// </summary>
+    [Obsolete("Remove", true)]
     public interface ISchemaDocumentItem : ITemplateKey, ISchemaDefinitionKey, ISchemaDocumentKeyName, ITemplateObjectItem
     { }
 
     /// <summary>
     /// Implementation for the Scripting Schema Document.
     /// </summary>
-    [Serializable]
+    [Serializable, Obsolete("Remove",true)]
     public class SchemaDocumentItem : BindingTableRow, ISchemaDocumentItem, ISerializable
     {
         /// <inheritdoc/>

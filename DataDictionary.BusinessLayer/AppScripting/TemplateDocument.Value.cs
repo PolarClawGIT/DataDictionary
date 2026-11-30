@@ -10,14 +10,14 @@ namespace DataDictionary.BusinessLayer.AppScripting
 {
 
     /// <inheritdoc/>
-    [Obsolete]
+    [Obsolete("Remove", true)]
     public interface ITemplateDocumentValue : ITemplateDocumentItem,
         IDocumentIndex, ITemplateIndex, ISchemaDefinitionIndex, ITransformIndex, IDocumentSubjectIndex,
         IScopeType, ITemporal
     { }
 
     /// <inheritdoc/>
-    [Obsolete]
+    [Obsolete("Remove", true)]
     public class TemplateDocumentValue : TemplateDocumentItem, ITemplateDocumentValue, IPathValue, INamedScopeSourceValue
     {
         IPathValue pathValue; // Backing field for IPathValue

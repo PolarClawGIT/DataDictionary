@@ -13,6 +13,7 @@ namespace DataDictionary.Main.Forms.Scripting
 {
     partial class TransformDocument
     {
+        [Obsolete("Remove", true)]
         class FormBinding : PresenterData<DocumentIndex>
         {
             public Func<ITemplateData> GetData { get; set; } = () => BusinessData.Templates;

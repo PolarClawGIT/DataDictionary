@@ -46,6 +46,22 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// </summary>
         public IFileValue ScriptedFile { get; }
 
+        /// <summary>
+        /// List of File Extension used by the Structured Files (Input).
+        /// </summary>
+        public static IEnumerable<FileFormatType> StructuredFileFormats { get; } = new List<FileFormatType>() { FileFormatType.XMLData };
+
+        /// <summary>
+        /// List of File Extension used by the Transform Files (Process).
+        /// </summary>
+        public static IEnumerable<FileFormatType> TransformFileFormats { get; } = new List<FileFormatType>() { FileFormatType.XSLTransform };
+
+        /// <summary>
+        /// List of File Extension used by Scripted Files (Output).
+        /// </summary>
+        public static IEnumerable<FileFormatType> ScriptedFileFormats { get; } = Enum.GetValues<FileFormatType>().
+                        Except(new List<FileFormatType>() { FileFormatType.Other, FileFormatType.XSLTransform });
+
         /// <inheritdoc/>
         public DocumentValue() : base()
         {
@@ -62,19 +78,22 @@ namespace DataDictionary.BusinessLayer.AppScripting
             StructuredFile = new FileValue()
             {
                 GetFileName = () => StructuredFileName ?? String.Empty,
-                SetFileName = (value) => StructuredFileName = value
+                SetFileName = (value) => StructuredFileName = value,
+                FileFormats = StructuredFileFormats
             };
 
             TransformFile = new FileValue()
             {
                 GetFileName = () => TransformFileName ?? String.Empty,
-                SetFileName = (value) => TransformFileName = value
+                SetFileName = (value) => TransformFileName = value,
+                FileFormats = TransformFileFormats
             };
 
             ScriptedFile = new FileValue()
             {
                 GetFileName = () => ScriptedFileName ?? String.Empty,
-                SetFileName = (value) => ScriptedFileName = value
+                SetFileName = (value) => ScriptedFileName = value,
+                FileFormats = ScriptedFileFormats
             };
 
         }
@@ -96,22 +115,21 @@ namespace DataDictionary.BusinessLayer.AppScripting
             {
                 GetFileName = () => StructuredFileName ?? String.Empty,
                 SetFileName = (value) => StructuredFileName = value,
-                FileFormats = new List<FileFormatType>() { FileFormatType.XMLData }
+                FileFormats = StructuredFileFormats
             };
 
             TransformFile = new FileValue()
             {
                 GetFileName = () => TransformFileName ?? String.Empty,
                 SetFileName = (value) => TransformFileName = value,
-                FileFormats = new List<FileFormatType>() { FileFormatType.XSLTransform }
+                FileFormats = TransformFileFormats
             };
 
             ScriptedFile = new FileValue()
             {
                 GetFileName = () => ScriptedFileName ?? String.Empty,
                 SetFileName = (value) => ScriptedFileName = value,
-                FileFormats = Enum.GetValues<FileFormatType>().
-                        Except(new List<FileFormatType>() { FileFormatType.Other, FileFormatType.XSLTransform })
+                FileFormats = ScriptedFileFormats
             };
         }
 

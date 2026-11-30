@@ -7,11 +7,13 @@ namespace DataDictionary.Main.Forms.Scripting
 {
     partial class SchemaDocument
     {
+        [Obsolete("Remove", true)]
         class FormBinding : PresenterData<DocumentIndex>
         {
             public Func<ITemplateData> GetData { get; set; } = () => BusinessData.Templates;
             public DataBinding<TemplateValue> TemplateData { get; }
             public DataBinding<SchemaDefinitionValue> SchemaData { get; }
+            
             public DataBinding<SchemaDocumentValue> DocumentData { get; }
 
             public FormBinding(

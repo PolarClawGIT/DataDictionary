@@ -292,10 +292,11 @@ namespace DataDictionary.Main
 
         private void MenuTemplateDocument_Click(object sender, EventArgs e)
         {
-            Activate(static () => new DetailDataView
-                <TemplateDocumentValue, Forms.Scripting.Document>
-                (ScopeType.ScriptingDocument, BusinessData.Templates.Documents)
-            { SelectedForm = (data) => new Forms.Scripting.Document(data) });
+            throw new NotImplementedException();
+            //Activate(static () => new DetailDataView
+            //    <TemplateDocumentValue, Forms.Scripting.Document>
+            //    (ScopeType.ScriptingDocument, BusinessData.Templates.Documents)
+            //{ SelectedForm = (data) => new Forms.Scripting.Document(data) });
         }
 
         private void MenuTemplateTransform_Click(object sender, EventArgs e)
@@ -322,14 +323,16 @@ namespace DataDictionary.Main
 
         private void MenuTemplateSchemaDocument_Click(object sender, EventArgs e)
         {
-            Activate(static () => new DetailDataView
-                (ScopeType.ScriptingDocument, BusinessData.Templates.SchemaDocuments));
+            throw new NotImplementedException();
+            //Activate(static () => new DetailDataView
+            //    (ScopeType.ScriptingDocument, BusinessData.Templates.SchemaDocuments));
         }
 
         private void MenuTemplateTransformDocument_Click(object sender, EventArgs e)
         {
-            Activate(static () => new DetailDataView
-                (ScopeType.ApplicationDocument, BusinessData.Templates.TransformDocuments));
+            throw new NotImplementedException();
+            //Activate(static () => new DetailDataView
+            //    (ScopeType.ApplicationDocument, BusinessData.Templates.TransformDocuments));
         }
     }
 }

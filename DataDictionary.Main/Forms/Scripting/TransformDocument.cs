@@ -17,6 +17,7 @@ using Toolbox.BindingTable;
 
 namespace DataDictionary.Main.Forms.Scripting
 {
+    [Obsolete("Remove", true)]
     partial class TransformDocument : ApplicationData
     {
         DocumentIndex documentIndex = new DocumentIndex();

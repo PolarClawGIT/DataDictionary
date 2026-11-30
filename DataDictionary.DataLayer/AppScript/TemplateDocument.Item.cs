@@ -12,7 +12,7 @@ namespace DataDictionary.DataLayer.AppScript
     /// <summary>
     /// Interface for the Scripting Schema Document
     /// </summary>
-    [Obsolete]
+    [Obsolete("Remove", true)]
     public interface ITemplateDocumentItem : IDocumentKey, ITemplateKey, ITransformKey, ISchemaDefinitionKey
     {
         /// <summary>
@@ -39,7 +39,7 @@ namespace DataDictionary.DataLayer.AppScript
     /// <summary>
     /// Implementation for the Scripting Schema Document.
     /// </summary>
-    [Serializable, Obsolete]
+    [Serializable, Obsolete("Remove", true)]
     public class TemplateDocumentItem : BindingTableRow, ITemplateDocumentItem, ISerializable
     {
         /// <inheritdoc/>
