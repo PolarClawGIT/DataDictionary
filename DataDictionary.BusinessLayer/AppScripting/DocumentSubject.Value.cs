@@ -14,7 +14,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
     public class DocumentSubjectValue : DocumentSubjectItem, IDocumentSubjectValue
     {
         /// <inheritdoc/>
-        public ScopeType Scope { get { return ScopeType.ScriptingObject; } }
+        public ScopeType Scope { get { return ScopeType.ScriptingSubject; } }
 
         /// <summary>
         /// Include the Subject (Object) in the schema build process.

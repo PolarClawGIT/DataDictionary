@@ -101,11 +101,10 @@ namespace DataDictionary.Main
             menuNewTemplate.Image = ScopeType.ScriptingTemplate.GetImage(ButtonType.Add);
             menuTemplate.Image = ScopeType.ScriptingTemplate.GetImage(ButtonType.Default);
             menuTemplateDocument.Image = ScopeType.ScriptingDocument.GetImage(ButtonType.Default);
-            menuTemplateSchemaDocument.Image = ScopeType.ScriptingDocument.GetImage(ButtonType.Default);
-            menuTemplateTransformDocument.Image = ScopeType.ApplicationDocument.GetImage(ButtonType.Default);
             menuTemplateNode.Image = ScopeType.ScriptingNode.GetImage(ButtonType.Default);
             menuTemplateSchemata.Image = ScopeType.ScriptingSchema.GetImage(ButtonType.Default);
             menuTemplateTransform.Image = ScopeType.ScriptingTransform.GetImage(ButtonType.Default);
+            menuTemplateSubject.Image = ScopeType.ScriptingSubject.GetImage(ButtonType.Default);
 
             namedScopeData.DoWork = DoWork; // Pass the work method to the control
 
@@ -363,6 +362,7 @@ namespace DataDictionary.Main
 
             securityAuthorization.Enabled = true;
         }
+
 
     }
 }

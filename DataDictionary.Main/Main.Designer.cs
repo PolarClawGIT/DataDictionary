@@ -138,12 +138,11 @@
             menuNewTemplate = new ToolStripMenuItem();
             menuTemplate = new ToolStripMenuItem();
             menuTemplateSchemata = new ToolStripMenuItem();
-            menuTemplateSchemaDocument = new ToolStripMenuItem();
-            menuTemplateNode = new ToolStripMenuItem();
             menuTemplateTransform = new ToolStripMenuItem();
-            menuTemplateTransformDocument = new ToolStripMenuItem();
-            bindingModel = new BindingSource(components);
             menuTemplateDocument = new ToolStripMenuItem();
+            bindingModel = new BindingSource(components);
+            menuTemplateNode = new ToolStripMenuItem();
+            menuTemplateSubject = new ToolStripMenuItem();
             navigationPanel = new Panel();
             navigationSpliter = new Splitter();
             toolStripStatusBreak = new ToolStripStatusLabel();
@@ -921,69 +920,63 @@
             // 
             // templateContextMenu
             // 
-            templateContextMenu.Items.AddRange(new ToolStripItem[] { menuNewTemplate, menuTemplate, menuTemplateDocument, menuTemplateSchemata, menuTemplateSchemaDocument, menuTemplateNode, menuTemplateTransform, menuTemplateTransformDocument });
+            templateContextMenu.Items.AddRange(new ToolStripItem[] { menuNewTemplate, menuTemplate, menuTemplateSchemata, menuTemplateNode, menuTemplateTransform, menuTemplateDocument, menuTemplateSubject });
             templateContextMenu.Name = "templateContextMenu";
-            templateContextMenu.Size = new Size(234, 202);
+            templateContextMenu.OwnerItem = manageTemplateCommand;
+            templateContextMenu.Size = new Size(219, 180);
             // 
             // menuNewTemplate
             // 
             menuNewTemplate.Name = "menuNewTemplate";
-            menuNewTemplate.Size = new Size(233, 22);
+            menuNewTemplate.Size = new Size(218, 22);
             menuNewTemplate.Text = "New Template";
             menuNewTemplate.Click += MenuNewTemplate_Click;
             // 
             // menuTemplate
             // 
             menuTemplate.Name = "menuTemplate";
-            menuTemplate.Size = new Size(233, 22);
+            menuTemplate.Size = new Size(218, 22);
             menuTemplate.Text = "browse Templates";
             menuTemplate.Click += MenuTemplate_Click;
             // 
             // menuTemplateSchemata
             // 
             menuTemplateSchemata.Name = "menuTemplateSchemata";
-            menuTemplateSchemata.Size = new Size(233, 22);
+            menuTemplateSchemata.Size = new Size(218, 22);
             menuTemplateSchemata.Text = "browse Schemata";
             menuTemplateSchemata.Click += MenuTemplateSchemata_Click;
-            // 
-            // menuTemplateSchemaDocument
-            // 
-            menuTemplateSchemaDocument.Name = "menuTemplateSchemaDocument";
-            menuTemplateSchemaDocument.Size = new Size(233, 22);
-            menuTemplateSchemaDocument.Text = "browse Schema Documents";
-            menuTemplateSchemaDocument.Click += MenuTemplateSchemaDocument_Click;
-            // 
-            // menuTemplateNode
-            // 
-            menuTemplateNode.Name = "menuTemplateNode";
-            menuTemplateNode.Size = new Size(233, 22);
-            menuTemplateNode.Text = "browse Schema Nodes";
-            menuTemplateNode.Click += MenuTemplateNode_Click;
             // 
             // menuTemplateTransform
             // 
             menuTemplateTransform.Name = "menuTemplateTransform";
-            menuTemplateTransform.Size = new Size(233, 22);
+            menuTemplateTransform.Size = new Size(218, 22);
             menuTemplateTransform.Text = "browse Transforms";
             menuTemplateTransform.Click += MenuTemplateTransform_Click;
             // 
-            // menuTemplateTransformDocument
+            // menuTemplateDocument
             // 
-            menuTemplateTransformDocument.Name = "menuTemplateTransformDocument";
-            menuTemplateTransformDocument.Size = new Size(233, 22);
-            menuTemplateTransformDocument.Text = "browse Transform Documents";
-            menuTemplateTransformDocument.Click += MenuTemplateTransformDocument_Click;
+            menuTemplateDocument.Name = "menuTemplateDocument";
+            menuTemplateDocument.Size = new Size(218, 22);
+            menuTemplateDocument.Text = "browse Documents";
+            menuTemplateDocument.Click += MenuTemplateDocument_Click;
             // 
             // bindingModel
             // 
             bindingModel.ListChanged += BindingModel_ListChanged;
             // 
-            // menuTemplateDocument
+            // menuTemplateNode
             // 
-            menuTemplateDocument.Name = "menuTemplateDocument";
-            menuTemplateDocument.Size = new Size(233, 22);
-            menuTemplateDocument.Text = "browse Template Document";
-            menuTemplateDocument.Click += MenuTemplateDocument_Click;
+            menuTemplateNode.Name = "menuTemplateNode";
+            menuTemplateNode.Size = new Size(218, 22);
+            menuTemplateNode.Text = "browse Schema Nodes";
+            menuTemplateNode.Click += MenuTemplateNode_Click;
+            // 
+            // menuTemplateSubject
+            // 
+            menuTemplateSubject.Name = "menuTemplateSubject";
+            menuTemplateSubject.Size = new Size(218, 22);
+            menuTemplateSubject.Text = "browse Document Subjects";
+            menuTemplateSubject.Click += MenuTemplateSubject_Click;
             // 
             // Main
             // 
@@ -1133,11 +1126,10 @@
         private ToolStripMenuItem menuTemplate;
         private ToolStripMenuItem menuTemplateTransform;
         private ToolStripMenuItem menuTemplateSchemata;
-        private ToolStripMenuItem menuTemplateNode;
         private ToolStripSplitButton manageTemplateCommand;
         private ToolStripMenuItem menuNewTemplate;
-        private ToolStripMenuItem menuTemplateSchemaDocument;
-        private ToolStripMenuItem menuTemplateTransformDocument;
         private ToolStripMenuItem menuTemplateDocument;
+        private ToolStripMenuItem menuTemplateNode;
+        private ToolStripMenuItem menuTemplateSubject;
     }
 }

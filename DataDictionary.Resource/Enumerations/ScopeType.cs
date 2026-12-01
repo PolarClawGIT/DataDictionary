@@ -356,9 +356,9 @@
         ScriptingDocument,
 
         /// <summary>
-        /// Scripting Document
+        /// Scripting Document Subject
         /// </summary>
-        ScriptingObject,
+        ScriptingSubject,
 
         /// <summary>
         /// Scripting Template
