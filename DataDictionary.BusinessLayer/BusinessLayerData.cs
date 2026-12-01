@@ -6,8 +6,6 @@ using Toolbox.BindingTable;
 using DbConnection = Toolbox.DbContext.Context;
 using DataDictionary.BusinessLayer.NamedScope;
 using System.Security.Principal;
-using DataDictionary.DataLayer.AppSecurity;
-using DataDictionary.DataLayer.AppModel;
 using DataDictionary.BusinessLayer.AppModel;
 using DataDictionary.BusinessLayer.ToolSet;
 using System.ComponentModel;
