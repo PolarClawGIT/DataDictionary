@@ -51,15 +51,15 @@ Begin Try
 				([IsExcluded] = 1 Or [KeepOrphaned] = 1)),
 	[Data] As (
 		Select	IsNull(D.[TemplateId], @TemplateId) As [TemplateId],
-				D.[ObjectScope],
+				D.[SubjectScope] As [ObjectScope],
 				P.[QualifiedName] As [ObjectPath],
 				Convert(Int, IsNull(D.[IsExcluded],0)) As [IsExcluded],
 				Convert(Int, IsNull(D.[KeepOrphaned],0)) As [KeepOrphaned]
 		From	@Data D
-				Cross Apply [AppGeneral].[funcParseName](D.[ObjectPath]) P
+				Cross Apply [AppGeneral].[funcParseName](D.[SubjectPath]) P
 		Where	P.[IsBase] = 1 And
-				D.[ObjectPath] is Not Null And
-				D.[ObjectScope] is Not Null),
+				D.[SubjectPath] is Not Null And
+				D.[SubjectScope] is Not Null),
 	[Combine] As (
 		Select	[TemplateId],
 				[ObjectScope],
@@ -113,10 +113,10 @@ Begin Try
 				@ModelId = M.[ModelId]
 			Cross Apply (
 				Select	Coalesce(D.[DocumentId], NewId()) As [DocumentId]) X
-			Cross Apply  [AppGeneral].[funcParseName](D.[ObjectPath]) P
+			Cross Apply  [AppGeneral].[funcParseName](D.[SubjectPath]) P
 			Left Join @Objects O
 			On	IsNull(D.[TemplateId], @TemplateId)  = O.[TemplateId] And
-				D.[ObjectScope] = O.[ObjectScope] And
+				D.[SubjectScope] = O.[ObjectScope] And
 				P.[QualifiedName] = O.[ObjectPath]
 	Where	P.[IsBase] = 1 And
 			(@TemplateId is Null Or @TemplateId = IsNull(S.[TemplateId], @TemplateId)) And

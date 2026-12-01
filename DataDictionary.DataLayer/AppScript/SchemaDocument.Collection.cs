@@ -9,6 +9,7 @@ namespace DataDictionary.DataLayer.AppScript
     /// Generic Base class for Scripting Schema Document
     /// </summary>
     /// <typeparam name="TItem"></typeparam>
+    [Obsolete("Remove", true)]
     public class SchemaDocumentCollection<TItem> : BindingTable<TItem>,
         IReadData, IReadData<IModelKey>, IReadData<ITemplateKey>,
         IWriteData<IModelKey>, IWriteData<ITemplateKey>,

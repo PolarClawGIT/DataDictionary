@@ -7,6 +7,7 @@ namespace DataDictionary.DataLayer.AppScript
     /// <summary>
     /// Interface for the Scripting Transform Document
     /// </summary>
+    [Obsolete("Remove", true)]
     public interface ITransformDocumentItem : ITemplateKey, ITransformKey, IDocumentKey, IDocumentNameKey
     {
         /// <summary>
@@ -18,7 +19,7 @@ namespace DataDictionary.DataLayer.AppScript
     /// <summary>
     /// Implementation for the Scripting Transform Document.
     /// </summary>
-    [Serializable]
+    [Serializable, Obsolete("Remove", true)]
     public class TransformDocumentItem : BindingTableRow, ITransformDocumentItem, ISerializable
     {
         /// <inheritdoc/>

@@ -20,7 +20,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         IGetTemporal, IGetTemporal<IModelIndex>, IGetTemporal<ITemplateIndex>,
         ILoadData, ILoadData<IModelIndex>, ISaveData<IModelIndex>,
         ILoadData<ITemplateIndex>, ISaveData<ITemplateIndex>,
-        IDeleteData, IRemoveData<ISchemaDefinitionIndex>, IRemoveData<ITransformIndex>
+        IDeleteData
     {
         /// <summary>
         /// SchemaDefinition for the Templates (XSD)
@@ -35,6 +35,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <summary>
         /// Schema Documents for the Templates
         /// </summary>
+        [Obsolete("Remove", true)]
         ISchemaDocumentData SchemaDocuments { get; }
 
         /// <summary>
@@ -45,12 +46,18 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <summary>
         /// Transform Documents for the Templates
         /// </summary>
+        [Obsolete("Remove", true)]
         ITransformDocumentData TransformDocuments { get; }
 
         /// <summary>
         /// The files/documents of the templates
         /// </summary>
-        ITemplateDocumentData Documents { get; }
+        IDocumentData Documents { get; }
+
+        /// <summary>
+        /// The Objects of the templates
+        /// </summary>
+        IDocumentSubjectData DocumentSubjects { get; }
 
         /// <summary>
         /// List of <b>default</b> XmlBuilders supported by the application.
@@ -97,6 +104,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <param name="schemaDocument"></param>
         /// <param name="exception"></param>
         /// <returns></returns>
+        [Obsolete("Remove", true)]
         Boolean TryCreate(ISchemaDefinitionIndex schema, [NotNullWhen(true)] out SchemaDocumentValue? schemaDocument, [NotNullWhen(false)] out Exception? exception);
 
         /// <summary>
@@ -115,16 +123,17 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <param name="transformDocument"></param>
         /// <param name="exception"></param>
         /// <returns></returns>
+        [Obsolete("Remove", true)]
         Boolean TryCreate(ITransformIndex transform, [NotNullWhen(true)] out TransformDocumentValue? transformDocument, [NotNullWhen(false)] out Exception? exception);
 
         /// <summary>
         /// Given the Transform, Try to Create and Add a TemplateDocumentValue.
         /// </summary>
         /// <param name="template"></param>
-        /// <param name="templateDocument"></param>
+        /// <param name="document"></param>
         /// <param name="exception"></param>
         /// <returns></returns>
-        Boolean TryCreate(ITemplateIndex template, [NotNullWhen(true)] out TemplateDocumentValue? templateDocument, [NotNullWhen(false)] out Exception? exception);
+        Boolean TryCreate(ITemplateIndex template, [NotNullWhen(true)] out DocumentValue? document, [NotNullWhen(false)] out Exception? exception);
     }
 
     class TemplateData : TemplateCollection<TemplateValue>, ITemplateData,
@@ -143,16 +152,26 @@ namespace DataDictionary.BusinessLayer.AppScripting
         TransformData transformValues;
 
         /// <inheritdoc/>
+        [Obsolete("Remove", true)]
         public ISchemaDocumentData SchemaDocuments { get { return schemaDocumentValues; } }
+
+        [Obsolete("Remove", true)]
         SchemaDocumentData schemaDocumentValues;
 
         /// <inheritdoc/>
+        [Obsolete("Remove", true)]
         public ITransformDocumentData TransformDocuments { get { return transformDocumentValues; } }
+
+        [Obsolete("Remove", true)]
         TransformDocumentData transformDocumentValues;
 
         /// <inheritdoc/>
-        public ITemplateDocumentData Documents { get { return templateDocumentValues; } }
-        TemplateDocumentData templateDocumentValues;
+        public IDocumentData Documents { get { return documentValues; } }
+        DocumentData documentValues;
+
+        /// <inheritdoc/>
+        public IDocumentSubjectData DocumentSubjects { get { return subjectValues; } }
+        DocumentSubjectData subjectValues;
 
         /// <inheritdoc/>
         public IEnumerable<XmlBuilder> XmlBuilders { get { return xmlBuilderValues; } }
@@ -163,10 +182,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
         {
             schemaDefinitionValues = new SchemaDefinitionData();
             schemaNodeValues = new SchemaNodeData();
-            schemaDocumentValues = new SchemaDocumentData();
+            //schemaDocumentValues = new SchemaDocumentData();
             transformValues = new TransformData();
-            transformDocumentValues = new TransformDocumentData();
-            templateDocumentValues = new TemplateDocumentData();
+            //transformDocumentValues = new TransformDocumentData();
+            documentValues = new DocumentData();
+            subjectValues = new DocumentSubjectData();
         }
 
         /// <inheritdoc/>
@@ -190,10 +210,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(factory.CreateLoad(this, (IModelKey)dataKey));
             work.AddRange(factory.CreateLoad(schemaDefinitionValues, (IModelKey)dataKey));
             work.AddRange(factory.CreateLoad(schemaNodeValues, (IModelKey)dataKey));
-            work.AddRange(factory.CreateLoad(schemaDocumentValues, (IModelKey)dataKey));
+            //work.AddRange(factory.CreateLoad(schemaDocumentValues, (IModelKey)dataKey));
             work.AddRange(factory.CreateLoad(transformValues, (IModelKey)dataKey));
-            work.AddRange(factory.CreateLoad(transformDocumentValues, (IModelKey)dataKey));
-            work.AddRange(factory.CreateLoad(templateDocumentValues, (IModelKey)dataKey));
+            //work.AddRange(factory.CreateLoad(transformDocumentValues, (IModelKey)dataKey));
+            work.AddRange(factory.CreateLoad(documentValues, (IModelKey)dataKey));
+            work.AddRange(factory.CreateLoad(subjectValues, (IModelKey)dataKey));
             return work;
         }
 
@@ -204,10 +225,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(factory.CreateLoad(this, (IModelKey)dataKey, asOfUtcDate));
             work.AddRange(factory.CreateLoad(schemaDefinitionValues, (IModelKey)dataKey, asOfUtcDate));
             work.AddRange(factory.CreateLoad(schemaNodeValues, (IModelKey)dataKey, asOfUtcDate));
-            work.AddRange(factory.CreateLoad(schemaDocumentValues, (IModelKey)dataKey, asOfUtcDate));
+            //work.AddRange(factory.CreateLoad(schemaDocumentValues, (IModelKey)dataKey, asOfUtcDate));
             work.AddRange(factory.CreateLoad(transformValues, (IModelKey)dataKey, asOfUtcDate));
-            work.AddRange(factory.CreateLoad(transformDocumentValues, (IModelKey)dataKey, asOfUtcDate));
-            work.AddRange(factory.CreateLoad(templateDocumentValues, (IModelKey)dataKey, asOfUtcDate));
+            //work.AddRange(factory.CreateLoad(transformDocumentValues, (IModelKey)dataKey, asOfUtcDate));
+            work.AddRange(factory.CreateLoad(documentValues, (IModelKey)dataKey, asOfUtcDate));
+            work.AddRange(factory.CreateLoad(subjectValues, (IModelKey)dataKey, asOfUtcDate));
             return work;
         }
 
@@ -218,10 +240,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(factory.CreateLoad(this, (ITemplateKey)dataKey));
             work.AddRange(factory.CreateLoad(schemaDefinitionValues, (ITemplateKey)dataKey));
             work.AddRange(factory.CreateLoad(schemaNodeValues, (ITemplateKey)dataKey));
-            work.AddRange(factory.CreateLoad(schemaDocumentValues, (ITemplateKey)dataKey));
+            //work.AddRange(factory.CreateLoad(schemaDocumentValues, (ITemplateKey)dataKey));
             work.AddRange(factory.CreateLoad(transformValues, (ITemplateKey)dataKey));
-            work.AddRange(factory.CreateLoad(transformDocumentValues, (ITemplateKey)dataKey));
-            work.AddRange(factory.CreateLoad(templateDocumentValues, (ITemplateKey)dataKey));
+            //work.AddRange(factory.CreateLoad(transformDocumentValues, (ITemplateKey)dataKey));
+            work.AddRange(factory.CreateLoad(documentValues, (ITemplateKey)dataKey));
+            work.AddRange(factory.CreateLoad(subjectValues, (ITemplateKey)dataKey));
             return work;
         }
 
@@ -232,10 +255,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(factory.CreateLoad(this, (ITemplateKey)dataKey, asOfUtcDate));
             work.AddRange(factory.CreateLoad(schemaDefinitionValues, (ITemplateKey)dataKey, asOfUtcDate));
             work.AddRange(factory.CreateLoad(schemaNodeValues, (ITemplateKey)dataKey, asOfUtcDate));
-            work.AddRange(factory.CreateLoad(schemaDocumentValues, (ITemplateKey)dataKey, asOfUtcDate));
+            //work.AddRange(factory.CreateLoad(schemaDocumentValues, (ITemplateKey)dataKey, asOfUtcDate));
             work.AddRange(factory.CreateLoad(transformValues, (ITemplateKey)dataKey, asOfUtcDate));
-            work.AddRange(factory.CreateLoad(transformDocumentValues, (ITemplateKey)dataKey, asOfUtcDate));
-            work.AddRange(factory.CreateLoad(templateDocumentValues, (ITemplateKey)dataKey, asOfUtcDate));
+            //work.AddRange(factory.CreateLoad(transformDocumentValues, (ITemplateKey)dataKey, asOfUtcDate));
+            work.AddRange(factory.CreateLoad(documentValues, (ITemplateKey)dataKey, asOfUtcDate));
+            work.AddRange(factory.CreateLoad(subjectValues, (ITemplateKey)dataKey, asOfUtcDate));
             return work;
         }
 
@@ -246,10 +270,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(factory.CreateSave(this, (ITemplateKey)dataKey));
             work.AddRange(factory.CreateSave(schemaDefinitionValues, (ITemplateKey)dataKey));
             work.AddRange(factory.CreateSave(schemaNodeValues, (ITemplateKey)dataKey));
-            work.AddRange(factory.CreateSave(schemaDocumentValues, (ITemplateKey)dataKey));
+            //work.AddRange(factory.CreateSave(schemaDocumentValues, (ITemplateKey)dataKey));
             work.AddRange(factory.CreateSave(transformValues, (ITemplateKey)dataKey));
-            work.AddRange(factory.CreateSave(transformDocumentValues, (ITemplateKey)dataKey));
-            work.AddRange(factory.CreateSave(templateDocumentValues, (ITemplateKey)dataKey));
+            //work.AddRange(factory.CreateSave(transformDocumentValues, (ITemplateKey)dataKey));
+            work.AddRange(factory.CreateSave(documentValues, (ITemplateKey)dataKey));
+            work.AddRange(factory.CreateSave(subjectValues, (ITemplateKey)dataKey));
             return work;
         }
 
@@ -260,10 +285,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(factory.CreateSave(this, (IModelKey)dataKey));
             work.AddRange(factory.CreateSave(schemaDefinitionValues, (IModelKey)dataKey));
             work.AddRange(factory.CreateSave(schemaNodeValues, (IModelKey)dataKey));
-            work.AddRange(factory.CreateSave(schemaDocumentValues, (IModelKey)dataKey));
+            //work.AddRange(factory.CreateSave(schemaDocumentValues, (IModelKey)dataKey));
             work.AddRange(factory.CreateSave(transformValues, (IModelKey)dataKey));
-            work.AddRange(factory.CreateSave(transformDocumentValues, (IModelKey)dataKey));
-            work.AddRange(factory.CreateSave(templateDocumentValues, (IModelKey)dataKey));
+            //work.AddRange(factory.CreateSave(transformDocumentValues, (IModelKey)dataKey));
+            work.AddRange(factory.CreateSave(documentValues, (IModelKey)dataKey));
+            work.AddRange(factory.CreateSave(subjectValues, (IModelKey)dataKey));
             return work;
         }
 
@@ -273,10 +299,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
             List<WorkItem> work = new List<WorkItem>();
             work.AddRange(new WorkItem() { WorkName = "Remove Scripting Template", DoWork = () => { Remove(dataKey); } });
             work.AddRange(schemaNodeValues.Delete(dataKey));
-            work.AddRange(schemaDocumentValues.Delete(dataKey));
+            //work.AddRange(schemaDocumentValues.Delete(dataKey));
             work.AddRange(transformValues.Delete(dataKey));
-            work.AddRange(transformDocumentValues.Delete(dataKey));
-            work.AddRange(templateDocumentValues.Delete(dataKey));
+            //work.AddRange(transformDocumentValues.Delete(dataKey));
+            work.AddRange(documentValues.Delete(dataKey));
+            work.AddRange(subjectValues.Delete(dataKey));
             return work;
         }
 
@@ -287,10 +314,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
             work.AddRange(new WorkItem() { WorkName = "Remove Scripting Template", DoWork = () => { Clear(); } });
             work.AddRange(schemaDefinitionValues.Delete());
             work.AddRange(schemaNodeValues.Delete());
-            work.AddRange(schemaDocumentValues.Delete());
+            //work.AddRange(schemaDocumentValues.Delete());
             work.AddRange(transformValues.Delete());
-            work.AddRange(transformDocumentValues.Delete());
-            work.AddRange(templateDocumentValues.Delete());
+            //work.AddRange(transformDocumentValues.Delete());
+            work.AddRange(documentValues.Delete());
+            work.AddRange(subjectValues.Delete());
             return work;
         }
 
@@ -305,10 +333,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
 
             schemaDefinitionValues.Remove(dataKey);
             schemaNodeValues.Remove(dataKey);
-            schemaDocumentValues.Remove(dataKey);
+            //schemaDocumentValues.Remove(dataKey);
             transformValues.Remove(dataKey);
-            transformDocumentValues.Remove(dataKey);
-            templateDocumentValues.Remove(dataKey);
+            //transformDocumentValues.Remove(dataKey);
+            documentValues.Remove(dataKey);
+            subjectValues.Remove(dataKey);
         }
 
         /// <inheritdoc/>
@@ -318,27 +347,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
 
             schemaDefinitionValues.Clear();
             schemaNodeValues.Clear();
-            schemaDocumentValues.Clear();
+            //schemaDocumentValues.Clear();
             transformValues.Clear();
-            transformDocumentValues.Clear();
-            templateDocumentValues.Clear();
-        }
-
-        /// <inheritdoc/>
-        public void Remove(ISchemaDefinitionIndex dataKey)
-        {
-            schemaDefinitionValues.Remove(dataKey);
-            schemaNodeValues.Remove(dataKey);
-            schemaDocumentValues.Remove(dataKey);
-            templateDocumentValues.Remove(dataKey);
-        }
-
-        /// <inheritdoc/>
-        public void Remove(ITransformIndex dataKey)
-        {
-            transformValues.Remove(dataKey);
-            transformDocumentValues.Remove(dataKey);
-            templateDocumentValues.Remove(dataKey);
+            //transformDocumentValues.Clear();
+            documentValues.Clear();
+            subjectValues.Clear();
         }
 
         /// <inheritdoc/>
@@ -370,10 +383,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
             result.Add(this.ToDataTable());
             result.Add(schemaDefinitionValues.ToDataTable());
             result.Add(schemaNodeValues.ToDataTable());
-            result.Add(schemaDocumentValues.ToDataTable());
+            //result.Add(schemaDocumentValues.ToDataTable());
             result.Add(transformValues.ToDataTable());
-            result.Add(transformDocumentValues.ToDataTable());
-            result.Add(templateDocumentValues.ToDataTable());
+            //result.Add(transformDocumentValues.ToDataTable());
+            result.Add(documentValues.ToDataTable());
+            result.Add(subjectValues.ToDataTable());
 
             return result;
         }
@@ -384,10 +398,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
             this.Import(source);
             schemaDefinitionValues.Load(source);
             schemaNodeValues.Load(source);
-            schemaDocumentValues.Load(source);
+            //schemaDocumentValues.Load(source);
             transformValues.Load(source);
-            transformDocumentValues.Load(source);
-            templateDocumentValues.Load(source);
+            //transformDocumentValues.Load(source);
+            documentValues.Load(source);
+            subjectValues.Load(source);
         }
 
         /// <summary>
@@ -472,6 +487,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         }
 
         /// <inheritdoc/>
+        [Obsolete("Remove", true)]
         public Boolean TryCreate(ISchemaDefinitionIndex schema, [NotNullWhen(true)] out SchemaDocumentValue? schemaDocument, [NotNullWhen(false)] out Exception? exception)
         {
             SchemaDefinitionIndex key = new SchemaDefinitionIndex(schema);
@@ -508,6 +524,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         }
 
         /// <inheritdoc/>
+        [Obsolete("Remove", true)]
         public Boolean TryCreate(ITransformIndex transform, [NotNullWhen(true)] out TransformDocumentValue? transformDocument, [NotNullWhen(false)] out Exception? exception)
         {
             TransformIndex key = new TransformIndex(transform);
@@ -524,15 +541,15 @@ namespace DataDictionary.BusinessLayer.AppScripting
         }
 
         /// <inheritdoc/>
-        public Boolean TryCreate(ITemplateIndex template, [NotNullWhen(true)] out TemplateDocumentValue? templateDocument, [NotNullWhen(false)] out Exception? exception)
+        public Boolean TryCreate(ITemplateIndex template, [NotNullWhen(true)] out DocumentValue? document, [NotNullWhen(false)] out Exception? exception)
         {
-            templateDocument = null;
+            document = null;
             TemplateIndex key = new TemplateIndex(template);
 
             if (this.TryGetSingle(w => key.Equals(w), out TemplateValue? templateValue, out exception))
             {
-                templateDocument = new TemplateDocumentValue(templateValue);
-                Documents.Add(templateDocument);
+                document = new DocumentValue(templateValue);
+                Documents.Add(document);
             }
 
             return exception is null;

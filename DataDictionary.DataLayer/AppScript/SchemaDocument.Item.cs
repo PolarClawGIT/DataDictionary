@@ -1,4 +1,5 @@
-﻿using DataDictionary.Resource.Enumerations;
+﻿using DataDictionary.DataLayer.Obsolete;
+using DataDictionary.Resource.Enumerations;
 using System.Data;
 using System.Runtime.Serialization;
 using Toolbox.BindingTable;
@@ -8,13 +9,14 @@ namespace DataDictionary.DataLayer.AppScript
     /// <summary>
     /// Interface for the Scripting Schema Document
     /// </summary>
+    [Obsolete("Remove", true)]
     public interface ISchemaDocumentItem : ITemplateKey, ISchemaDefinitionKey, ISchemaDocumentKeyName, ITemplateObjectItem
     { }
 
     /// <summary>
     /// Implementation for the Scripting Schema Document.
     /// </summary>
-    [Serializable]
+    [Serializable, Obsolete("Remove",true)]
     public class SchemaDocumentItem : BindingTableRow, ISchemaDocumentItem, ISerializable
     {
         /// <inheritdoc/>
@@ -46,24 +48,24 @@ namespace DataDictionary.DataLayer.AppScript
         }
 
         /// <inheritdoc/>
-        public virtual ScopeType ObjectScope
+        public virtual ScopeType SubjectScope
         {
             get
             {
-                String? value = GetValue(nameof(ObjectScope));
+                String? value = GetValue(nameof(SubjectScope));
                 if (value.TryParse(out ScopeType result))
                 { return result; }
                 else { return ScopeType.Null; }
             }
             set
-            { SetValue(nameof(ObjectScope), value.GetEnumeration().Name); }
+            { SetValue(nameof(SubjectScope), value.GetEnumeration().Name); }
         }
 
         /// <inheritdoc/>
-        public virtual String? ObjectPath
+        public virtual String? SubjectPath
         {
-            get { return GetValue(nameof(ObjectPath)); }
-            set { SetValue(nameof(ObjectPath), value); }
+            get { return GetValue(nameof(SubjectPath)); }
+            set { SetValue(nameof(SubjectPath), value); }
         }
 
         /// <inheritdoc/>
@@ -122,8 +124,8 @@ namespace DataDictionary.DataLayer.AppScript
             new DataColumn(nameof(DocumentId), typeof(Guid)){ AllowDBNull = false},
             new DataColumn(nameof(TemplateId), typeof(Guid)){ AllowDBNull = true},
             new DataColumn(nameof(SchemaId), typeof(Guid)){ AllowDBNull = true},
-            new DataColumn(nameof(ObjectScope), typeof(String)){ AllowDBNull = true},
-            new DataColumn(nameof(ObjectPath), typeof(String)){ AllowDBNull = true},
+            new DataColumn(nameof(SubjectScope), typeof(String)){ AllowDBNull = true},
+            new DataColumn(nameof(SubjectPath), typeof(String)){ AllowDBNull = true},
             new DataColumn(nameof(IsExcluded), typeof(Boolean)){ AllowDBNull = true},
             new DataColumn(nameof(KeepOrphaned), typeof(Boolean)){ AllowDBNull = true},
             new DataColumn(nameof(DataFileName), typeof(String)){ AllowDBNull = true},

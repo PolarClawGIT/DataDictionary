@@ -38,7 +38,8 @@ namespace DataDictionary.DataLayer
         /// Ensure the file is set to "Embedded Resource" in the file's property settings. 
         /// </remarks>  
         public static string GetInformationSchema(Type type)
-        { return GetInformationSchema(type, ScriptType.TSql); }
+        { return GetInformationSchema(type, ScriptType.TSql); }
+
 
         /// <summary>  
         /// Gets the embedded resource file that contains the InformationSchema script.  
@@ -85,5 +86,6 @@ namespace DataDictionary.DataLayer
 
                 throw ex;
             }
-        }    }
+        }
+    }
 }

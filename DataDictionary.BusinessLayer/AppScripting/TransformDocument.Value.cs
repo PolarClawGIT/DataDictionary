@@ -9,11 +9,13 @@ using Toolbox.Threading;
 namespace DataDictionary.BusinessLayer.AppScripting
 {
     /// <inheritdoc/>
+    [Obsolete("Remove", true)]
     public interface ITransformDocumentValue : ITransformDocumentItem, IDocumentIndex, ITransformComposite,
         IScopeType, ITemporal, IFileValue
     { }
 
     /// <inheritdoc/>
+    [Obsolete("Remove", true)]
     public class TransformDocumentValue : TransformDocumentItem, ITransformDocumentValue, IPathValue, INamedScopeSourceValue
     {
         IPathValue pathValue; // Backing field for IPathValue

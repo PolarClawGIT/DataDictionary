@@ -1,16 +1,15 @@
 ﻿using DataDictionary.DataLayer.AppScript;
 using DataDictionary.Resource;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DataDictionary.BusinessLayer.AppScripting
 {
     /// <inheritdoc/>
+    [Obsolete("Remove", true)]
     public interface ISchemaDocumentIndex : ISchemaDocumentKeyName
     { }
 
     /// <inheritdoc/>
+    [Obsolete("Remove", true)]
     public class SchemaDocumentIndex : SchemaDocumentKeyName, ISchemaDocumentIndex,
         IKeyEquality<ISchemaDocumentIndex>, IKeyEquality<SchemaDocumentIndex>
     {
@@ -19,9 +18,6 @@ namespace DataDictionary.BusinessLayer.AppScripting
 
         /// <inheritdoc cref="SchemaDocumentKeyName"/>
         public SchemaDocumentIndex(ISchemaDocumentIndex source) : base(source) { }
-
-        /// <inheritdoc cref="SchemaDocumentKeyName"/>
-        public SchemaDocumentIndex(ISchemaDefinitionIndex schema, IDocumentNameKey document) : base(schema, document) { }
 
         /// <inheritdoc/>
         public Boolean Equals(ISchemaDocumentIndex? other)

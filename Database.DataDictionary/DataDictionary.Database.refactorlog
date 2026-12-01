@@ -5669,4 +5669,74 @@
     <Property Name="ParentElementType" Value="SqlTable" />
     <Property Name="NewName" Value="[DataFileName]" />
   </Operation>
+  <Operation Name="Rename Refactor" Key="fa815b9e-7120-4db7-9267-0ba4f3bceb57" ChangeDateTime="11/16/2026 15:44:43">
+    <Property Name="ElementName" Value="[Obsolete].[TemplateDocument]" />
+    <Property Name="ElementType" Value="SqlTable" />
+    <Property Name="ParentElementName" Value="[Obsolete]" />
+    <Property Name="ParentElementType" Value="SqlSchema" />
+    <Property Name="NewName" Value="[TemplateDocument_POC]" />
+  </Operation>
+  <Operation Name="Rename Refactor" Key="881dc372-46ab-4e8e-a487-40315c689241" ChangeDateTime="11/16/2026 15:45:46">
+    <Property Name="ElementName" Value="[Obsolete].[TemplateDocument_POC]" />
+    <Property Name="ElementType" Value="SqlTable" />
+    <Property Name="ParentElementName" Value="[Obsolete]" />
+    <Property Name="ParentElementType" Value="SqlSchema" />
+    <Property Name="NewName" Value="[TemplateDocument]" />
+  </Operation>
+  <Operation Name="Rename Refactor" Key="a813a262-8d66-4b5f-ac22-711be4c54790" ChangeDateTime="11/17/2026 15:08:51">
+    <Property Name="ElementName" Value="[AppScript].[Document].[SchemaFileName]" />
+    <Property Name="ElementType" Value="SqlSimpleColumn" />
+    <Property Name="ParentElementName" Value="[AppScript].[Document]" />
+    <Property Name="ParentElementType" Value="SqlTable" />
+    <Property Name="NewName" Value="[StructuredFileName]" />
+  </Operation>
+  <Operation Name="Rename Refactor" Key="bd5a9fb0-10b2-4f7e-9aea-78c01fa9e9fc" ChangeDateTime="11/17/2026 15:13:09">
+    <Property Name="ElementName" Value="[HsScript].[Document].[SchemaFileName]" />
+    <Property Name="ElementType" Value="SqlSimpleColumn" />
+    <Property Name="ParentElementName" Value="[HsScript].[Document]" />
+    <Property Name="ParentElementType" Value="SqlTable" />
+    <Property Name="NewName" Value="[StructuredFileName]" />
+  </Operation>
+  <Operation Name="Rename Refactor" Key="244f7f54-e6cf-43a8-a7c0-4d7373814902" ChangeDateTime="11/23/2026 14:51:06">
+    <Property Name="ElementName" Value="[AppScript].[DocumentObject]" />
+    <Property Name="ElementType" Value="SqlTable" />
+    <Property Name="ParentElementName" Value="[AppScript]" />
+    <Property Name="ParentElementType" Value="SqlSchema" />
+    <Property Name="NewName" Value="[DocumentSubject]" />
+  </Operation>
+  <Operation Name="Rename Refactor" Key="7dafdb73-0cea-4799-9ac9-a28d042a58bd" ChangeDateTime="11/23/2026 14:51:59">
+    <Property Name="ElementName" Value="[HsScript].[DocumentObject]" />
+    <Property Name="ElementType" Value="SqlTable" />
+    <Property Name="ParentElementName" Value="[HsScript]" />
+    <Property Name="ParentElementType" Value="SqlSchema" />
+    <Property Name="NewName" Value="[DocumentSubject]" />
+  </Operation>
+  <Operation Name="Rename Refactor" Key="d8dfb540-7a1f-4c13-8b7c-3ad70e3d512c" ChangeDateTime="11/23/2026 14:52:42">
+    <Property Name="ElementName" Value="[AppScript].[DocumentObjectHS]" />
+    <Property Name="ElementType" Value="SqlView" />
+    <Property Name="ParentElementName" Value="[AppScript]" />
+    <Property Name="ParentElementType" Value="SqlSchema" />
+    <Property Name="NewName" Value="[DocumentSubjectHS]" />
+  </Operation>
+  <Operation Name="Rename Refactor" Key="9c901b5f-0f05-4d3b-954b-ae0b594ab55e" ChangeDateTime="11/23/2026 14:53:13">
+    <Property Name="ElementName" Value="[AppScript].[udttDocumentObject]" />
+    <Property Name="ElementType" Value="SqlTableType" />
+    <Property Name="ParentElementName" Value="[AppScript]" />
+    <Property Name="ParentElementType" Value="SqlSchema" />
+    <Property Name="NewName" Value="[udttDocumentSubject]" />
+  </Operation>
+  <Operation Name="Rename Refactor" Key="b093419e-465f-4105-9a85-d8c58fc97608" ChangeDateTime="11/23/2026 14:54:20">
+    <Property Name="ElementName" Value="[AppScript].[procSetDocumentObject]" />
+    <Property Name="ElementType" Value="SqlProcedure" />
+    <Property Name="ParentElementName" Value="[AppScript]" />
+    <Property Name="ParentElementType" Value="SqlSchema" />
+    <Property Name="NewName" Value="[procSetDocumentSubject]" />
+  </Operation>
+  <Operation Name="Rename Refactor" Key="6512bbf7-bf3a-4f6a-aee5-15b5ab1dfca0" ChangeDateTime="11/23/2026 14:59:44">
+    <Property Name="ElementName" Value="[AppScript].[procGetDocumentObject]" />
+    <Property Name="ElementType" Value="SqlProcedure" />
+    <Property Name="ParentElementName" Value="[AppScript]" />
+    <Property Name="ParentElementType" Value="SqlSchema" />
+    <Property Name="NewName" Value="[procGetDocumentSubject]" />
+  </Operation>
 </Operations>

@@ -1,5 +1,5 @@
-﻿CREATE TRIGGER [AppScript].[trigTemplateDocument]
-	ON [AppScript].[TemplateDocument]
+﻿CREATE TRIGGER [AppScript].[trigDocument]
+	ON [AppScript].[Document]
 	FOR DELETE, INSERT, UPDATE
 	AS
 	BEGIN

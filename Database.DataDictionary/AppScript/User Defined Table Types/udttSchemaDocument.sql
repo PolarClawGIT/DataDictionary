@@ -3,8 +3,8 @@
 	[DocumentId]			UniqueIdentifier Null,
 	[TemplateId]			UniqueIdentifier Null,
 	[SchemaId]				UniqueIdentifier Null,
-	[ObjectScope]			[AppGeneral].[uddtScopeName] Null,
-	[ObjectPath]			[AppGeneral].[uddtPath] Null, -- Full Name including Member Name
+	[SubjectScope]			[AppGeneral].[uddtScopeName] Null,
+	[SubjectPath]			[AppGeneral].[uddtPath] Null, -- Full Name including Member Name
 	[IsExcluded]			Bit Null,
 	[KeepOrphaned]			Bit Null,
 	[DataFileName]			[AppGeneral].[uddtFileName] Null,

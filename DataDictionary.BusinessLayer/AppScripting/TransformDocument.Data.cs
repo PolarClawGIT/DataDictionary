@@ -10,6 +10,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
     /// <summary>
     /// Interface component for the Scripting TransformDocument
     /// </summary>
+    [Obsolete("Remove", true)]
     public interface ITransformDocumentData :
         IBindingData<TransformDocumentValue>,
         IGetTemporal<IModelIndex>, IGetTemporal<ITemplateIndex>,
@@ -18,6 +19,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         IDeleteData, IRemoveData<ITransformIndex>, IRemoveData<IDocumentIndex>
     { }
 
+    [Obsolete("Remove", true)]
     class TransformDocumentData : TransformDocumentCollection<TransformDocumentValue>, ITransformDocumentData
     {
         /// <inheritdoc/>

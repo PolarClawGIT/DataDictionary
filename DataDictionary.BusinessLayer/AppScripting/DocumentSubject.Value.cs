@@ -1,0 +1,65 @@
+﻿using DataDictionary.BusinessLayer.ToolSet;
+using DataDictionary.DataLayer.AppScript;
+using DataDictionary.Resource.Enumerations;
+
+namespace DataDictionary.BusinessLayer.AppScripting
+{
+    /// <inheritdoc/>
+    public interface IDocumentSubjectValue : IDocumentSubjectItem,
+        IDocumentIndex, IDocumentSubjectIndex,
+        IScopeType
+    { }
+
+    /// <inheritdoc/>
+    public class DocumentSubjectValue : DocumentSubjectItem, IDocumentSubjectValue
+    {
+        /// <inheritdoc/>
+        public ScopeType Scope { get { return ScopeType.ScriptingSubject; } }
+
+        /// <summary>
+        /// Include the Subject (Object) in the schema build process.
+        /// </summary>
+        /// <remarks>Currently not supported in the DB layer.</remarks>
+        public Boolean BuildSubject { get; set { field = value; OnPropertyChanged(nameof(BuildSubject)); } } = true;
+
+        /// <inheritdoc cref="DocumentSubjectItem.SubjectPath"/>
+        public new PathItem SubjectPath
+        {
+            get
+            {
+                // Changing the property in the base class is not always caught by the OnPropertyChanged.
+                // Extra code is needed to check if the data has changed and update the backing field.  
+                if (!subjectPathValue.MemberFullPath.Equals(base.SubjectPath))
+                { subjectPathValue = new PathItem(PathItem.Parse(base.SubjectPath).ToArray()); }
+
+                return subjectPathValue;
+            }
+            set
+            {
+                base.SubjectPath = value.MemberFullPath;
+                subjectPathValue.Set(value);
+                OnPropertyChanged(nameof(base.SubjectPath));
+            }
+        }
+        PathItem subjectPathValue = new PathItem();
+
+        /// <inheritdoc/>
+        public DocumentSubjectValue() : base()
+        { }
+
+        /// <inheritdoc cref="DocumentSubjectItem(IDocumentItem)"/>
+        public DocumentSubjectValue(IDocumentValue document) : base(document)
+        { }
+
+        /// <summary>
+        /// Constructor for a new Document Subject by Document and Path.
+        /// </summary>
+        /// <param name="document"></param>
+        /// <param name="path"></param>
+        public DocumentSubjectValue(IDocumentValue document, IPathIndex path) : base(document)
+        {
+            SubjectScope = path.Scope;
+            SubjectPath = path.Path;
+        }
+    }
+}

@@ -80,7 +80,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 formBinding.TransformData.AddBinding(filePrefixData, e => e.FilePrefix);
                 formBinding.TransformData.AddBinding(fileSuffixData, e => e.FileSuffix);
 
-                FileFormatList.Load(fileExtensionData, TransformDocumentValue.FileFormats, formBinding.TransformData.Select(s => s.FileExtension));
+                FileFormatList.Load(fileExtensionData, DocumentValue.TransformFileFormats);
                 formBinding.TransformData.AddBinding(fileExtensionData, e => e.FileExtension, FileFormatList.NullValue);
 
                 formBinding.TemplateData.AddBinding(transformLocalPath, e => e.InitialDirectory);
@@ -132,15 +132,19 @@ namespace DataDictionary.Main.Forms.Scripting
         }
 
         private void DocumentNewCommand_Click(object sender, EventArgs e)
-        { Activate(() => new Forms.Scripting.TransformDocument(transformIndex, formBinding.GetData)); }
+        {
+            throw new NotImplementedException();
+            //Activate(() => new Forms.Scripting.TransformDocument(transformIndex, formBinding.GetData));
+        }
 
         private void DocumentOpenCommand_Click(object sender, EventArgs e)
         {
-            if (formBinding.DocumentData.TryGetCurrent(out TransformDocumentValue? value))
-            {
-                DocumentIndex key = new DocumentIndex(value);
-                Activate(() => new Forms.Scripting.TransformDocument(key, formBinding.GetData), o => o.IsOpenItem(key));
-            }
+            throw new NotImplementedException();
+            //if (formBinding.DocumentData.TryGetCurrent(out TransformDocumentValue? value))
+            //{
+            //    DocumentIndex key = new DocumentIndex(value);
+            //    Activate(() => new Forms.Scripting.TransformDocument(key, formBinding.GetData), o => o.IsOpenItem(key));
+            //}
         }
 
         private void RelativePathData_SelectCommand(object sender, EventArgs e)

@@ -1,7 +1,7 @@
-﻿CREATE PROCEDURE [AppScript].[procSetTemplateDocument]
+﻿CREATE PROCEDURE [AppScript].[procSetDocumentSubject]
 		@ModelId UniqueIdentifier = Null,
 		@TemplateId UniqueIdentifier = Null,
-		@Data [AppScript].[udttTemplateDocument] ReadOnly
+		@Data [AppScript].[udttDocumentSubject] ReadOnly
 AS
 -- Transaction Handling
 Declare	@TRN_IsNewTran Bit = 0 -- Indicates that the stored procedure started the transaction. Used to handle nested Transactions
@@ -25,14 +25,8 @@ Begin Try
 	Declare @Values Table (
 		[DocumentId]		UniqueIdentifier Not Null,
 		[TemplateId]		UniqueIdentifier Not Null,
-		[DocumentTitle]		[AppGeneral].[uddtTitle] Not Null,
-		[SchemaId]			UniqueIdentifier Null,
-		[ObjectId]			UniqueIdentifier Null,
-		[DataFileName]		[AppGeneral].[uddtFileName] Null,
-		[TransformId]		UniqueIdentifier Null,
-		[TransformFileName]	[AppGeneral].[uddtFileName] Null,
-		[ScriptedFileName]	[AppGeneral].[uddtFileName] Null,
-		Primary Key([DocumentId]))
+		[ObjectId]			UniqueIdentifier Not Null,
+		Primary Key([DocumentId], [ObjectId]))
 
 	-- Handles Objects
 	Declare @Objects [AppScript].[udttTemplateObject]
@@ -41,9 +35,7 @@ Begin Try
 		Select	[TemplateId],
 				[ObjectId],
 				[ObjectScope],
-				[AppScript].[funcObjectPath] ([ObjectId]) As [ObjectPath],
-				Convert(Int, NullIf([IsExcluded],0)) As [IsExcluded],
-				Convert(Int, NullIf([KeepOrphaned],0)) As [KeepOrphaned]
+				[AppScript].[funcObjectPath] ([ObjectId]) As [ObjectPath]
 		From	[AppScript].[TemplateObject]
 		Where	[ObjectScope] is Not Null And
 				[TemplateId] In (
@@ -55,15 +47,13 @@ Begin Try
 				([IsExcluded] = 1 Or [KeepOrphaned] = 1)),
 	[Data] As (
 		Select	IsNull(D.[TemplateId], @TemplateId) As [TemplateId],
-				D.[ObjectScope],
-				P.[QualifiedName] As [ObjectPath],
-				Convert(Int, IsNull(D.[IsExcluded],0)) As [IsExcluded],
-				Convert(Int, IsNull(D.[KeepOrphaned],0)) As [KeepOrphaned]
+				D.[SubjectScope] As [ObjectScope],
+				P.[QualifiedName] As [ObjectPath]
 		From	@Data D
-				Cross Apply [AppGeneral].[funcParseName](D.[ObjectPath]) P
+				Cross Apply [AppGeneral].[funcParseName](D.[SubjectPath]) P
 		Where	P.[IsBase] = 1 And
-				D.[ObjectPath] is Not Null And
-				D.[ObjectScope] is Not Null),
+				D.[SubjectPath] is Not Null And
+				D.[SubjectScope] is Not Null),
 	[Combine] As (
 		Select	[TemplateId],
 				[ObjectScope],
@@ -75,18 +65,18 @@ Begin Try
 				[ObjectPath]
 		From	[Data] D)
 	Insert Into @Objects (
-		[TemplateId],
-		[ObjectId],
-		[ObjectScope],
-		[ObjectPath],
-		[IsExcluded],
-		[KeepOrphaned])
+			[TemplateId],
+			[ObjectId],
+			[ObjectScope],
+			[ObjectPath],
+			[IsExcluded],
+			[KeepOrphaned])
 	Select	C.[TemplateId],
 			IsNull(O.[ObjectId], NewId()) As [ObjectId],
 			C.[ObjectScope],
 			C.[ObjectPath],
-			Max(Coalesce(D.[IsExcluded], O.[IsExcluded], 0)) As [IsExcluded],
-			Max(Coalesce(D.[KeepOrphaned], O.[KeepOrphaned], 0)) As [KeepOrphaned]
+			0 As [IsExcluded],
+			0 As [KeepOrphaned]
 	From	[Combine] C
 			Left Join [Data] D
 			On	C.[TemplateId] = D.[TemplateId] And
@@ -105,22 +95,16 @@ Begin Try
 	-- Build Values
 	Insert Into @Values
 	Select	X.[DocumentId],
-			D.[TemplateId],
-			NullIf(Trim(D.[DocumentTitle]),'') As [DocumentTitle],
-			D.[SchemaId],
-			O.[ObjectId],
-			NullIf(Trim(D.[DataFileName]),'') As [DataFileName],
-			D.[TransformId],
-			NullIf(Trim(D.[TransformFileName]),'') As [TransformFileName],
-			NullIf(Trim(D.[ScriptedFileName]),'') As [ScriptedFileName]
+			IsNull(D.[TemplateId], @TemplateId) [TemplateId],
+			O.[ObjectId]
 	From	@Data D
 			Left Join [AppScript].[TemplateModel] M
 			On	D.[TemplateId] = M.[TemplateId] And
 				@ModelId = M.[ModelId]
-			Cross Apply  [AppGeneral].[funcParseName](D.[ObjectPath]) P
+			Cross Apply  [AppGeneral].[funcParseName](D.[SubjectPath]) P
 			Left Join @Objects O
-			On	IsNull(D.[TemplateId], @TemplateId)  = O.[TemplateId] And
-				D.[ObjectScope] = O.[ObjectScope] And
+			On	IsNull(D.[TemplateId], @TemplateId) = O.[TemplateId] And
+				D.[SubjectScope] = O.[ObjectScope] And
 				P.[QualifiedName] = O.[ObjectPath]
 			Cross Apply (
 				Select	Coalesce(D.[DocumentId], NewId()) As [DocumentId]) X
@@ -131,18 +115,16 @@ Begin Try
 	-- Set Transaction Log
 	Exec [AppGeneral].[procRecordTransactionLog] @ProcId = @@ProcId
 
-	-- Set Transaction Log
-	Exec [AppGeneral].[procRecordTransactionLog] @ProcId = @@ProcId
-
 	-- Apply Changes
 	Exec [AppScript].[procSetTemplateObject] @ModelId = @ModelId, @TemplateId = @TemplateId, @Data = @Objects
 
-	Delete From [AppScript].[TemplateDocument]
-	From	[AppScript].[TemplateDocument] T
-			Inner Join [AppScript].[Transform] P
-				On	T.[TransformId] = P.[TransformId] 
+	Delete From [AppScript].[DocumentSubject]
+	From	[AppScript].[DocumentSubject] T
+			Inner Join [AppScript].[Document] P
+			On	T.[DocumentId] = P.[DocumentId]
 			Left Join @Values S
-			On	T.[DocumentId] = S.[DocumentId]
+			On	T.[DocumentId] = S.[DocumentId] And
+				T.[ObjectId] = S.[ObjectId]
 			Cross Apply [AppSecurity].[funcScriptingAuthorization](P.[TemplateId], 1)
 	Where	S.[DocumentId] is Null And
 			(@TemplateId is Not Null Or @ModelId is Not Null) And
@@ -151,71 +133,20 @@ Begin Try
 				Select	[TemplateId]
 				From	[AppScript].[TemplateModel]
 				Where	[ModelId] = @ModelId))
-	Print FormatMessage ('Delete [AppScript].[TemplateDocument]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
+	Print FormatMessage ('Delete [AppScript].[DocumentObject]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
 
-	;With [Delta] As (
-		Select	[DocumentId],
-				[TemplateId],
-				[DocumentTitle],
-				[SchemaId],
-				[ObjectId],
-				[DataFileName],
-				[TransformId],
-				[TransformFileName],
-				[ScriptedFileName]
-		From	@Values
-		Except
-		Select	[DocumentId],
-				[TemplateId],
-				[DocumentTitle],
-				[SchemaId],
-				[ObjectId],
-				[DataFileName],
-				[TransformId],
-				[TransformFileName],
-				[ScriptedFileName]
-		From	[AppScript].[TemplateDocument] D)
-	Update [AppScript].[TemplateDocument]
-	Set		--[DocumentId] = S.[DocumentId],
-			--[TemplateId] = S.[TemplateId],
-			[DocumentTitle] = S.[DocumentTitle],
-			[SchemaId] = S.[SchemaId],
-			[ObjectId] = S.[ObjectId],
-			[DataFileName] = S.[DataFileName],
-			[TransformId] = S.[TransformId],
-			[TransformFileName] = S.[TransformFileName],
-			[ScriptedFileName] = S.[ScriptedFileName]
-	From	[AppScript].[TemplateDocument] T
-			Inner Join [Delta] S
-			On	T.[DocumentId] = S.[DocumentId]
-			Cross Apply [AppSecurity].[funcScriptingAuthorization](S.[TemplateId], 1)
-	Print FormatMessage ('Update [AppScript].[TemplateDocument]: %i, %s',@@RowCount, Convert(VarChar,GetDate()));
-
-	Insert Into [AppScript].[TemplateDocument] (
+	Insert Into [AppScript].[DocumentSubject] (
 			[DocumentId],
-			[TemplateId],
-			[DocumentTitle],
-			[SchemaId],
-			[ObjectId],
-			[DataFileName],
-			[TransformId],
-			[TransformFileName],
-			[ScriptedFileName])
+			[ObjectId])
 	Select	S.[DocumentId],
-			S.[TemplateId],
-			S.[DocumentTitle],
-			S.[SchemaId],
-			S.[ObjectId],
-			S.[DataFileName],
-			S.[TransformId],
-			S.[TransformFileName],
-			S.[ScriptedFileName]
+			S.[ObjectId]
 	From	@Values S
-			Left Join [AppScript].[TemplateDocument] T
-			On	S.[DocumentId] = T.[DocumentId]
+			Left Join [AppScript].[DocumentSubject] T
+			On	S.[DocumentId] = T.[DocumentId] And
+				S.[ObjectId] = T.[ObjectId]
 			Cross Apply [AppSecurity].[funcScriptingAuthorization](S.[TemplateId], 1)
 	Where	T.[DocumentId] is Null
-	Print FormatMessage ('Insert [AppScript].[Document]: %i, %s',@@RowCount, Convert(VarChar,GetDate()));
+	Print FormatMessage ('Insert [AppScript].[DocumentObject]: %i, %s',@@RowCount, Convert(VarChar,GetDate()));
 
 	-- Commit Transaction
 	If @TRN_IsNewTran = 1

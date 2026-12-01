@@ -12,6 +12,7 @@ namespace DataDictionary.DataLayer.AppScript
     /// <summary>
     /// Interface for the Scripting Schema Document
     /// </summary>
+    [Obsolete("Remove", true)]
     public interface ITemplateDocumentItem : IDocumentKey, ITemplateKey, ITransformKey, ISchemaDefinitionKey
     {
         /// <summary>
@@ -38,7 +39,7 @@ namespace DataDictionary.DataLayer.AppScript
     /// <summary>
     /// Implementation for the Scripting Schema Document.
     /// </summary>
-    [Serializable]
+    [Serializable, Obsolete("Remove", true)]
     public class TemplateDocumentItem : BindingTableRow, ITemplateDocumentItem, ISerializable
     {
         /// <inheritdoc/>
@@ -58,22 +59,34 @@ namespace DataDictionary.DataLayer.AppScript
         /// <inheritdoc/>
         public virtual Guid? TemplateId
         {
-            get { return GetValue<Guid>(nameof(TemplateId)); }
-            set { SetValue(nameof(TemplateId), value); }
+            get { return GetValue<Guid>(nameof(TemplateId)) ?? Guid.Empty; }
+            set
+            {
+                if (value == Guid.Empty) { SetValue(nameof(TemplateId), null); }
+                else { SetValue<Guid>(nameof(TemplateId), value); }
+            }
         }
 
         /// <inheritdoc/>
         public virtual Guid? SchemaId
         {
-            get { return GetValue<Guid>(nameof(SchemaId)); }
-            set { SetValue(nameof(SchemaId), value); }
+            get { return GetValue<Guid>(nameof(SchemaId)) ?? Guid.Empty; }
+            set
+            {
+                if (value == Guid.Empty) { SetValue(nameof(SchemaId), null); }
+                else { SetValue<Guid>(nameof(SchemaId), value); }
+            }
         }
 
         /// <inheritdoc/>
         public virtual Guid? TransformId
         {
-            get { return GetValue<Guid>(nameof(TransformId)); }
-            set { SetValue(nameof(TransformId), value); }
+            get { return GetValue<Guid>(nameof(TransformId)) ?? Guid.Empty; }
+            set
+            {
+                if (value == Guid.Empty) { SetValue(nameof(TransformId), null); }
+                else { SetValue(nameof(TransformId), value); }
+            }
         }
 
         /// <inheritdoc/>
@@ -91,24 +104,24 @@ namespace DataDictionary.DataLayer.AppScript
         }
 
         /// <inheritdoc/>
-        public virtual ScopeType ObjectScope
+        public virtual ScopeType SubjectScope
         {
             get
             {
-                String? value = GetValue(nameof(ObjectScope));
+                String? value = GetValue(nameof(SubjectScope));
                 if (value.TryParse(out ScopeType result))
                 { return result; }
                 else { return ScopeType.Null; }
             }
             set
-            { SetValue(nameof(ObjectScope), value.GetEnumeration().Name); }
+            { SetValue(nameof(SubjectScope), value.GetEnumeration().Name); }
         }
 
         /// <inheritdoc/>
-        public virtual String? ObjectPath
+        public virtual String? SubjectPath
         {
-            get { return GetValue(nameof(ObjectPath)); }
-            set { SetValue(nameof(ObjectPath), value); }
+            get { return GetValue(nameof(SubjectPath)); }
+            set { SetValue(nameof(SubjectPath), value); }
         }
 
         /// <inheritdoc/>
@@ -172,8 +185,8 @@ namespace DataDictionary.DataLayer.AppScript
             new DataColumn(nameof(DocumentTitle), typeof(String)){ AllowDBNull = false},
             new DataColumn(nameof(TemplateId), typeof(Guid)){ AllowDBNull = true},
             new DataColumn(nameof(SchemaId), typeof(Guid)){ AllowDBNull = true},
-            new DataColumn(nameof(ObjectScope), typeof(String)){ AllowDBNull = true},
-            new DataColumn(nameof(ObjectPath), typeof(String)){ AllowDBNull = true},
+            new DataColumn(nameof(SubjectScope), typeof(String)){ AllowDBNull = true},
+            new DataColumn(nameof(SubjectPath), typeof(String)){ AllowDBNull = true},
             new DataColumn(nameof(IsExcluded), typeof(Boolean)){ AllowDBNull = true},
             new DataColumn(nameof(KeepOrphaned), typeof(Boolean)){ AllowDBNull = true},
             new DataColumn(nameof(DataFileName), typeof(String)){ AllowDBNull = true},

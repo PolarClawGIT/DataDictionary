@@ -106,16 +106,47 @@ namespace DataDictionary.Main.Forms
                     // Must be FormattingEnabled = true
                     // Must implement INotifyPropertyChanged 
 
-                    if (e.BindingCompleteState is BindingCompleteState.DataError)
+                    if (e.Exception is not null || e.BindingCompleteState is not BindingCompleteState.Success)
                     {
-                        //TODO: Collect more data
-                        throw new Exception("Binding Data Error occurred. Need to add details here.");
-                    }
+                        Exception ex = e.Exception ?? new Exception("Binding Data Error occurred.");
+                        ex.Data.Add(nameof(e.BindingCompleteState), e.BindingCompleteState);
 
-                    if (e.Exception is Exception ex)
-                    {
-                        //TODO: Collect more data
-                        throw ex;
+                        if (sender is BindingSource source && source.Current is not null)
+                        { ex.Data.Add(nameof(source.Current), source.Current.GetType().Name); }
+
+                        if (e.Binding is not null)
+                        {
+                            List<String> controlPath = new List<String>();
+                            Control? nestControl = e.Binding.Control;
+
+                            while (nestControl is not null)
+                            {
+                                controlPath.Add(nestControl.Name);
+                                nestControl = nestControl.Parent;
+                            }
+
+                            controlPath.Reverse();
+                            ex.Data.Add(nameof(controlPath), String.Join('.', controlPath));
+
+                            if (e.Binding.Control is not null)
+                            {
+                                ex.Data.Add(nameof(e.Binding.Control), e.Binding.Control.Name);
+
+                                if (e.Binding.Control.Parent is not null)
+                                { ex.Data.Add(nameof(e.Binding.Control.Parent), e.Binding.Control.Parent.Name); }
+                            }
+
+                            ex.Data.Add(nameof(e.Binding.PropertyName), e.Binding.PropertyName);
+                            ex.Data.Add(nameof(e.Binding.BindingMemberInfo.BindingField), e.Binding.BindingMemberInfo.BindingField);
+                            ex.Data.Add(nameof(e.Binding.BindingMemberInfo.BindingMember), e.Binding.BindingMemberInfo.BindingMember);
+                            ex.Data.Add(nameof(e.Binding.BindingMemberInfo.BindingPath), e.Binding.BindingMemberInfo.BindingPath);
+                        }
+
+                        // Exception Dialog must be called directly as DataBinding does not return the exception.
+                        using (Dialogs.ExceptionDialog dialog = new Dialogs.ExceptionDialog(ex))
+                        { dialog.ShowDialog(); }
+
+                        e.Cancel = true;
                     }
                 }
             }
@@ -152,6 +183,23 @@ namespace DataDictionary.Main.Forms
                 if (target.Count() == 1)
                 {
                     Int32 position = bindingValues.IndexOf(target.First());
+                    if (position >= 0)
+                    { BindingData.Position = position; return true; }
+                    else { return false; }
+                }
+                else { return false; }
+            }
+
+            /// <summary>
+            /// Try to set the Position of the current row to the value passed.
+            /// </summary>
+            /// <param name="value"></param>
+            /// <returns></returns>
+            public virtual Boolean TrySetCurrent(TRow value)
+            {
+                if (bindingValues.Contains(value))
+                {
+                    Int32 position = bindingValues.IndexOf(value);
                     if (position >= 0)
                     { BindingData.Position = position; return true; }
                     else { return false; }
@@ -248,11 +296,18 @@ namespace DataDictionary.Main.Forms
             /// <remarks>Starts RaiseListChangedEvents</remarks>
             public event EventHandler LoadBindingComplete;
 
-            /// <inheritdoc/>
+            /// <inheritdoc cref="BindingSource.ListChanged"/>
             public event ListChangedEventHandler ListChanged
             {
                 add { BindingData.ListChanged += value; }
                 remove { BindingData.ListChanged -= value; }
+            }
+
+            /// <inheritdoc cref="BindingSource.CurrentChanged"/>
+            public event EventHandler CurrentChanged
+            {
+                add { BindingData.CurrentChanged += value; }
+                remove { BindingData.CurrentChanged -= value; }
             }
 
             /// <inheritdoc/>
@@ -512,6 +567,11 @@ namespace DataDictionary.Main.Forms
                                 exception.Data.Add(nameof(TProperty), typeof(TProperty).ToString());
                             }
                         }
+                        else
+                        {
+                            // TODO: This is a Nested or reference. This can cause issues but a Trap has not been worked out.
+                        }
+
 
                         properties = property.GetChildProperties(); //Loop to children
                     }
@@ -530,7 +590,7 @@ namespace DataDictionary.Main.Forms
             }
 
             /// <summary>
-            /// Helper Method that binds a data field to a Control
+            /// Helper Method that binds a data field to a Control for use with simple binding (such as String).
             /// </summary>
             /// <typeparam name="TProperty">Data Type of the property of the expression.</typeparam>
             /// <param name="formControl">Control that is to be Bound</param>
@@ -550,6 +610,34 @@ namespace DataDictionary.Main.Forms
                 ex.Data.Add(nameof(GetType), formControl.GetType().Name);
                 throw ex;
             }
+
+            /// <summary>
+            /// Helper Method that binds a data field to a Control for use with complex Binding (such as to an object).
+            /// </summary>
+            /// <typeparam name="TProperty">Data Type of the property of the expression.</typeparam>
+            /// <typeparam name="TControl">Data Type of the Control Value. Usually String</typeparam>
+            /// <param name="formControl"></param>
+            /// <param name="expression"></param>
+            /// <param name="toControlType">Function that converts the Object data into the Control Value (usually String).</param>
+            /// <param name="toBaseType">Function that converts the Control Value (usually String) to Object data.</param>
+            /// <example><![CDATA[
+            /// dataBinding.AddBinding(control, e => e.PropertyName, (p) => propertyType.Formatter(p), (s) => propertyType.Parser(s));
+            /// ]]></example>
+            /// <remarks>This checks the values before calling DataBindings. Many binding errors are caught.</remarks>
+            /// <seealso cref="Controls.BindingExtension.WithParse{TData, TControl}(Binding, Func{TData, TControl}, Func{TControl, TData})"/>
+            public virtual void AddBinding<TProperty, TControl>(
+                Control formControl,
+                Expression<Func<TRow, TProperty>> expression,
+                Func<TProperty, TControl> toControlType,
+                Func<TControl, TProperty> toBaseType)
+            {   // Intended to trap issues when a control type does not have an overload.
+                // These may not bind as expected.
+                Exception ex = new NotSupportedException("Overload not defined");
+                ex.Data.Add(nameof(formControl), formControl.Name);
+                ex.Data.Add(nameof(GetType), formControl.GetType().Name);
+                throw ex;
+            }
+
 
             /// <inheritdoc cref="AddBinding{TProperty}(Control, Expression{Func{TRow, TProperty}})"/>
             public virtual void AddBinding<TProperty>(
@@ -581,13 +669,45 @@ namespace DataDictionary.Main.Forms
                 else { throw exception; }
             }
 
+            /// <inheritdoc cref="AddBinding{TProperty, TControl}(Control, Expression{Func{TRow, TProperty}}, Func{TProperty, TControl}, Func{TControl,TProperty})"/>
+            public virtual void AddBinding<TProperty, TControl>(
+                TextBoxData formControl,
+                Expression<Func<TRow, TProperty>> expression,
+                Func<TProperty, TControl> toControlType,
+                Func<TControl, TProperty> toBaseType)
+            {
+                if (ValidateProperty(formControl, expression, out Exception? exception))
+                {
+                    Binding binding = CreateBinding(nameof(formControl.Text), expression);
+                    binding.WithParse(toControlType, toBaseType);
+                    formControl.DataBindings.Add(binding);
+                }
+                else { throw exception; }
+            }
+
             /// <inheritdoc cref="AddBinding{TProperty}(Control, Expression{Func{TRow, TProperty}})"/>
             public virtual void AddBinding<TProperty>(
-                SelectTextBoxData formControl,
-                Expression<Func<TRow, TProperty>> expression)
+                    SelectTextBoxData formControl,
+                    Expression<Func<TRow, TProperty>> expression)
             {
                 if (ValidateProperty(formControl, expression, out Exception? exception))
                 { formControl.DataBindings.Add(CreateBinding(nameof(formControl.Text), expression)); }
+                else { throw exception; }
+            }
+
+            /// <inheritdoc cref="AddBinding{TProperty, TControl}(Control, Expression{Func{TRow, TProperty}}, Func{TProperty, TControl}, Func{TControl,TProperty})"/>
+            public virtual void AddBinding<TProperty, TControl>(
+                SelectTextBoxData formControl,
+                Expression<Func<TRow, TProperty>> expression,
+                Func<TProperty, TControl> toControlType,
+                Func<TControl, TProperty> toBaseType)
+            {
+                if (ValidateProperty(formControl, expression, out Exception? exception))
+                {
+                    Binding binding = CreateBinding(nameof(formControl.Text), expression);
+                    binding.WithParse(toControlType, toBaseType);
+                    formControl.DataBindings.Add(binding);
+                }
                 else { throw exception; }
             }
 
@@ -599,7 +719,7 @@ namespace DataDictionary.Main.Forms
             {
                 if (ValidateProperty(formControl, expression, out Exception? exception))
                 {
-                    formControl.DataBindings.Add(CreateBinding(nameof(formControl.SelectedValue), expression));
+                    formControl.DataBindings.Add(CreateBinding(nameof(formControl.SelectedValue), expression, nullValue));
 
                     // If this is an editable Dropdown with a simple value, the Text property also needs to be bound.
                     if (formControl.DropDownStyle is ComboBoxStyle.DropDown or ComboBoxStyle.Simple
@@ -624,7 +744,7 @@ namespace DataDictionary.Main.Forms
             {
                 if (ValidateProperty(formControl, expression, out Exception? exception))
                 {
-                    formControl.DataBindings.Add(CreateBinding(nameof(formControl.SelectedValue), expression));
+                    formControl.DataBindings.Add(CreateBinding(nameof(formControl.SelectedValue), expression, nullValue));
 
                     // If this is an editable Dropdown with a simple value, the Text property also needs to be bound.
                     if (formControl.DropDownStyle is ComboBoxStyle.DropDown or ComboBoxStyle.Simple
@@ -674,7 +794,11 @@ namespace DataDictionary.Main.Forms
                         }
                         else
                         {   // If the DataPropertyName is not in the dataset, the DataGridView just shows the column as blank.
+
+                            var x = properties.OfType<PropertyDescriptor>().Select(s => s.Name);
+
                             Exception ex = new ArgumentException("Property not found in Dataset");
+                            ex.Data.Add(nameof(formControl), formControl.Name);
                             ex.Data.Add(nameof(item.DataPropertyName), item.DataPropertyName);
                             throw ex;
                         }

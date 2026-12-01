@@ -114,9 +114,9 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <param name="model"></param>
         /// <param name="targetObject"></param>
         /// <returns></returns>
-        public static Boolean IsInModel (this IModel model, ITemplateObjectIndex targetObject)
+        public static Boolean IsInModel (this IModel model, IDocumentSubjectIndex targetObject)
         {
-            PathIndex key = new PathIndex(new TemplateObjectIndex(targetObject));
+            PathIndex key = new PathIndex(new DocumentSubjectIndex(targetObject));
 
             return model.TryGetValues(key, out IReadOnlyList<AttributeValue> _)
                 || model.TryGetValues(key, out IReadOnlyList<EntityValue> _)
@@ -130,11 +130,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <param name="targetObject"></param>
         /// <param name="build"></param>
         /// <returns></returns>
-        public static Boolean TryGetBuilder(this IModel model, ITemplateObjectIndex targetObject, [NotNullWhen(true)] out Func<IEnumerable<XmlBuilder>, XElement>? build)
+        public static Boolean TryGetBuilder(this IModel model, IDocumentSubjectIndex targetObject, [NotNullWhen(true)] out Func<IEnumerable<XmlBuilder>, XElement>? build)
         {   // Think this is the factory pattern.
 
             build = null;
-            PathIndex key = new PathIndex(new TemplateObjectIndex(targetObject));
+            PathIndex key = new PathIndex(new DocumentSubjectIndex(targetObject));
 
             if (model.TryGetValues(key,out IReadOnlyList<AttributeValue> attributes))
             {
@@ -165,7 +165,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <param name="model"></param>
         /// <param name="targetObject"></param>
         /// <returns></returns>
-        public static Func<IEnumerable<XmlBuilder>, XElement>? GetBuilder(this IModel model, ITemplateObjectIndex targetObject)
+        public static Func<IEnumerable<XmlBuilder>, XElement>? GetBuilder(this IModel model, IDocumentSubjectIndex targetObject)
         {
             if(model.TryGetBuilder(targetObject, out Func<IEnumerable<XmlBuilder>, XElement>? builders))
             { return builders; }

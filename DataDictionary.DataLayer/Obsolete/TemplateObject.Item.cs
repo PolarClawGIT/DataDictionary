@@ -27,24 +27,24 @@ namespace DataDictionary.DataLayer.Obsolete
         }
 
         /// <inheritdoc/>
-        public String? ObjectPath
+        public String? SubjectPath
         {
-            get { return GetValue(nameof(ObjectPath)); }
-            set { SetValue(nameof(ObjectPath), value); }
+            get { return GetValue(nameof(SubjectPath)); }
+            set { SetValue(nameof(SubjectPath), value); }
         }
 
         /// <inheritdoc/>
-        public ScopeType ObjectScope
+        public ScopeType SubjectScope
         {
             get
             {
-                String? value = GetValue(nameof(ObjectScope));
+                String? value = GetValue(nameof(SubjectScope));
                 if (value.TryParse(out ScopeType result))
                 { return result; }
                 else { return ScopeType.Null; }
             }
             set
-            { SetValue(nameof(ObjectScope), value.GetEnumeration().Name); }
+            { SetValue(nameof(SubjectScope), value.GetEnumeration().Name); }
         }
 
 
@@ -99,8 +99,8 @@ namespace DataDictionary.DataLayer.Obsolete
         [
             new DataColumn(nameof(ObjectId), typeof(Guid)){ AllowDBNull = false},
             new DataColumn(nameof(TemplateId), typeof(Guid)){ AllowDBNull = false},
-            new DataColumn(nameof(ObjectScope), typeof(String)){ AllowDBNull = true},
-            new DataColumn(nameof(ObjectPath), typeof(String)){ AllowDBNull = true},
+            new DataColumn(nameof(SubjectScope), typeof(String)){ AllowDBNull = true},
+            new DataColumn(nameof(SubjectPath), typeof(String)){ AllowDBNull = true},
             new DataColumn(nameof(IsExcluded), typeof(Boolean)){ AllowDBNull = true},
             new DataColumn(nameof(KeepOrphaned), typeof(Boolean)){ AllowDBNull = true},
             ..TemporalItem.columnDefinitions,
@@ -129,6 +129,6 @@ namespace DataDictionary.DataLayer.Obsolete
 
         /// <inheritdoc/>
         public override string ToString()
-        { return ObjectPath ?? String.Empty; }
+        { return SubjectPath ?? String.Empty; }
     }
 }

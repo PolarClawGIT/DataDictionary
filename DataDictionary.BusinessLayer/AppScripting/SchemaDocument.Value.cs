@@ -9,12 +9,14 @@ using Toolbox.Threading;
 namespace DataDictionary.BusinessLayer.AppScripting
 {
     /// <inheritdoc/>
-    public interface ISchemaDocumentValue : ISchemaDocumentItem, IDocumentIndex, ITemplateObjectIndex,
+    [Obsolete("Remove", true)]
+    public interface ISchemaDocumentValue : ISchemaDocumentItem, IDocumentIndex, IDocumentSubjectIndex,
         ITemplateIndex, ISchemaDefinitionIndex, ISchemaDocumentIndex, 
         IScopeType, ITemporal, IFileValue
     { }
 
     /// <inheritdoc/>
+    [Obsolete("Remove", true)]
     public class SchemaDocumentValue : SchemaDocumentItem, ISchemaDocumentValue, IPathValue, INamedScopeSourceValue
     {
         IPathValue pathValue; // Backing field for IPathValue
@@ -75,13 +77,13 @@ namespace DataDictionary.BusinessLayer.AppScripting
         IEnumerable<FileFormatType> IFileValue.FileFormats { get { return FileFormats; } }
 
         /// <inheritdoc/>
-        public override String? ObjectPath
+        public override String? SubjectPath
         {
-            get { return base.ObjectPath; }
+            get { return base.SubjectPath; }
             set
             {
                 PathItem path = new PathItem(PathItem.Parse(value));
-                base.ObjectPath = path.MemberFullPath;
+                base.SubjectPath = path.MemberFullPath;
             }
         }
 
@@ -148,8 +150,8 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// </summary>
         /// <param name="getBuilders"></param>
         /// <param name="nodeValues"></param>
-        /// <remarks>Use <see cref="XmlBuilderXElement.GetBuilder(AppModel.IModel, ITemplateObjectIndex)"/> to get the builders.</remarks>
-        public void BuildContent(Func<ITemplateObjectIndex, Func<IEnumerable<XmlBuilder>, XElement>?> getBuilders, IEnumerable<XmlBuilderNode> nodeValues)
+        /// <remarks>Use <see cref="XmlBuilderXElement.GetBuilder(AppModel.IModel, IDocumentSubjectIndex)"/> to get the builders.</remarks>
+        public void BuildContent(Func<IDocumentSubjectIndex, Func<IEnumerable<XmlBuilder>, XElement>?> getBuilders, IEnumerable<XmlBuilderNode> nodeValues)
         {
             var builder = getBuilders(this);
 
