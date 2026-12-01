@@ -92,21 +92,7 @@ Begin Try
 				Select	[TemplateId]
 				From	[AppScript].[TemplateModel]
 				Where	[ModelId] = @ModelId))
-	Print FormatMessage ('Delete [AppScript].[DocumentObject]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
-
-	Delete From [AppScript].[SchemaDocument]
-	From	[AppScript].[SchemaDocument] T
-			Left Join @Values S
-			On	T.[ObjectId] = S.[ObjectId]
-			Cross Apply [AppSecurity].[funcScriptingAuthorization](T.[TemplateId], 1)
-	Where	S.[ObjectId] is Null And
-			(@TemplateId is Not Null Or @ModelId is Not Null) And
-			(@TemplateId is Null Or @TemplateId = T.[TemplateId])  And
-			(@ModelId is Null Or T.[TemplateId] In (
-				Select	[TemplateId]
-				From	[AppScript].[TemplateModel]
-				Where	[ModelId] = @ModelId))
-	Print FormatMessage ('Delete [AppScript].[SchemaDocument]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
+	Print FormatMessage ('Delete [AppScript].[TemplateObject]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
 
 	;With [Delta] As (
 		Select	C.[ObjectId],
