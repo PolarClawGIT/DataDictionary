@@ -201,7 +201,7 @@ namespace DataDictionary.Main.Forms.Scripting
         private void SchemaDeleteCommand_Click(object sender, EventArgs e)
         {
             if (formBinding.SchemaData.TryGetCurrent(out SchemaDefinitionValue? value))
-            { formBinding.Remove(value); }
+            { formBinding.SchemaData.Remove(value); }
         }
 
 

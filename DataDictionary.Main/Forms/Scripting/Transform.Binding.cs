@@ -14,7 +14,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
             public DataBinding<TemplateValue> TemplateData { get; }
             public DataBinding<TransformValue> TransformData { get; }
-            public DataBinding<DocumentSubjectValue> DocumentData { get; }
+            public DataBinding<DocumentValue> DocumentData { get; }
             public IBindingList<SchemaDefinitionValue> SchemaData { get; private set; }
 
             //public required Action<IEnumerable<WorkItem>, Action<RunWorkerCompletedEventArgs>?> DoWork { get; init; }
@@ -26,7 +26,7 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 TemplateData = new DataBinding<TemplateValue>(templateBinding, GetData);
                 TransformData = new DataBinding<TransformValue>(transformBinding, () => GetData().Transforms);
-                DocumentData = new DataBinding<DocumentSubjectValue>(documentBinding, () => GetData().DocumentSubjects);
+                DocumentData = new DataBinding<DocumentValue>(documentBinding, () => GetData().Documents);
                 SchemaData = new BindingView<SchemaDefinitionValue>(GetData().Schemata, w => false); ;
                 GetLocked = TemplateData.GetLocked;
                 GetAuthorization = () => TemplateData.GetAuthorization(BusinessData.Authorization);

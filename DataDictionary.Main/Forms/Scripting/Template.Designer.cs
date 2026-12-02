@@ -463,11 +463,11 @@
             // 
             errorProvider.ContainerControl = this;
             // 
-            // DocumentTitleColumn
+            // documentTitleColumn
             // 
             documentTitleColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             documentTitleColumn.DataPropertyName = "DocumentTitle";
-            documentTitleColumn.HeaderText = "Document Name";
+            documentTitleColumn.HeaderText = "Document Title";
             documentTitleColumn.Name = "documentTitleColumn";
             documentTitleColumn.ReadOnly = true;
             // 
