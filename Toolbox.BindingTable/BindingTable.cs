@@ -244,17 +244,13 @@ namespace Toolbox.BindingTable
         TBindingItem? addNewCoreItem = null; // Track the extra row created by DataGridView.
         Boolean isAddNewCore = false; // Tracks if AddNewCore is being executed. We are dealing with a fake DataGridView Row.
 
-        /// <summary>
-        /// Adds a new item to the end of the collection.
-        /// </summary>
-        /// <returns></returns>
+        /// <inheritdoc cref="BindingList{T}.AddNewCore()"/>
         /// <remarks>
         /// This is normally called by DataGridView to create a new row that is not yet part of the DataGridView.
         /// The addNewCoreItem item tracks this row that is pending. 
         /// The isAddingNewCore tracks if the AddNewCore is doing the work. 
-        /// The flow of this method is not easy to track. 
-        /// It is not called by the BindingList.Add.
-        /// InsertItem is called as part of the base call.
+        /// The flow of this method is not easy to track.<br/>
+        /// <i>It is not called by the BindingList.Add.</i>
         /// </remarks>
         protected override Object? AddNewCore()
         {
@@ -267,15 +263,12 @@ namespace Toolbox.BindingTable
             return item;
         }
 
-        /// <summary>
-        /// Discards a pending new item.
-        /// </summary>
-        /// <param name="itemIndex"></param>
+        /// <inheritdoc cref="BindingList{T}.CancelNew(int)"/>
         /// <remarks>
         /// This is called if the DataGridView does not commit the new item.
         /// Example: closing the Form or pressing Escape on the DataGridView.
-        /// The fake DataGridView row is removed from the data.
-        /// It is not called by the BindingList.Add.
+        /// The fake DataGridView row is removed from the data.<br/>
+        /// <i>It is not called by the BindingList.Add.</i>
         /// </remarks>
         public override void CancelNew(Int32 itemIndex)
         {
@@ -285,16 +278,13 @@ namespace Toolbox.BindingTable
             base.CancelNew(itemIndex);
         }
 
-        /// <summary>
-        /// Commits a pending new item to the collection.
-        /// </summary>
-        /// <param name="itemIndex"></param>
+        /// <inheritdoc/>
         /// <remarks>
         /// This gets called several times during the process of the DataGridView working with a new row.
         /// The first time is as part of the AddNewCore. At this point, the row is not real. Don't do anything to the row.
         /// The second time it is when it is committing the insert. At this point, the row is real and needs to be part of the DataTable
-        /// The method can be called several more times before Adding or Canceling a new Row. I don't know what causes this or how to handle these calls.
-        /// It is not called by the BindingList.Add.
+        /// The method can be called several more times before Adding or Canceling a new Row. I don't know what causes this or how to handle these calls.<br/>
+        /// <i>It is not called by the BindingList.Add.</i>
         /// </remarks>
         public override void EndNew(Int32 itemIndex)
         {
@@ -320,6 +310,7 @@ namespace Toolbox.BindingTable
             base.EndNew(itemIndex);
         }
 
+        /// <inheritdoc/>
         protected override void ClearItems()
         {
             while (this.Count > 0)
@@ -328,6 +319,12 @@ namespace Toolbox.BindingTable
             base.ClearItems();
         }
 
+        /// <inheritdoc/>
+        /// <remarks>
+        /// This is called every time an item is inserted by Add, Import or Load of an item.
+        /// When AddNewCore is in use (such as for a DataGridView), this is called after the new items is committed.
+        /// <i>Override this method to handle all Add.</i>
+        /// </remarks>
         protected override void InsertItem(Int32 index, TBindingItem item)
         {
             DataRow itemRow = item.GetRow();
@@ -352,9 +349,11 @@ namespace Toolbox.BindingTable
             base.InsertItem(index, item);
         }
 
+        /// <inheritdoc/>
         protected override void OnAddingNew(AddingNewEventArgs e)
         { base.OnAddingNew(e); }
 
+        /// <inheritdoc cref="BindingList{T}.SupportsChangeNotificationCore"/>
         protected override Boolean SupportsChangeNotificationCore => true;
 
 
