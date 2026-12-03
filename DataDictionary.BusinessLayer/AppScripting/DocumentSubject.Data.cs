@@ -23,6 +23,8 @@ namespace DataDictionary.BusinessLayer.AppScripting
 
     class DocumentSubjectData : DocumentObjectCollection<DocumentSubjectValue>, IDocumentSubjectData
     {
+        protected internal Func<IDocumentSubjectIndex, Boolean> GetInModel { protected get; init; } = (subject) => false;
+
         /// <inheritdoc/>
         public IReadOnlyList<WorkItem> Load(IDatabaseWork factory)
         {

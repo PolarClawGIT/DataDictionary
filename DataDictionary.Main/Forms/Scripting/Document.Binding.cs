@@ -18,6 +18,7 @@ namespace DataDictionary.Main.Forms.Scripting
         /// <summary>
         /// Class contains supplemental binding values.
         /// </summary>
+        [Obsolete("Working to remove")]
         class OtherBinding : IBindingPropertyChanged, IBindingRowState
         {   // This is a wrapper class to create additional properties that don't exist in the business layer.
             // They also need to be "simplified" so Data Binding would work.
@@ -32,6 +33,7 @@ namespace DataDictionary.Main.Forms.Scripting
             // while the actual binding is a child of the complex type.
             // 
             // TODO: Would prefer to implement this in the Business Layer but don't know how it would work.
+            // * Figured this out. The method needs to be passed during the InsertItem call.
 
             public required TryGetCurrent<TemplateValue> GetTemplate { private get; init; }
             public required TryGetCurrent<SchemaDefinitionValue> GetSchema { private get; init; }
@@ -39,6 +41,7 @@ namespace DataDictionary.Main.Forms.Scripting
             public required TryGetCurrent<DocumentValue> GetDocument { private get; init; }
             public required TryGetCurrent<DocumentSubjectValue> GetSubject { private get; init; }
 
+            [Obsolete("Working to remove")]
             public String SchemaDirectory
             {
                 get
@@ -49,6 +52,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 }
             }
 
+            [Obsolete("Working to remove")]
             public String SchemaFileName
             {
                 get
@@ -66,6 +70,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 }
             }
 
+            [Obsolete("Working to remove")]
             public String SchemaFileContent
             {
                 get
@@ -83,6 +88,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 }
             }
 
+            [Obsolete("Working to remove")]
             public Boolean TryGetSchemaDirectory([NotNullWhen(true)] out IDirectoryValue? directory)
             {
                 directory = null;
@@ -100,6 +106,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 return directory is not null;
             }
 
+            [Obsolete("Working to remove")]
             public Boolean TryGetSchemaFile([NotNullWhen(true)] out IFileValue? file)
             {
                 file = null;
@@ -110,6 +117,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 return file is not null;
             }
 
+            [Obsolete("Working to remove")]
             public String TransformDirectory
             {
                 get
@@ -120,6 +128,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 }
             }
 
+            [Obsolete("Working to remove")]
             public String TransformFileName
             {
                 get
@@ -145,6 +154,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 }
             }
 
+            [Obsolete("Working to remove")]
             public String TransformFileContent
             {
                 get
@@ -196,6 +206,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 return file is not null;
             }
 
+            [Obsolete("Working to remove")]
             public String ScriptedDirectory
             {
                 get
@@ -206,6 +217,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 }
             }
 
+            [Obsolete("Working to remove")]
             public String ScriptedFileName
             {
                 get
@@ -223,6 +235,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 }
             }
 
+            [Obsolete("Working to remove")]
             public String ScriptedFileContent
             {
                 get
@@ -309,6 +322,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 return exception is null;
             }
 
+            [Obsolete("Working to remove")]
             public Boolean IsObjectInModel
             {
                 get

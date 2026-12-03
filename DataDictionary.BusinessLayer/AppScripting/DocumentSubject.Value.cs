@@ -8,7 +8,12 @@ namespace DataDictionary.BusinessLayer.AppScripting
     public interface IDocumentSubjectValue : IDocumentSubjectItem,
         IDocumentIndex, IDocumentSubjectIndex,
         IScopeType
-    { }
+    {
+        /// <summary>
+        /// Is the Subject in the Model
+        /// </summary>
+        Boolean InModel { get; }
+    }
 
     /// <inheritdoc/>
     public class DocumentSubjectValue : DocumentSubjectItem, IDocumentSubjectValue
@@ -42,6 +47,14 @@ namespace DataDictionary.BusinessLayer.AppScripting
             }
         }
         PathItem subjectPathValue = new PathItem();
+
+        /// <summary>
+        /// Dependency Injection of the function to test if a Subject is in the Model.
+        /// </summary>
+        protected internal Func<IDocumentSubjectIndex, Boolean> GetInModel { protected get; init; } = (subject) => false;
+
+        /// <inheritdoc/>
+        public Boolean InModel { get { return GetInModel(this); } }
 
         /// <inheritdoc/>
         public DocumentSubjectValue() : base()

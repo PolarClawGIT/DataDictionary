@@ -121,5 +121,38 @@ namespace DataDictionary.BusinessLayer.AppScripting
             { CreateLoad = (factory, data) => factory.CreateHistory(data, (ITemplateKey)template) };
         }
 
+        #region Dependency Injection
+        /// <summary>
+        /// This performs Dependency Injection of the <see cref="TemplateValue"/> Directory.
+        /// </summary>
+        protected internal Func<ITemplateIndex, IDirectoryValue?> GetTemplateDirectory { protected get; init; } = (key) => null;
+
+        /// <summary>
+        /// This performs Dependency Injection of the <see cref="SchemaDefinitionValue"/> Directory.
+        /// </summary>
+        protected internal Func<ISchemaDefinitionIndex, IDirectoryValue?> GetSchemaDirectory { protected get; init; } = (key) => null;
+
+        /// <summary>
+        /// This performs Dependency Injection of the <see cref="TransformValue"/> Directory.
+        /// </summary>
+        protected internal Func<ITransformIndex, IDirectoryValue?> GetTransformDirectory { protected get; init; } = (key) => null;
+
+        /// <summary>
+        /// This performs Dependency Injection of the <see cref="TransformValue"/> File.
+        /// </summary>
+        protected internal Func<ITransformIndex, IFileValue?> GetTransformFile { protected get; set; } = (key) => null;
+
+        /// <inheritdoc/>
+        protected override void InsertItem(Int32 index, DocumentValue item)
+        {
+            // Add the Dependency Injection.
+            item.GetSchemaDirectory = GetSchemaDirectory;
+            item.GetTransformDirectory = GetTransformDirectory;
+            item.GetTemplateDirectory = GetTemplateDirectory;
+            item.GetTransformFile = GetTransformFile;
+
+            base.InsertItem(index, item);
+        }
+        #endregion
     }
 }

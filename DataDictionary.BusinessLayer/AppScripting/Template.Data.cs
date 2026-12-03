@@ -50,7 +50,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <summary>
         /// List of <b>default</b> XmlBuilders supported by the application.
         /// </summary>
-        IEnumerable <XmlBuilder> XmlBuilders { get; }
+        IEnumerable<XmlBuilder> XmlBuilders { get; }
 
         /// <summary>
         /// Creates an empty ITemplateData.
@@ -107,6 +107,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
     class TemplateData : TemplateCollection<TemplateValue>, ITemplateData,
         IDataTableFile
     {
+        /// <summary>
+        /// Dependency Injection of the function to test if a Subject is in the Model.
+        /// </summary>
+        protected internal Func<IDocumentSubjectIndex, Boolean> GetInModel { protected get; init; } = (subject) => false;
+
         /// <inheritdoc/>
         public ISchemaDefinitionData Schemata { get { return schemaDefinitionValues; } }
         SchemaDefinitionData schemaDefinitionValues;
@@ -137,9 +142,48 @@ namespace DataDictionary.BusinessLayer.AppScripting
             schemaDefinitionValues = new SchemaDefinitionData();
             schemaNodeValues = new SchemaNodeData();
             transformValues = new TransformData();
-            documentValues = new DocumentData();
-            subjectValues = new DocumentSubjectData();
+            documentValues = new DocumentData()
+            {
+                GetTemplateDirectory = getTemplate,
+                GetSchemaDirectory = getSchema,
+                GetTransformDirectory = getTransform,
+                GetTransformFile = getTransformFile
+            };
+            subjectValues = new DocumentSubjectData() { GetInModel = GetInModel };
+
+            IDirectoryValue? getTemplate(ITemplateIndex index)
+            {
+                TemplateIndex key = new TemplateIndex(index);
+                if (this.TryGetSingle(w => key.Equals(w), out TemplateValue? value))
+                { return value; }
+                else { return null; }
+            }
+
+            IDirectoryValue? getSchema(ISchemaDefinitionIndex index)
+            {
+                SchemaDefinitionIndex key = new SchemaDefinitionIndex(index);
+                if (schemaDefinitionValues.TryGetSingle(w => key.Equals(w), out SchemaDefinitionValue? value))
+                { return value; }
+                else { return null; }
+            }
+
+            IDirectoryValue? getTransform(ITransformIndex index)
+            {
+                TransformIndex key = new TransformIndex(index);
+                if (transformValues.TryGetSingle(w => key.Equals(w), out TransformValue? value))
+                { return value; }
+                else { return null; }
+            }
+
+            IFileValue? getTransformFile(ITransformIndex index)
+            {
+                TransformIndex key = new TransformIndex(index);
+                if (transformValues.TryGetSingle(w => key.Equals(w), out TransformValue? value))
+                { return value; }
+                else { return null; }
+            }
         }
+
 
         /// <inheritdoc/>
         /// <remarks>Only loads the base Templates, not the child objects.</remarks>
@@ -364,7 +408,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <inheritdoc/>
         /// <remarks>Does not generate exceptions.</remarks>
         public Boolean TryCreate([NotNullWhen(true)] out TemplateValue? template, [NotNullWhen(false)] out Exception? exception)
-        {   
+        {
             exception = null;
             template = new TemplateValue();
             Add(template);

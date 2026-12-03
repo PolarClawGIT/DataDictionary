@@ -10,6 +10,7 @@ using DataDictionary.BusinessLayer.AppModel;
 using DataDictionary.BusinessLayer.ToolSet;
 using System.ComponentModel;
 using DataDictionary.Resource;
+using DataDictionary.BusinessLayer.AppScripting;
 
 namespace DataDictionary.BusinessLayer
 {
@@ -73,7 +74,7 @@ namespace DataDictionary.BusinessLayer
             modelValues = new AppModel.Model();
             catalogValue = new AppCatalog.Catalog();
             libraryValues = new AppLibrary.LibraryModel();
-            templateValues = new AppScripting.TemplateData();
+            templateValues = new AppScripting.TemplateData() { GetInModel = modelValues.IsInModel };
         }
 
         /// <summary>
