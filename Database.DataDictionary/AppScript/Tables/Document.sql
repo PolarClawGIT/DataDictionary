@@ -1,5 +1,6 @@
 ﻿CREATE TABLE [AppScript].[Document]
-(
+(	-- M:N relationship between Schema and Transform
+
 	[DocumentId]			UniqueIdentifier Not Null CONSTRAINT [DF_DocumentId] DEFAULT (newid()),
 	[TemplateId]			UniqueIdentifier Not Null,
 	[DocumentTitle]			[AppGeneral].[uddtTitle] Not Null, -- Title, independet of the file names.

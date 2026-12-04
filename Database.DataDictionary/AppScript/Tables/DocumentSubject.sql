@@ -1,5 +1,5 @@
 ﻿CREATE TABLE [AppScript].[DocumentSubject]
-(
+(	-- M:N relationship between Document and Subject (Object)
 	[DocumentId]		UniqueIdentifier Not Null,
 	[ObjectId]			UniqueIdentifier Not Null,
 	-- Temporal History Support

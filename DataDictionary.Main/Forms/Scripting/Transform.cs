@@ -89,9 +89,6 @@ namespace DataDictionary.Main.Forms.Scripting
                 formBinding.TransformData.AddBinding(scriptFileNameData, e => e.TransformFileName);
                 formBinding.TransformData.AddBinding(scriptData, e => e.FileContent);
 
-                SchemaDefinitionList.Load(schemaIdData, formBinding.SchemaData, "<Select Schema>");
-                formBinding.TransformData.AddBinding(schemaIdData, e => e.SchemaId, SchemaDefinitionList.NullValue);
-
                 formBinding.DocumentData.AddBinding(documentData);
 
                 // Security
@@ -212,17 +209,6 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.TransformData.TryGetCurrent(out TransformValue? transform)
                 && !transform.IsFileValid(out Exception? exception))
             { errorProvider.SetError(relativePathData.ErrorControl, exception); }
-        }
-
-        private void SchemaIdData_Validated(object sender, EventArgs e)
-        {
-            errorProvider.SetError(schemaIdData.ErrorControl, String.Empty);
-
-            if (formBinding.TransformData.TryGetCurrent(out TransformValue? transform))
-            {
-                if (!new SchemaDefinitionIndex(transform).HasValue)
-                { errorProvider.SetError(schemaIdData.ErrorControl, "Missing Value"); }
-            }
         }
 
         private void BindingTemplate_CurrentItemChanged(object sender, EventArgs e)

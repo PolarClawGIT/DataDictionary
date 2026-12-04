@@ -64,6 +64,9 @@ namespace DataDictionary.DataLayer.AppScript
         /// <remarks>This is an incomplete initialization for use in derived classes that require the new() constraint.</remarks>
         protected DocumentSubjectItem() : base()
         {
+            if (DocumentId is null) { DocumentId = Guid.Empty; }
+            if (TemplateId is null) { TemplateId = Guid.Empty; }
+
             Temporal = new TemporalItem()
             {
                 GetBoolean = (name) => GetValue<Boolean>(name, BindingItemParsers.BooleanTryParse),
@@ -84,7 +87,7 @@ namespace DataDictionary.DataLayer.AppScript
         static readonly IReadOnlyList<DataColumn> columnDefinitions =
         [
             new DataColumn(nameof(DocumentId), typeof(Guid)){ AllowDBNull = false},
-            new DataColumn(nameof(TemplateId), typeof(Guid)){ AllowDBNull = true},
+            new DataColumn(nameof(TemplateId), typeof(Guid)){ AllowDBNull = false},
             new DataColumn(nameof(SubjectScope), typeof(String)){ AllowDBNull = true},
             new DataColumn(nameof(SubjectPath), typeof(String)){ AllowDBNull = true},
             ..TemporalItem.columnDefinitions,

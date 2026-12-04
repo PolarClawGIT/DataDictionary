@@ -1,8 +1,6 @@
 ﻿using DataDictionary.BusinessLayer.AppScripting;
 using DataDictionary.BusinessLayer.ToolSet;
-using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
-using Toolbox.BindingTable;
 
 namespace DataDictionary.Main.Forms.Scripting
 {
@@ -15,7 +13,6 @@ namespace DataDictionary.Main.Forms.Scripting
             public DataBinding<TemplateValue> TemplateData { get; }
             public DataBinding<TransformValue> TransformData { get; }
             public DataBinding<DocumentValue> DocumentData { get; }
-            public IBindingList<SchemaDefinitionValue> SchemaData { get; private set; }
 
             //public required Action<IEnumerable<WorkItem>, Action<RunWorkerCompletedEventArgs>?> DoWork { get; init; }
 
@@ -27,7 +24,6 @@ namespace DataDictionary.Main.Forms.Scripting
                 TemplateData = new DataBinding<TemplateValue>(templateBinding, GetData);
                 TransformData = new DataBinding<TransformValue>(transformBinding, () => GetData().Transforms);
                 DocumentData = new DataBinding<DocumentValue>(documentBinding, () => GetData().Documents);
-                SchemaData = new BindingView<SchemaDefinitionValue>(GetData().Schemata, w => false); ;
                 GetLocked = TemplateData.GetLocked;
                 GetAuthorization = () => TemplateData.GetAuthorization(BusinessData.Authorization);
             }
@@ -40,8 +36,6 @@ namespace DataDictionary.Main.Forms.Scripting
                     TemplateIndex templateKey = new TemplateIndex(transformValue);
                     TemplateData.LoadBinding(w => templateKey.Equals(w));
                     DocumentData.LoadBinding(w => templateKey.Equals(w));
-
-                    SchemaData = new BindingView<SchemaDefinitionValue>(GetData().Schemata, w => templateKey.Equals(w));
                 }
             }
 

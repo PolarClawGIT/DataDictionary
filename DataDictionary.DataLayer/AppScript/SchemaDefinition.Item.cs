@@ -124,6 +124,7 @@ namespace DataDictionary.DataLayer.AppScript
             if (SchemaId is null) { SchemaId = Guid.NewGuid(); }
             if (String.IsNullOrWhiteSpace(SchemaTitle)) { SchemaTitle = "(new Schema)"; }
             if (String.IsNullOrWhiteSpace(FileExtension)) { FileExtension = "XML"; }
+            if (TemplateId is null) { TemplateId = Guid.Empty; }
 
             Temporal = new TemporalItem()
             {
@@ -142,7 +143,7 @@ namespace DataDictionary.DataLayer.AppScript
         static readonly IReadOnlyList<DataColumn> columnDefinitions =
         [
             new DataColumn(nameof(SchemaId), typeof(Guid)){ AllowDBNull = false},
-            new DataColumn(nameof(TemplateId), typeof(Guid)){ AllowDBNull = true},
+            new DataColumn(nameof(TemplateId), typeof(Guid)){ AllowDBNull = false},
             new DataColumn(nameof(SchemaTitle), typeof(String)){ AllowDBNull = false},
             new DataColumn(nameof(ForEachScope), typeof(String)){ AllowDBNull = true},
             new DataColumn(nameof(RootNodeName), typeof(String)){ AllowDBNull = true},
