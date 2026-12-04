@@ -42,8 +42,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 schemaBinding: bindingSchema,
                 transformBinding: bindingTransform,
                 documentBinding: bindingDocument,
-                subjectBinding: bindingSubject,
-                otherBinding: bindingOther);
+                subjectBinding: bindingSubject);
 
             SetRowState(bindingDocument);
             SetIcon(bindingDocument);
@@ -217,12 +216,7 @@ namespace DataDictionary.Main.Forms.Scripting
         }
 
         private void SubjectScopeData_Validated(object sender, EventArgs e)
-        {
-            if (formBinding.OtherData.TryGetCurrent(out OtherBinding? other))
-            {
-                other.OnPropertyChanged(nameof(other.IsObjectInModel));
-            }
-        }
+        { }
 
         private void SubjectPathData_Validated(object sender, EventArgs e)
         { }
@@ -307,10 +301,8 @@ namespace DataDictionary.Main.Forms.Scripting
 
         private void SchemaOpenCommand_Click(object sender, EventArgs e)
         {
-            if (formBinding.OtherData.TryGetCurrent(out OtherBinding? other)
-                && other.TryGetSchemaDirectory(out IDirectoryValue? directory)
-                && other.TryGetSchemaFile(out IFileValue? file))
-            { DoWork(openFileDialog.OpenDialog(directory, file), onCompleting); }
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
+            { DoWork(openFileDialog.OpenDialog(document.StructuredDirectory, document.StructuredFile), onCompleting); }
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
@@ -371,15 +363,13 @@ namespace DataDictionary.Main.Forms.Scripting
 
         private void TransformSaveCommand_Click(object sender, EventArgs e)
         {
-            if (formBinding.OtherData.TryGetCurrent(out OtherBinding? other)
-                && other.TryGetTransformDirectory(out IDirectoryValue? directory)
-                && other.TryGetTransformFile(out IFileValue? file))
-            { DoWork(saveFileDialog.SaveDialog(directory, file), onCompleting); }
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
+            { DoWork(openFileDialog.OpenDialog(document.TransformDirectory, document.TransformFile), onCompleting); }
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
-                other.OnPropertyChanged(nameof(other.TransformFileName));
-                other.OnPropertyChanged(nameof(other.TransformFileContent));
+                transformFileContentData.ValidateChildren();
+                transformFileNameData.ValidateChildren();
 
                 if (args.Error is not null)
                 { throw args.Error; }
@@ -411,7 +401,7 @@ namespace DataDictionary.Main.Forms.Scripting
         #region Scripted Tab
         private void ScriptedOpenCommand_Click(object sender, EventArgs e)
         {
-            if(formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
             { DoWork(openFileDialog.OpenDialog(document.ScriptedDirectory, document.ScriptedFile), onCompleting); }
 
             void onCompleting(RunWorkerCompletedEventArgs args)
@@ -437,37 +427,6 @@ namespace DataDictionary.Main.Forms.Scripting
         }
 
         #endregion
-        private void BindingOther_CurrentItemChanged(object sender, EventArgs e)
-        {
-            if (formBinding.OtherData.TryGetCurrent(out OtherBinding? otherData))
-            {
-                if (otherData.TryGetSchemaDirectory(out IDirectoryValue? schemaDirectory))
-                {
-                    schemaDirectory.IsValid(out Exception? schema);
-                    schemaOpenCommand.Enabled = schema is null;
-                    schemaSaveCommand.Enabled = schema is null;
-                    errorProvider.SetError(structuredFileLocationData.ErrorControl, schema);
-                }
-
-                if (otherData.TryGetTransformDirectory(out IDirectoryValue? transformDirectory))
-                {
-                    transformDirectory.IsValid(out Exception? transform);
-                    transformOpenCommand.Enabled = transform is null;
-                    transformSaveCommand.Enabled = transform is null;
-                    errorProvider.SetError(transformFileLocationData.ErrorControl, transform);
-                }
-
-                if (otherData.TryGetScriptedDirectory(out IDirectoryValue? scriptedDirectory))
-                {
-                    scriptedDirectory.IsValid(out Exception? scripted);
-                    scriptedOpenCommand.Enabled = scripted is null;
-                    scriptedSaveCommand.Enabled = scripted is null;
-                    errorProvider.SetError(scriptedFileLocationData.ErrorControl, scripted);
-                }
-            }
-            else { throw ThrowDataNotFound(sender); } // Should never occur
-        }
-
 
         private Exception ThrowDataNotFound(object source, params IEnumerable<KeyValuePair<String, String>> data)
         {   // This is never expected to be called as Data should always exist.
