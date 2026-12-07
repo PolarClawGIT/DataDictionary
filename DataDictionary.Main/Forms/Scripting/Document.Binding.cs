@@ -55,9 +55,7 @@ namespace DataDictionary.Main.Forms.Scripting
                     SchemaData.LoadBinding(w => templateKey.Equals(w));
                     TransformData.LoadBinding(w => templateKey.Equals(w));
                 }
-
             }
-
 
             public Boolean TryCreate(TemplateIndex template, ref DocumentIndex document, [NotNullWhen(false)] out Exception? exception)
             {

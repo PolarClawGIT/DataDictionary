@@ -277,7 +277,6 @@ namespace DataDictionary.Main.Forms.Scripting
         {
             Activate(() => new Forms.Scripting.Document(
                 template: templateIndex,
-                document: null,
                 getData: formBinding.GetData));
         }
 
@@ -286,7 +285,6 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? value))
             {
                 Activate(() => new Forms.Scripting.Document(
-                    template: templateIndex,
                     document: value,
                     getData: formBinding.GetData));
             }

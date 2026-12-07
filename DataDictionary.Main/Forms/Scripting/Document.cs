@@ -31,7 +31,7 @@ namespace DataDictionary.Main.Forms.Scripting
         FormBinding formBinding;
 
         public override Boolean IsOpenItem(object? item)
-        { return item is ITemplateIndex key && templateIndex.Equals(key); }
+        { return item is IDocumentIndex key && documentIndex.Equals(key); }
 
         public Document() : base()
         {
@@ -66,20 +66,31 @@ namespace DataDictionary.Main.Forms.Scripting
             scriptedSaveCommand.Image = ScopeType.ScriptingDocument.GetImage(ButtonType.Save);
         }
 
-        public Document(ITemplateIndex template, IDocumentIndex? document, Func<ITemplateData> getData) : this()
+        /// <summary>
+        /// Constructor, causes a new Document to be created.
+        /// </summary>
+        /// <param name="template"></param>
+        /// <param name="getData"></param>
+        public Document(ITemplateIndex template, Func<ITemplateData>? getData = null) : this()
         {
             templateIndex = new TemplateIndex(template);
-            formBinding.GetData = getData;
 
-            if (document is IDocumentIndex key)
-            { documentIndex = new DocumentIndex(key); }
+            if (getData is not null)
+            { formBinding.GetData = getData; }
         }
 
-        public Document(IDocumentIndex document) : this()
-        { documentIndex = new DocumentIndex(document); }
+        /// <summary>
+        /// Constructor, uses existing Document.
+        /// </summary>
+        /// <param name="document"></param>
+        /// <param name="getData"></param>
+        public Document(IDocumentIndex document, Func<ITemplateData>? getData = null) : this()
+        {
+            documentIndex = new DocumentIndex(document);
 
-        public Document(IDocumentIndex document, Func<ITemplateData> getData) : this(document)
-        { formBinding.GetData = getData; }
+            if (getData is not null)
+            { formBinding.GetData = getData; }
+        }
 
         private void Document_Load(object sender, EventArgs e)
         {
