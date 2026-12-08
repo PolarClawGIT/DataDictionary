@@ -177,18 +177,7 @@ namespace DataDictionary.Main.Forms
             /// <param name="condition"></param>
             /// <returns></returns>
             public virtual Boolean TrySetCurrent(Func<TRow, Boolean> condition)
-            {
-                //bindingValues.IndexOf()
-                IEnumerable<TRow> target = bindingValues.Where(condition);
-                if (target.Count() == 1)
-                {
-                    Int32 position = bindingValues.IndexOf(target.First());
-                    if (position >= 0)
-                    { BindingData.Position = position; return true; }
-                    else { return false; }
-                }
-                else { return false; }
-            }
+            { return TrySetCurrent(condition, out _); }
 
             /// <summary>
             /// Try to set the Position of the current row to the value passed.
@@ -230,7 +219,7 @@ namespace DataDictionary.Main.Forms
                     }
                     else { BindingData.Position = position; return true; }
                 }
-                else { return false; }
+                else { BindingData.Position = -1; return false; }
             }
 
             /// <inheritdoc cref="BindingSource.ResetCurrentItem"/>
@@ -277,13 +266,6 @@ namespace DataDictionary.Main.Forms
             }
             #endregion
             #region Binding Helpers
-            [Obsolete("not needed?", true)]
-            public virtual void StopBinding()
-            {
-                BindingData.RaiseListChangedEvents = false;
-                bindingValues.RaiseListChangedEvents = false;
-            }
-
             /// <summary>
             /// Event occurs as part of LoadBinding, before the Data is connected to the Binding Source.
             /// </summary>
@@ -468,7 +450,24 @@ namespace DataDictionary.Main.Forms
 
 
                 List<String> members = new List<string>();
-                MemberExpression? memberExpr = bindingField.Body as MemberExpression;
+                MemberExpression? memberExpr = null;
+
+                if (bindingField.Body is MemberExpression member) // Root class is PropertyExpression, but this is in a different namespace.
+                { memberExpr = member; }
+                // Expression could be defined as e => e.propertyName
+                // But the propertyName is not nullable, the expression becomes e => Convert(propertyName, Nullable`1))
+                // This is handled by UnaryExpression that must be further unwrapped.
+                else if (bindingField.Body is UnaryExpression unary
+                    && unary.Operand is MemberExpression)
+                { memberExpr = unary.Operand as MemberExpression; }
+
+                if (memberExpr is null)
+                {
+                    Exception ex = new InvalidOperationException("Unable to parse expression");
+                    ex.Data.Add(nameof(bindingField), bindingField);
+                    throw ex;
+                }
+
                 var properties = BindingData.GetItemProperties(null);
 
                 // Parse the Expression to build the field name to be bound.
