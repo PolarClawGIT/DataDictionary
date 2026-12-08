@@ -75,7 +75,7 @@ namespace DataDictionary.DataLayer.AppScript
             set
             {
                 if (value == Guid.Empty) { SetValue(nameof(TransformId), null); }
-                else { SetValue(nameof(TransformId), value); }
+                else { SetValue<Guid>(nameof(TransformId), value); }
             }
         }
 
