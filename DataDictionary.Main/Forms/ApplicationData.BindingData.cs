@@ -315,6 +315,9 @@ namespace DataDictionary.Main.Forms
                 bindingValues = new BindingView<TRow>(GetData(), filter);
                 BindingData.DataSource = bindingValues;
 
+                if(bindingValues.Count > 0) 
+                { BindingData.Position = 0; }
+
                 if (LoadBindingComplete is EventHandler completeHandler)
                 { completeHandler(this, new EventArgs()); }
             }
@@ -496,6 +499,7 @@ namespace DataDictionary.Main.Forms
             protected virtual Boolean ValidateProperty<TProperty>(Control formControl, Expression<Func<TRow, TProperty>> expression, [NotNullWhen(false)] out Exception? exception)
             {
                 exception = null;
+
                 IReadOnlyList<String> bindingProperty = ParseExpression(expression);
                 PropertyDescriptorCollection properties = BindingData.GetItemProperties(null);
                 String controlBinding = String.Join(".", bindingProperty);
@@ -566,9 +570,27 @@ namespace DataDictionary.Main.Forms
                                 exception.Data.Add(nameof(TProperty), typeof(TProperty).ToString());
                             }
                         }
+                        else if(bindingProperty.Count !=1)
+                        {   // In some cases, sub-object references do work.
+                            // Also called "dot notation" (e => parentObject.childProperty).
+                            // But it is inconsistent and can throw unexpected and misleading errors.
+                            // Most likely error returned is: DataBinding cannot find a row in the list that is suitable for ALL bindings.
+                            // This is traced to the inconsistent behavior with FindGoodRow and it being unable to traverse the property descriptors.
+                            // The solution that works is to flatten the structure.
+                            // Using Sub-DataSources can also work but the NotifyPropertyChanged gets difficult.
+                            // No solid documentation could be found to address this issue.
+                            exception = new ArgumentException("Sub-Objects references (dot-notation) cannot be reliable supported");
+                            exception.Data.Add(nameof(formControl), formControl.Name);
+                            exception.Data.Add(nameof(expression), expression.ToString());
+                            exception.Data.Add(nameof(controlBinding), controlBinding);
+                            exception.Data.Add("Recommendation", "Flatten the data structure directly or by using a wrapper class.");
+                        }
                         else
-                        {
-                            // TODO: This is a Nested or reference. This can cause issues but a Trap has not been worked out.
+                        {   // Should not occur
+                            exception = new InvalidOperationException("unknown condition");
+                            exception.Data.Add(nameof(formControl), formControl.Name);
+                            exception.Data.Add(nameof(expression), expression.ToString());
+                            exception.Data.Add(nameof(controlBinding), controlBinding);
                         }
 
 
@@ -740,7 +762,8 @@ namespace DataDictionary.Main.Forms
                 ComboBoxData formControl,
                 Expression<Func<TRow, TProperty>> expression,
                 TProperty nullValue)
-            {
+            {   // ComboBox's are specifically difficult when doing data binding.
+
                 if (ValidateProperty(formControl, expression, out Exception? exception))
                 {
                     formControl.DataBindings.Add(CreateBinding(nameof(formControl.SelectedValue), expression, nullValue));
@@ -749,6 +772,8 @@ namespace DataDictionary.Main.Forms
                     if (formControl.DropDownStyle is ComboBoxStyle.DropDown or ComboBoxStyle.Simple
                         && (formControl.DisplayMember == String.Empty || formControl.DisplayMember == formControl.ValueMember))
                     { formControl.DataBindings.Add(CreateBinding(nameof(formControl.Text), expression, nullValue)); }
+
+                    formControl.SelectedIndex = 0;
                 }
                 else { throw exception; }
             }
