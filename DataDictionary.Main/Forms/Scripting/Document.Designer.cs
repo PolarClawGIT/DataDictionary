@@ -349,7 +349,7 @@
             schemaTab.Location = new Point(4, 24);
             schemaTab.Name = "schemaTab";
             schemaTab.Padding = new Padding(3);
-            schemaTab.Size = new Size(192, 72);
+            schemaTab.Size = new Size(528, 531);
             schemaTab.TabIndex = 0;
             schemaTab.Text = "Build File (input/process)";
             // 
@@ -374,7 +374,7 @@
             schemaTabLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             schemaTabLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
             schemaTabLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
-            schemaTabLayout.Size = new Size(186, 66);
+            schemaTabLayout.Size = new Size(522, 525);
             schemaTabLayout.TabIndex = 0;
             // 
             // schemaIdData
@@ -388,7 +388,7 @@
             schemaIdData.Location = new Point(3, 28);
             schemaIdData.Name = "schemaIdData";
             schemaIdData.ReadOnly = false;
-            schemaIdData.Size = new Size(180, 46);
+            schemaIdData.Size = new Size(516, 46);
             schemaIdData.TabIndex = 0;
             schemaIdData.Validated += SchemaIdData_Validated;
             // 
@@ -398,7 +398,7 @@
             schemaToolStrip.Items.AddRange(new ToolStripItem[] { schemaOpenCommand, schemaBuildCommand, schemaSaveCommand });
             schemaToolStrip.Location = new Point(0, 0);
             schemaToolStrip.Name = "schemaToolStrip";
-            schemaToolStrip.Size = new Size(186, 25);
+            schemaToolStrip.Size = new Size(522, 25);
             schemaToolStrip.TabIndex = 3;
             schemaToolStrip.Text = "Schema ToolStrip";
             // 
@@ -437,12 +437,12 @@
             structuredFileNameData.AutoSize = true;
             schemaTabLayout.SetColumnSpan(structuredFileNameData, 2);
             structuredFileNameData.Dock = DockStyle.Fill;
-            structuredFileNameData.HeaderText = "Data File Name";
+            structuredFileNameData.HeaderText = "File Name";
             structuredFileNameData.Location = new Point(3, 130);
             structuredFileNameData.Multiline = false;
             structuredFileNameData.Name = "structuredFileNameData";
             structuredFileNameData.ReadOnly = false;
-            structuredFileNameData.Size = new Size(180, 44);
+            structuredFileNameData.Size = new Size(516, 44);
             structuredFileNameData.TabIndex = 4;
             structuredFileNameData.WordWrap = true;
             structuredFileNameData.Validated += StructuredFileNameData_Validated;
@@ -452,12 +452,12 @@
             structuredFileContentData.AutoSize = true;
             schemaTabLayout.SetColumnSpan(structuredFileContentData, 2);
             structuredFileContentData.Dock = DockStyle.Fill;
-            structuredFileContentData.HeaderText = "Data File Content";
+            structuredFileContentData.HeaderText = "File Content";
             structuredFileContentData.Location = new Point(3, 180);
             structuredFileContentData.Multiline = true;
             structuredFileContentData.Name = "structuredFileContentData";
             structuredFileContentData.ReadOnly = false;
-            structuredFileContentData.Size = new Size(180, 1);
+            structuredFileContentData.Size = new Size(516, 342);
             structuredFileContentData.TabIndex = 5;
             structuredFileContentData.WordWrap = true;
             structuredFileContentData.Validated += SchemaFileContentData_Validated;
@@ -467,12 +467,12 @@
             structuredFileLocationData.AutoSize = true;
             schemaTabLayout.SetColumnSpan(structuredFileLocationData, 2);
             structuredFileLocationData.Dock = DockStyle.Fill;
-            structuredFileLocationData.HeaderText = "Data File Location";
+            structuredFileLocationData.HeaderText = "File Location";
             structuredFileLocationData.Location = new Point(3, 80);
             structuredFileLocationData.Multiline = false;
             structuredFileLocationData.Name = "structuredFileLocationData";
             structuredFileLocationData.ReadOnly = true;
-            structuredFileLocationData.Size = new Size(180, 44);
+            structuredFileLocationData.Size = new Size(516, 44);
             structuredFileLocationData.TabIndex = 6;
             structuredFileLocationData.WordWrap = true;
             // 

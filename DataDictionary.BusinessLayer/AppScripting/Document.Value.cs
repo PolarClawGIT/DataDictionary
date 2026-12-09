@@ -23,21 +23,6 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// </summary>
         protected internal Func<ITemplateIndex, IDirectoryValue?> GetTemplateDirectory { protected get; set; } = (key) => null;
 
-        /// <summary>
-        /// This performs Dependency Injection of the <see cref="SchemaDefinitionValue"/> Directory.
-        /// </summary>
-        protected internal Func<ISchemaDefinitionIndex, IDirectoryValue?> GetSchemaDirectory { protected get; set; } = (key) => null;
-
-        /// <summary>
-        /// This performs Dependency Injection of the <see cref="TransformValue"/> Directory.
-        /// </summary>
-        protected internal Func<ITransformIndex, IDirectoryValue?> GetTransformDirectory { protected get; set; } = (key) => null;
-
-        /// <summary>
-        /// This performs Dependency Injection of the <see cref="TransformValue"/> File.
-        /// </summary>
-        protected internal Func<ITransformIndex, IFileValue?> GetTransformFile { protected get; set; } = (key) => null;
-
         IPathValue pathValue; // Backing field for IPathValue
 
         /// <inheritdoc/>
@@ -52,20 +37,40 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <inheritdoc/>
         public ScopeType Scope { get { return ScopeType.ScriptingDocument; } }
 
-        /// <summary>
-        /// File Details for the Structured data (Input) file.
-        /// </summary>
-        public IFileValue StructuredFile { get; }
+        // Used for a empty/blank directory value.
+        readonly IDirectoryValue emptyDirectory = new DirectoryValue();
 
-        /// <summary>
-        /// File Details for the Transform (Process) file.
-        /// </summary>
-        public IFileValue TransformFile { get; }
+        #region Structured File, Dependency Injection
+        FileValue InitStructuredFile()
+        {
+            FileValue newValue = new FileValue()
+            {
+                GetFileName = () => StructuredFileName ?? String.Empty,
+                SetFileName = (value) => { StructuredFileName = value; OnPropertyChanged(nameof(StructuredName)); },
+                FileFormats = StructuredFileFormats
+            };
 
-        /// <summary>
-        /// File Details for the Scripted (Output) file.
-        /// </summary>
-        public IFileValue ScriptedFile { get; }
+            newValue.PropertyChanged += NewValue_PropertyChanged;
+
+            return newValue;
+
+            void NewValue_PropertyChanged(Object? sender, PropertyChangedEventArgs e)
+            {
+                if (e.PropertyName is nameof(newValue.FileName))
+                { OnPropertyChanged(nameof(StructuredFileContent)); }
+            }
+        }
+
+        /// <inheritdoc/>
+        public override Guid? SchemaId
+        {
+            get { return base.SchemaId; }
+            set
+            {
+                base.SchemaId = value;
+                OnPropertyChanged(nameof(StructuredDirectoryName));
+            }
+        }
 
         /// <summary>
         /// List of File Extension used by the Structured Files (Input).
@@ -73,64 +78,103 @@ namespace DataDictionary.BusinessLayer.AppScripting
         public static IEnumerable<FileFormatType> StructuredFileFormats { get; } = new List<FileFormatType>() { FileFormatType.XMLData };
 
         /// <summary>
-        /// List of File Extension used by the Transform Files (Process).
+        /// This performs Dependency Injection of the <see cref="SchemaDefinitionValue"/> Directory.
         /// </summary>
-        public static IEnumerable<FileFormatType> TransformFileFormats { get; } = new List<FileFormatType>() { FileFormatType.XSLTransform };
+        protected internal Func<ISchemaDefinitionIndex, IDirectoryValue?> GetSchemaDirectory { protected get; set; } = (key) => null;
 
         /// <summary>
-        /// List of File Extension used by Scripted Files (Output).
+        /// Returns the Directory Value information for the Structured File.
         /// </summary>
-        public static IEnumerable<FileFormatType> ScriptedFileFormats { get; } = Enum.GetValues<FileFormatType>().
-                        Except(new List<FileFormatType>() { FileFormatType.Other, FileFormatType.XSLTransform });
-
-        /// <inheritdoc/>
-        public DocumentValue() : base()
+        /// <param name="directory"></param>
+        /// <returns></returns>
+        public Boolean TryGetStructuredDirectory([NotNullWhen(true)] out IDirectoryValue? directory)
         {
-            pathValue = NewPathValue();
-            StructuredFile = NewStructuredFile();
-            TransformFile = NewTransformFile();
-            ScriptedFile = NewScriptedFile();
+            directory = null;
+
+            if (GetSchemaDirectory(this) is IDirectoryValue schema)
+            { directory = schema; }
+            else if (GetTemplateDirectory(this) is IDirectoryValue template)
+            { directory = template; }
+
+            return directory is not null;
         }
 
-        /// <inheritdoc cref="DocumentItem.DocumentItem(ITemplateKey)"/>
-        public DocumentValue(ITemplateIndex template) : base(template)
+        /// <summary>
+        /// The name of the Directory for the Structured File.
+        /// </summary>
+        /// <remarks>Flattened structure for DataBinding.</remarks>
+        public String StructuredDirectoryName
         {
-            pathValue = NewPathValue();
-            StructuredFile = NewStructuredFile();
-            TransformFile = NewTransformFile();
-            ScriptedFile = NewScriptedFile();
-        }
-
-        #region Init
-        PathValue NewPathValue()
-        {
-            return new PathValue(this)
+            get
             {
-                GetIndex = () => new DocumentIndex(this),
-                GetPath = () => new PathItem(PathItem.Parse(ScriptedFileName).ToArray()),
-                GetScope = () => Scope,
-                GetTitle = () => DocumentTitle ?? Scope.GetEnumeration().Name,
-                IsPathChanged = (e) => e.PropertyName is nameof(DocumentTitle),
-                IsTitleChanged = (e) => e.PropertyName is nameof(DocumentTitle)
-            };
+                if (TryGetStructuredDirectory(out IDirectoryValue? directory))
+                { return directory.InitialDirectory; }
+                else { return String.Empty; }
+            }
         }
 
-        FileValue NewStructuredFile()
+        /// <summary>
+        /// Reference to the File Value used by the StructuredFile.
+        /// </summary>
+        protected IFileValue StructuredFile;
+
+        /// <summary>
+        /// Returns the File Value information for the Structured File.
+        /// </summary>
+        /// <param name="file"></param>
+        /// <returns></returns>
+        public Boolean TryGetStructuredFile([NotNullWhen(true)] out IFileValue? file)
         {
-            return new FileValue()
-            {
-                GetFileName = () => StructuredFileName ?? String.Empty,
-                SetFileName = (value) => StructuredFileName = value,
-                FileFormats = StructuredFileFormats
-            };
+            file = null;
+
+            if (!String.IsNullOrWhiteSpace(StructuredFileName))
+            { file = StructuredFile; }
+
+            return file is not null;
         }
 
-        FileValue NewTransformFile()
+        /// <summary>
+        /// The file content for the Structured File.
+        /// </summary>
+        /// <remarks>Flattened structure for DataBinding.</remarks>
+        public String StructuredFileContent
+        {
+            get
+            {
+                if (TryGetStructuredFile(out IFileValue? file))
+                { return file.FileContent; }
+                else { return String.Empty; }
+            }
+            set
+            {
+                if (TryGetStructuredFile(out IFileValue? file))
+                { file.FileContent = value; }
+                OnPropertyChanged(nameof(StructuredFileContent));
+            }
+        }
+
+        /// <summary>
+        /// The Name of the Structured File (without directory information).
+        /// </summary>
+        /// <remarks>For DataGridView data binding</remarks>
+        public String StructuredName
+        {
+            get
+            {
+                if (TryGetStructuredFile(out IFileValue? file))
+                { return Path.GetFileName(file.FileName); }
+                else { return String.Empty; }
+            }
+        }
+        #endregion
+
+        #region Transform File, Dependency Injection
+        FileValue InitTransformFile()
         {   // The Transform may be part of the Document (TransformId is empty) or it is in the Transform data of the Template.
             // This code allows the switching between the two.
             String transformContent = String.Empty;
 
-            return new FileValue()
+            FileValue newValue = new FileValue()
             {
                 GetFileName = () =>
                 {
@@ -156,15 +200,267 @@ namespace DataDictionary.BusinessLayer.AppScripting
                     { transformContent = content; }
                 }
             };
+
+            newValue.PropertyChanged += NewValue_PropertyChanged;
+
+            return newValue;
+
+            void NewValue_PropertyChanged(Object? sender, PropertyChangedEventArgs e)
+            {
+                if (e.PropertyName is nameof(newValue.FileContent))
+                { OnPropertyChanged(nameof(TransformFileContent)); }
+            }
         }
 
-        FileValue NewScriptedFile()
+        /// <inheritdoc/>
+        public override Guid? TransformId
         {
-            return new FileValue()
+            get { return base.TransformId; }
+            set
+            {
+                base.TransformId = value;
+                OnPropertyChanged(nameof(TransformDirectoryName));
+                OnPropertyChanged(nameof(TransformFileName));
+                OnPropertyChanged(nameof(TransformFileContent));
+                OnPropertyChanged(nameof(ScriptedDirectoryName));
+            }
+        }
+
+        /// <summary>
+        /// This performs Dependency Injection of the <see cref="TransformValue"/> Directory.
+        /// </summary>
+        protected internal Func<ITransformIndex, IDirectoryValue?> GetTransformDirectory { protected get; set; } = (key) => null;
+
+        /// <summary>
+        /// This performs Dependency Injection of the <see cref="TransformValue"/> File.
+        /// </summary>
+        protected internal Func<ITransformIndex, IFileValue?> GetTransformFile { protected get; set; } = (key) => null;
+
+        /// <summary>
+        /// List of File Extension used by the Transform Files (Process).
+        /// </summary>
+        public static IEnumerable<FileFormatType> TransformFileFormats { get; } = new List<FileFormatType>() { FileFormatType.XSLTransform };
+
+        /// <summary>
+        /// Returns the Directory Value information for the Transform File.
+        /// </summary>
+        /// <param name="directory"></param>
+        /// <returns></returns>
+        public Boolean TryGetTransformDirectory([NotNullWhen(true)] out IDirectoryValue? directory)
+        {
+            directory = null;
+
+            if (GetTemplateDirectory(this) is IDirectoryValue template)
+            { directory = template; }
+
+            return directory is not null;
+        }
+
+        /// <summary>
+        /// File Details for the Transform (Process) file.
+        /// </summary>
+        protected IFileValue TransformFile;
+
+        /// <summary>
+        /// The name of the Directory for the Transform File.
+        /// </summary>
+        /// <remarks>Flattened structure for DataBinding.</remarks>
+        public String TransformDirectoryName
+        {
+            get
+            {
+                if (TryGetTransformDirectory(out IDirectoryValue? directory))
+                { return directory.InitialDirectory; }
+                else { return String.Empty; }
+            }
+        }
+
+        /// <summary>
+        /// Returns the File Value information for the Structured File.
+        /// </summary>
+        /// <param name="file"></param>
+        /// <returns></returns>
+        public Boolean TryGetTransformFile([NotNullWhen(true)] out IFileValue? file)
+        {
+            file = null;
+
+            if (GetTransformFile(this) is IFileValue transform)
+            { file = transform; }
+            else { file = TransformFile; }
+
+            return file is not null;
+        }
+
+        /// <inheritdoc/>
+        public override String TransformFileName
+        {
+            get
+            {
+                if (TryGetTransformFile(out IFileValue? file))
+                { return file.FileName; }
+                else { return TransformFile.FileName; }
+            }
+
+            set
+            {
+                if (TryGetTransformFile(out IFileValue? file))
+                {
+                    base.TransformFileName = value;
+                    TransformFile.FileContent = file.FileContent; // Copy the content to the local item.
+                    TransformId = Guid.Empty; // Triggers OnPropertyChanged
+                }
+                else
+                {
+                    base.TransformFileName = value;
+                    OnPropertyChanged(nameof(TransformFileName));
+                }
+            }
+        }
+
+        /// <summary>
+        /// The file content for the Transform File.
+        /// </summary>
+        /// <remarks>Flattened structure for DataBinding.</remarks>
+        public String TransformFileContent
+        {
+            get
+            {
+                if (TryGetTransformFile(out IFileValue? file))
+                { return file.FileContent; }
+                else { return TransformFile.FileContent; }
+            }
+            set
+            {
+                TransformFile.FileContent = value;
+                TransformId = Guid.Empty; // Triggers OnPropertyChanged
+            }
+        }
+        #endregion
+
+        #region Scripted File, Dependency Injection
+        FileValue InitScriptedFile()
+        {
+            FileValue newValue = new FileValue()
             {
                 GetFileName = () => ScriptedFileName ?? String.Empty,
                 SetFileName = (value) => ScriptedFileName = value,
                 FileFormats = ScriptedFileFormats
+            };
+
+            newValue.PropertyChanged += NewValue_PropertyChanged;
+
+            return newValue;
+
+            void NewValue_PropertyChanged(Object? sender, PropertyChangedEventArgs e)
+            {
+                if (e.PropertyName is nameof(newValue.FileContent))
+                { OnPropertyChanged(nameof(ScriptedFileContent)); }
+            }
+        }
+
+        /// <summary>
+        /// List of File Extension used by Scripted Files (Output).
+        /// </summary>
+        public static IEnumerable<FileFormatType> ScriptedFileFormats { get; } = Enum.GetValues<FileFormatType>().
+                        Except(new List<FileFormatType>() { FileFormatType.Other, FileFormatType.XSLTransform });
+
+        /// <summary>
+        /// Returns the Directory Value information for the Scripted File.
+        /// </summary>
+        /// <param name="directory"></param>
+        /// <returns></returns>
+        public Boolean TryGetScriptedDirectory([NotNullWhen(true)] out IDirectoryValue? directory)
+        {
+            directory = null;
+
+            if (GetTransformDirectory(this) is IDirectoryValue transform)
+            { directory = transform; }
+            else if (GetTemplateDirectory(this) is IDirectoryValue template)
+            { directory = template; }
+
+            return directory is not null;
+        }
+
+        /// <summary>
+        /// The name of the Directory for the Structured File.
+        /// </summary>
+        /// <remarks>Flattened structure for DataBinding.</remarks>
+        public String ScriptedDirectoryName
+        {
+            get
+            {
+                if (TryGetScriptedDirectory(out IDirectoryValue? directory))
+                { return directory.InitialDirectory; }
+                else { return String.Empty; }
+            }
+        }
+
+        /// <summary>
+        /// File Details for the Scripted (Output) file.
+        /// </summary>
+        protected IFileValue ScriptedFile;
+
+        /// <summary>
+        /// Returns the File Value information for the Scripted File.
+        /// </summary>
+        /// <param name="file"></param>
+        /// <returns></returns>
+        public Boolean TryGetScriptedFile([NotNullWhen(true)] out IFileValue? file)
+        {
+            file = ScriptedFile;
+            return file is not null;
+        }
+
+        /// <summary>
+        /// The file content for the Scripted File.
+        /// </summary>
+        /// <remarks>Flattened structure for DataBinding.</remarks>
+        public String ScriptedFileContent
+        {
+            get
+            {
+                if (TryGetScriptedFile(out IFileValue? file))
+                { return file.FileContent; }
+                else { return String.Empty; }
+            }
+            set
+            {
+                if (TryGetScriptedFile(out IFileValue? file))
+                { file.FileContent = value; }
+                OnPropertyChanged(nameof(ScriptedFileContent));
+            }
+        }
+        #endregion
+
+        /// <inheritdoc/>
+        public DocumentValue() : base()
+        {
+            pathValue = NewPathValue();
+            StructuredFile = InitStructuredFile();
+            TransformFile = InitTransformFile();
+            ScriptedFile = InitScriptedFile();
+        }
+
+        /// <inheritdoc cref="DocumentItem.DocumentItem(ITemplateKey)"/>
+        public DocumentValue(ITemplateIndex template) : base(template)
+        {
+            pathValue = NewPathValue();
+            StructuredFile = InitStructuredFile();
+            TransformFile = InitTransformFile();
+            ScriptedFile = InitScriptedFile();
+        }
+
+        #region Init
+        PathValue NewPathValue()
+        {
+            return new PathValue(this)
+            {
+                GetIndex = () => new DocumentIndex(this),
+                GetPath = () => new PathItem(PathItem.Parse(ScriptedFileName).ToArray()),
+                GetScope = () => Scope,
+                GetTitle = () => DocumentTitle ?? Scope.GetEnumeration().Name,
+                IsPathChanged = (e) => e.PropertyName is nameof(DocumentTitle),
+                IsTitleChanged = (e) => e.PropertyName is nameof(DocumentTitle)
             };
         }
         #endregion
@@ -211,67 +507,6 @@ namespace DataDictionary.BusinessLayer.AppScripting
         // The same thing could be done using a more complex Formatting solution within the Form.
         // This makes it easer to follow and deals with the problem that multiple object needs to be evaluated to get these values.
 
-        readonly IDirectoryValue emptyDirectory = new DirectoryValue();
-
-        /// <summary>
-        /// The name of the Initial Directory of the Structured File
-        /// </summary>
-        /// <remarks><see cref="INotifyPropertyChanged"/> not supported.</remarks>
-        public IDirectoryValue StructuredDirectory
-        {
-            get
-            {
-                if (GetSchemaDirectory(this) is IDirectoryValue schema)
-                { return schema; }
-                else if (GetTemplateDirectory(this) is IDirectoryValue template)
-                { return template; }
-                else { return emptyDirectory; }
-            }
-        }
-
-        /// <summary>
-        /// The Name of the Structured File (without directory information).
-        /// </summary>
-        /// <remarks><see cref="INotifyPropertyChanged"/> not supported.</remarks>
-        public String StructuredName
-        {   // Used by DataGridView because it does not support PropertyNames of child classes.
-            get
-            {
-                if (!String.IsNullOrEmpty(StructuredFileName))
-                { return Path.GetFileName(StructuredFileName); }
-                else { return String.Empty; }
-            }
-        }
-
-        /// <summary>
-        /// The name of the Initial Directory of the Transform File
-        /// </summary>
-        /// <remarks><see cref="INotifyPropertyChanged"/> not supported.</remarks>
-        public IDirectoryValue TransformDirectory
-        {
-            get
-            {
-                if (GetTemplateDirectory(this) is IDirectoryValue template)
-                { return template; }
-                else { return emptyDirectory; }
-            }
-        }
-
-        /// <summary>
-        /// The name of the Initial Directory of the Scripted File
-        /// </summary>
-        /// <remarks><see cref="INotifyPropertyChanged"/> not supported.</remarks>
-        public IDirectoryValue ScriptedDirectory
-        {
-            get
-            {
-                if (GetTransformDirectory(this) is IDirectoryValue transform)
-                { return transform; }
-                else if (GetTemplateDirectory(this) is IDirectoryValue template)
-                { return template; }
-                else { return emptyDirectory; }
-            }
-        }
         #endregion
 
     }

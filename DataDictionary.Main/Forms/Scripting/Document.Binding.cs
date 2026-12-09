@@ -90,7 +90,7 @@ namespace DataDictionary.Main.Forms.Scripting
                     }
 
                     document.Add(root);
-                    value.StructuredFile.FileContent = document.Format();
+                    value.StructuredFileContent = document.Format();
                 }
             }
 
