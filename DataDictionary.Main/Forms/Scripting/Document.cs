@@ -53,9 +53,9 @@ namespace DataDictionary.Main.Forms.Scripting
             subjectSelectCommand.Image = ScopeType.ModelObject.GetImage(ButtonType.Select);
             subjectDeleteCommand.Image = ScopeType.ModelObject.GetImage(ButtonType.Delete);
 
-            schemaOpenCommand.Image = ScopeType.ScriptingSchema.GetImage(ButtonType.Open);
-            schemaBuildCommand.Image = ScopeType.ScriptingSchema.GetImage(ButtonType.Export);
-            schemaSaveCommand.Image = ScopeType.ScriptingSchema.GetImage(ButtonType.Save);
+            structuredFileOpenCommand.Image = ScopeType.ScriptingSchema.GetImage(ButtonType.Open);
+            structuredFileBuildCommand.Image = ScopeType.ScriptingSchema.GetImage(ButtonType.Export);
+            structuredFileSaveCommand.Image = ScopeType.ScriptingSchema.GetImage(ButtonType.Save);
 
             transformOpenCommand.Image = ScopeType.ScriptingTransform.GetImage(ButtonType.Open);
             transformSaveCommand.Image = ScopeType.ScriptingTransform.GetImage(ButtonType.Save);
@@ -144,8 +144,8 @@ namespace DataDictionary.Main.Forms.Scripting
 
                 // Scripted Tab
                 formBinding.DocumentData.AddBinding(scriptedFileLocationData, e => e.ScriptedDirectoryName);
-                formBinding.DocumentData.AddBinding(scriptedFileName, e => e.ScriptedFileName);
-                formBinding.DocumentData.AddBinding(scriptedFileContent, e => e.ScriptedFileContent);
+                formBinding.DocumentData.AddBinding(scriptedFileNameData, e => e.ScriptedFileName);
+                formBinding.DocumentData.AddBinding(scriptedFileContentData, e => e.ScriptedFileContent);
 
                 ValidateChildren();
 
@@ -269,8 +269,7 @@ namespace DataDictionary.Main.Forms.Scripting
         { }
         #endregion
 
-        #region Schema Tab
-
+        #region Structured File Tab
         private void SchemaIdData_Validated(object sender, EventArgs e)
         {
             errorProvider.SetError(schemaIdData.ErrorControl, String.Empty);
@@ -280,7 +279,8 @@ namespace DataDictionary.Main.Forms.Scripting
 
         private void StructuredFileNameData_Validated(object sender, EventArgs e)
         {
-            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
+                && document.TryGetStructuredFile(out IFileValue? file))
             {
                 if (formBinding.SubjectData.TryGetCurrent(out DocumentSubjectValue? subject)
                     && formBinding.SchemaData.TryGetCurrent(out SchemaDefinitionValue? schema)
@@ -295,11 +295,21 @@ namespace DataDictionary.Main.Forms.Scripting
                         ".", schema.FileExtension);
                 }
 
-                if (document.TryGetStructuredFile(out IFileValue? file))
-                {
-                    file.IsFileValid(out Exception? exception);
-                    errorProvider.SetError(structuredFileNameData.ErrorControl, exception);
-                }
+                file.IsValid(out Exception? exception);
+                errorProvider.SetError(structuredFileNameData.ErrorControl, exception);
+            }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
+        }
+
+        private void StructuredFileLocationData_Validated(object sender, EventArgs e)
+        {
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
+                && document.TryGetStructuredDirectory(out IDirectoryValue? directory))
+            {
+                directory.IsValid(out Exception? exception);
+                errorProvider.SetError(structuredFileLocationData.ErrorControl, exception);
+
+                structuredFileOpenCommand.Enabled = exception is null;
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
@@ -311,37 +321,57 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 file.TryParseXml(out Exception? exception);
                 errorProvider.SetError(structuredFileContentData.ErrorControl, exception);
+
+                structuredFileSaveCommand.Enabled = exception is null && !String.IsNullOrWhiteSpace(file.FileContent);
             }
-            else { errorProvider.SetError(structuredFileContentData.ErrorControl, String.Empty); }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
         }
 
-        private void SchemaOpenCommand_Click(object sender, EventArgs e)
+        private void structuredFileOpenCommand_Click(object sender, EventArgs e)
         {
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetStructuredDirectory(out IDirectoryValue? directory)
                 && document.TryGetStructuredFile(out IFileValue? file))
             { DoWork(openFileDialog.OpenDialog(directory, file), onCompleting); }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
-                structuredFileNameData.ValidateChildren();
-                structuredFileContentData.ValidateChildren();
+                StructuredValidate();
 
                 if (args.Error is not null)
                 { throw args.Error; }
             }
         }
 
-        private void SchemaSaveCommand_Click(object sender, EventArgs e)
+        private void structuredFileSaveCommand_Click(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
+                 && document.TryGetStructuredDirectory(out IDirectoryValue? directory)
+                 && document.TryGetStructuredFile(out IFileValue? file))
+            { DoWork(saveFileDialog.SaveDialog(directory, file), onCompleting); }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
+
+            void onCompleting(RunWorkerCompletedEventArgs args)
+            {
+                StructuredValidate();
+
+                if (args.Error is not null)
+                { throw args.Error; }
+            }
         }
 
-        private void SchemaBuildCommand_Click(object sender, EventArgs e)
+        private void StructuredFileBuildCommand_Click(object sender, EventArgs e)
         {
-            structuredFileNameData.ValidateChildren();
             formBinding.BuildFileContent();
 
+            StructuredValidate();
+        }
+
+        void StructuredValidate()
+        {
+            structuredFileLocationData.ValidateChildren();
+            structuredFileNameData.ValidateChildren();
             structuredFileContentData.ValidateChildren();
         }
         #endregion
@@ -390,7 +420,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
-                transformFileContentData.ValidateChildren();
+                TransformValidate();
                 transformFileNameData.ValidateChildren();
 
                 if (args.Error is not null)
@@ -420,6 +450,13 @@ namespace DataDictionary.Main.Forms.Scripting
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
+
+        void TransformValidate()
+        {
+            transformFileLocationData.ValidateChildren();
+            transformFileNameData.ValidateChildren();
+            transformFileContentData.ValidateChildren();
+        }
         #endregion
 
         #region Scripted Tab
@@ -442,7 +479,7 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
             {
                 document.TryTransform(out Exception? exception);
-                errorProvider.SetError(scriptedFileContent.ErrorControl, exception);
+                errorProvider.SetError(scriptedFileContentData.ErrorControl, exception);
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
@@ -452,6 +489,12 @@ namespace DataDictionary.Main.Forms.Scripting
             throw new NotImplementedException();
         }
 
+        void ScriptedValidate()
+        {
+            scriptedFileLocationData.ValidateChildren();
+            scriptedFileNameData.ValidateChildren();
+            scriptedFileContentData.ValidateChildren();
+        }
         #endregion
 
         private Exception ThrowDataNotFound(object source, params IEnumerable<KeyValuePair<String, String>> data)
@@ -468,6 +511,29 @@ namespace DataDictionary.Main.Forms.Scripting
             return result;
         }
 
+        private void BindingTemplate_CurrentItemChanged(object sender, EventArgs e)
+        {
+            bindingDocument.ResetCurrentItem();
+            StructuredValidate();
+            TransformValidate();
+            ScriptedValidate();
+        }
 
+        private void BindingSchema_CurrentItemChanged(object sender, EventArgs e)
+        {
+            bindingDocument.ResetCurrentItem();
+            StructuredValidate();
+            TransformValidate();
+            ScriptedValidate();
+        }
+
+        private void BindingTransform_CurrentItemChanged(object sender, EventArgs e)
+        {
+            bindingDocument.ResetCurrentItem();
+            bindingSubject.ResetCurrentItem();
+            StructuredValidate();
+            TransformValidate();
+            ScriptedValidate();
+        }
     }
 }

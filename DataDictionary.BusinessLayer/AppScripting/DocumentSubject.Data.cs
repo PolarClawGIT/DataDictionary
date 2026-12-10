@@ -126,5 +126,12 @@ namespace DataDictionary.BusinessLayer.AppScripting
             { CreateLoad = (factory, data) => factory.CreateHistory(data, (ITemplateKey)template) };
         }
 
+        /// <inheritdoc/>
+        protected override void InsertItem(Int32 index, DocumentSubjectValue item)
+        {
+            item.GetInModel = GetInModel;
+            base.InsertItem(index, item);
+        }
+
     }
 }

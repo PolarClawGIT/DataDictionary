@@ -125,11 +125,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <returns></returns>
         public Boolean TryGetStructuredFile([NotNullWhen(true)] out IFileValue? file)
         {
-            file = null;
-
-            if (!String.IsNullOrWhiteSpace(StructuredFileName))
-            { file = StructuredFile; }
-
+            file = StructuredFile;
             return file is not null;
         }
 

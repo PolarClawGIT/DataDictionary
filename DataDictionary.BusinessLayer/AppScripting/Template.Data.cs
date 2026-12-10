@@ -149,7 +149,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
                 GetTransformDirectory = getTransform,
                 GetTransformFile = getTransformFile
             };
-            subjectValues = new DocumentSubjectData() { GetInModel = GetInModel };
+            subjectValues = new DocumentSubjectData() { GetInModel = getInModel };
 
             IDirectoryValue? getTemplate(ITemplateIndex index)
             {
@@ -182,6 +182,13 @@ namespace DataDictionary.BusinessLayer.AppScripting
                 { return value; }
                 else { return null; }
             }
+
+            Boolean getInModel(IDocumentSubjectIndex index)
+            {
+                DocumentSubjectIndex key = new DocumentSubjectIndex(index);
+                return GetInModel(key);
+            }
+
         }
 
 

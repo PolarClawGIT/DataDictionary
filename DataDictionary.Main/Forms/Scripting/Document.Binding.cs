@@ -41,7 +41,6 @@ namespace DataDictionary.Main.Forms.Scripting
                 GetAuthorization = () => TemplateData.GetAuthorization(BusinessData.Authorization);
             }
 
-
             public override void LoadValue(DocumentIndex key)
             {
                 DocumentData.LoadBinding(w => key.Equals(w));
@@ -56,6 +55,8 @@ namespace DataDictionary.Main.Forms.Scripting
                     TransformData.LoadBinding(w => templateKey.Equals(w));
                 }
             }
+
+
 
             public Boolean TryCreate(TemplateIndex template, ref DocumentIndex document, [NotNullWhen(false)] out Exception? exception)
             {
