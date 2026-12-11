@@ -52,21 +52,8 @@ namespace DataDictionary.BusinessLayer.AppScripting
                 { field = document.Format(); }
 
                 OnPropertyChanged(nameof(FileContent));
-                OnPropertyChanged(nameof(ContentException));
             }
         } = String.Empty;
-
-        /// <inheritdoc/>
-        public Exception? ContentException
-        {
-            get
-            {   // It is possible that FileContent Set was by-passed.
-                // As such, the content needs to be parsed independently.
-                if (FileContent.TryParse(out XDocument? _, out Exception? exception))
-                { return null; }
-                else { return exception; }
-            }
-        }
 
         /// <inheritdoc cref="IFileValue.FileFormats"/>
         static public IEnumerable<FileFormatType> FileFormats
