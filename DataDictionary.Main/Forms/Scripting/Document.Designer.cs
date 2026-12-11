@@ -349,7 +349,7 @@
             schemaTab.Location = new Point(4, 24);
             schemaTab.Name = "schemaTab";
             schemaTab.Padding = new Padding(3);
-            schemaTab.Size = new Size(528, 531);
+            schemaTab.Size = new Size(192, 72);
             schemaTab.TabIndex = 0;
             schemaTab.Text = "Build File (input/process)";
             // 
@@ -374,7 +374,7 @@
             schemaTabLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             schemaTabLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
             schemaTabLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
-            schemaTabLayout.Size = new Size(522, 525);
+            schemaTabLayout.Size = new Size(186, 66);
             schemaTabLayout.TabIndex = 0;
             // 
             // schemaIdData
@@ -388,7 +388,7 @@
             schemaIdData.Location = new Point(3, 28);
             schemaIdData.Name = "schemaIdData";
             schemaIdData.ReadOnly = false;
-            schemaIdData.Size = new Size(516, 46);
+            schemaIdData.Size = new Size(180, 46);
             schemaIdData.TabIndex = 0;
             schemaIdData.Validated += SchemaIdData_Validated;
             // 
@@ -398,7 +398,7 @@
             schemaToolStrip.Items.AddRange(new ToolStripItem[] { structuredFileOpenCommand, structuredFileBuildCommand, structuredFileSaveCommand });
             schemaToolStrip.Location = new Point(0, 0);
             schemaToolStrip.Name = "schemaToolStrip";
-            schemaToolStrip.Size = new Size(522, 25);
+            schemaToolStrip.Size = new Size(186, 25);
             schemaToolStrip.TabIndex = 3;
             schemaToolStrip.Text = "Schema ToolStrip";
             // 
@@ -442,7 +442,7 @@
             structuredFileNameData.Multiline = false;
             structuredFileNameData.Name = "structuredFileNameData";
             structuredFileNameData.ReadOnly = false;
-            structuredFileNameData.Size = new Size(516, 44);
+            structuredFileNameData.Size = new Size(180, 44);
             structuredFileNameData.TabIndex = 4;
             structuredFileNameData.WordWrap = true;
             structuredFileNameData.Validated += StructuredFileNameData_Validated;
@@ -457,7 +457,7 @@
             structuredFileContentData.Multiline = true;
             structuredFileContentData.Name = "structuredFileContentData";
             structuredFileContentData.ReadOnly = false;
-            structuredFileContentData.Size = new Size(516, 342);
+            structuredFileContentData.Size = new Size(180, 1);
             structuredFileContentData.TabIndex = 5;
             structuredFileContentData.WordWrap = true;
             structuredFileContentData.Validated += SchemaFileContentData_Validated;
@@ -472,7 +472,7 @@
             structuredFileLocationData.Multiline = false;
             structuredFileLocationData.Name = "structuredFileLocationData";
             structuredFileLocationData.ReadOnly = true;
-            structuredFileLocationData.Size = new Size(516, 44);
+            structuredFileLocationData.Size = new Size(180, 44);
             structuredFileLocationData.TabIndex = 6;
             structuredFileLocationData.WordWrap = true;
             structuredFileLocationData.Validated += StructuredFileLocationData_Validated;
@@ -484,7 +484,7 @@
             transformTab.Location = new Point(4, 24);
             transformTab.Name = "transformTab";
             transformTab.Padding = new Padding(3);
-            transformTab.Size = new Size(192, 72);
+            transformTab.Size = new Size(528, 531);
             transformTab.TabIndex = 1;
             transformTab.Text = "Transform (process)";
             // 
@@ -506,7 +506,7 @@
             transformLayout.RowStyles.Add(new RowStyle());
             transformLayout.RowStyles.Add(new RowStyle());
             transformLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            transformLayout.Size = new Size(186, 66);
+            transformLayout.Size = new Size(522, 525);
             transformLayout.TabIndex = 0;
             // 
             // transformFileNameData
@@ -518,7 +518,7 @@
             transformFileNameData.Multiline = false;
             transformFileNameData.Name = "transformFileNameData";
             transformFileNameData.ReadOnly = false;
-            transformFileNameData.Size = new Size(180, 44);
+            transformFileNameData.Size = new Size(516, 44);
             transformFileNameData.TabIndex = 1;
             transformFileNameData.WordWrap = true;
             transformFileNameData.Validated += TransformFileNameData_Validated;
@@ -533,7 +533,7 @@
             transformIdData.Location = new Point(3, 28);
             transformIdData.Name = "transformIdData";
             transformIdData.ReadOnly = false;
-            transformIdData.Size = new Size(180, 46);
+            transformIdData.Size = new Size(516, 46);
             transformIdData.TabIndex = 0;
             transformIdData.Validated += TransformIdData_Validated;
             // 
@@ -542,7 +542,7 @@
             transformToolStrip.Items.AddRange(new ToolStripItem[] { transformOpenCommand, transformSaveCommand });
             transformToolStrip.Location = new Point(0, 0);
             transformToolStrip.Name = "transformToolStrip";
-            transformToolStrip.Size = new Size(186, 25);
+            transformToolStrip.Size = new Size(522, 25);
             transformToolStrip.TabIndex = 2;
             transformToolStrip.Text = "toolStrip1";
             // 
@@ -575,7 +575,7 @@
             transformFileContentData.Multiline = true;
             transformFileContentData.Name = "transformFileContentData";
             transformFileContentData.ReadOnly = false;
-            transformFileContentData.Size = new Size(180, 1);
+            transformFileContentData.Size = new Size(516, 342);
             transformFileContentData.TabIndex = 3;
             transformFileContentData.WordWrap = true;
             transformFileContentData.Validated += TransformFileContentData_Validated;
@@ -589,9 +589,10 @@
             transformFileLocationData.Multiline = false;
             transformFileLocationData.Name = "transformFileLocationData";
             transformFileLocationData.ReadOnly = true;
-            transformFileLocationData.Size = new Size(180, 44);
+            transformFileLocationData.Size = new Size(516, 44);
             transformFileLocationData.TabIndex = 4;
             transformFileLocationData.WordWrap = true;
+            transformFileLocationData.Validated += TransformFileLocationData_Validated;
             // 
             // scriptTab
             // 
@@ -662,27 +663,27 @@
             scriptedSaveCommand.Text = "Save Scripted";
             scriptedSaveCommand.Click += ScriptedSaveCommand_Click;
             // 
-            // scriptedFileName
+            // scriptedFileNameData
             // 
             scriptedFileNameData.AutoSize = true;
             scriptedFileNameData.Dock = DockStyle.Fill;
             scriptedFileNameData.HeaderText = "Scripted File Name";
             scriptedFileNameData.Location = new Point(3, 78);
             scriptedFileNameData.Multiline = false;
-            scriptedFileNameData.Name = "scriptedFileName";
+            scriptedFileNameData.Name = "scriptedFileNameData";
             scriptedFileNameData.ReadOnly = false;
             scriptedFileNameData.Size = new Size(180, 44);
             scriptedFileNameData.TabIndex = 1;
             scriptedFileNameData.WordWrap = true;
             // 
-            // scriptedFileContent
+            // scriptedFileContentData
             // 
             scriptedFileContentData.AutoSize = true;
             scriptedFileContentData.Dock = DockStyle.Fill;
             scriptedFileContentData.HeaderText = "Scripted File Content";
             scriptedFileContentData.Location = new Point(3, 128);
             scriptedFileContentData.Multiline = true;
-            scriptedFileContentData.Name = "scriptedFileContent";
+            scriptedFileContentData.Name = "scriptedFileContentData";
             scriptedFileContentData.ReadOnly = false;
             scriptedFileContentData.Size = new Size(180, 1);
             scriptedFileContentData.TabIndex = 2;

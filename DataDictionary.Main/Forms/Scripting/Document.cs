@@ -8,6 +8,7 @@ using DataDictionary.Main.Messages;
 using DataDictionary.Resource;
 using DataDictionary.Resource.Enumerations;
 using System.ComponentModel;
+using System.Xml.Linq;
 using Toolbox.BindingTable;
 
 namespace DataDictionary.Main.Forms.Scripting
@@ -120,36 +121,31 @@ namespace DataDictionary.Main.Forms.Scripting
 
                 formBinding.SubjectData.AddBinding(subjectData);
                 formBinding.SubjectData.AddBinding(subjectScopeData, e => e.SubjectScope, ScopeNameList.NullValue);
-
-                formBinding.SubjectData.AddBinding(subjectPathData, e => e.SubjectPath,
-                    (p) => p.MemberFullPath, (c) => new PathItem(PathItem.Parse(c)));
-
+                formBinding.SubjectData.AddBinding(subjectPathData, e => e.SubjectPath);
                 formBinding.SubjectData.AddBinding(isInModelData, e => e.InModel);
                 formBinding.SubjectData.AddBinding(buildSubjectData, e => e.BuildSubject);
 
-                // Schema Tab (Input)
+                // Structured File Tab (Input)
                 SchemaDefinitionList.Load(schemaIdData, formBinding.SchemaData.AsBindingList());
                 formBinding.DocumentData.AddBinding(schemaIdData, e => e.SchemaId, SchemaDefinitionList.NullValue);
                 formBinding.DocumentData.AddBinding(structuredFileLocationData, e => e.StructuredDirectoryName);
-
                 formBinding.DocumentData.AddBinding(structuredFileNameData, e => e.StructuredFileName);
                 formBinding.DocumentData.AddBinding(structuredFileContentData, e => e.StructuredFileContent);
 
-                // Transform Tab
+                // Transform File Tab
                 TransformList.Load(transformIdData, formBinding.TransformData.AsBindingList());
                 formBinding.DocumentData.AddBinding(transformIdData, e => e.TransformId, TransformList.NullValue);
                 formBinding.DocumentData.AddBinding(transformFileLocationData, e => e.TransformDirectoryName);
                 formBinding.DocumentData.AddBinding(transformFileNameData, e => e.TransformFileName);
                 formBinding.DocumentData.AddBinding(transformFileContentData, e => e.TransformFileContent);
 
-                // Scripted Tab
+                // Scripted File Tab
                 formBinding.DocumentData.AddBinding(scriptedFileLocationData, e => e.ScriptedDirectoryName);
                 formBinding.DocumentData.AddBinding(scriptedFileNameData, e => e.ScriptedFileName);
                 formBinding.DocumentData.AddBinding(scriptedFileContentData, e => e.ScriptedFileContent);
 
-                ValidateChildren();
-
                 // Security
+                ValidateChildren();
                 IsLocked(formBinding.GetLocked());
                 SetAuthorization(formBinding.Authorize);
             }
@@ -271,11 +267,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
         #region Structured File Tab
         private void SchemaIdData_Validated(object sender, EventArgs e)
-        {
-            errorProvider.SetError(schemaIdData.ErrorControl, String.Empty);
-            structuredFileLocationData.ValidateChildren();
-            structuredFileNameData.ValidateChildren();
-        }
+        { StructuredValidate(); }
 
         private void StructuredFileNameData_Validated(object sender, EventArgs e)
         {
@@ -307,7 +299,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 && document.TryGetStructuredDirectory(out IDirectoryValue? directory))
             {
                 directory.IsValid(out Exception? exception);
-                errorProvider.SetError(structuredFileLocationData.ErrorControl, exception);
+                errorProvider.SetError(structuredFileLocationData, exception);
 
                 structuredFileOpenCommand.Enabled = exception is null;
             }
@@ -319,7 +311,7 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetStructuredFile(out IFileValue? file))
             {
-                file.TryParseXml(out Exception? exception);
+                file.FileContent.TryParse(out XDocument? _, out Exception? exception);
                 errorProvider.SetError(structuredFileContentData.ErrorControl, exception);
 
                 structuredFileSaveCommand.Enabled = exception is null && !String.IsNullOrWhiteSpace(file.FileContent);
@@ -388,8 +380,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 if (key.HasValue)
                 { formBinding.TransformData.TrySetCurrent(w => key.Equals(w)); }
 
-                transformFileContentData.ValidateChildren();
-                transformFileNameData.ValidateChildren();
+                TransformValidate();
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
@@ -403,8 +394,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
-                transformFileContentData.ValidateChildren();
-                transformFileNameData.ValidateChildren();
+                TransformValidate();
 
                 if (args.Error is not null)
                 { throw args.Error; }
@@ -421,12 +411,22 @@ namespace DataDictionary.Main.Forms.Scripting
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
                 TransformValidate();
-                transformFileNameData.ValidateChildren();
 
                 if (args.Error is not null)
                 { throw args.Error; }
             }
 
+        }
+
+        private void TransformFileLocationData_Validated(object sender, EventArgs e)
+        {
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
+                && document.TryGetTransformDirectory(out IDirectoryValue? directory))
+            {
+                directory.IsValid(out Exception? exception);
+                errorProvider.SetError(transformFileLocationData, exception);
+            }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
         }
 
         private void TransformFileNameData_Validated(object sender, EventArgs e)
@@ -435,7 +435,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 && document.TryGetTransformFile(out IFileValue? file))
             {
                 file.IsValid(out Exception? exception);
-                errorProvider.SetError(transformFileNameData.ErrorControl, exception);
+                errorProvider.SetError(transformFileNameData, exception);
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
@@ -445,8 +445,8 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetTransformFile(out IFileValue? file))
             {
-                file.TryParseXml(out Exception? exception);
-                errorProvider.SetError(transformFileContentData.ErrorControl, exception);
+                file.FileContent.TryParse(out XDocument? _, out Exception? exception);
+                errorProvider.SetError(transformFileContentData, exception);
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
@@ -479,7 +479,7 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
             {
                 document.TryTransform(out Exception? exception);
-                errorProvider.SetError(scriptedFileContentData.ErrorControl, exception);
+                errorProvider.SetError(scriptedFileContentData, exception);
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
@@ -535,5 +535,6 @@ namespace DataDictionary.Main.Forms.Scripting
             TransformValidate();
             ScriptedValidate();
         }
+
     }
 }

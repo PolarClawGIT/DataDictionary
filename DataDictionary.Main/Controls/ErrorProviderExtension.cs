@@ -57,5 +57,41 @@ namespace DataDictionary.Main.Controls
                 provider.SetError(control, builder.ToString());
             }
         }
+
+        /// <summary>
+        /// Used to Set the ErrorProvider using the value of an Exception for TextBoxData.
+        /// </summary>
+        /// <param name="provider"></param>
+        /// <param name="control"></param>
+        /// <param name="exception"></param>
+        public static void SetError(this ErrorProvider provider, TextBoxData control, Exception? exception)
+        { SetError(provider, control.ErrorControl, exception); }
+
+        /// <summary>
+        /// Used to Set the ErrorProvider using the value of an Exception for TextBoxData.
+        /// </summary>
+        /// <param name="provider"></param>
+        /// <param name="control"></param>
+        /// <param name="exception"></param>
+        public static void SetError(this ErrorProvider provider, ComboBoxData control, Exception? exception)
+        { SetError(provider, control.ErrorControl, exception); }
+
+        /// <summary>
+        /// Used to Set the ErrorProvider using the value of an Exception for TextBoxData.
+        /// </summary>
+        /// <param name="provider"></param>
+        /// <param name="control"></param>
+        /// <param name="exception"></param>
+        public static void SetError(this ErrorProvider provider, SelectTextBoxData control, Exception? exception)
+        { SetError(provider, control.ErrorControl, exception); }
+
+        /// <summary>
+        /// Used to Set the ErrorProvider using the value of an Exception for TextBoxData.
+        /// </summary>
+        /// <param name="provider"></param>
+        /// <param name="control"></param>
+        /// <param name="exception"></param>
+        public static void SetError(this ErrorProvider provider, RichTextBoxData control, Exception? exception)
+        { SetError(provider, control.ErrorControl, exception); }
     }
 }
