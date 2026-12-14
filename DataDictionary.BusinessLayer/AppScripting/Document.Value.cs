@@ -5,6 +5,7 @@ using DataDictionary.Resource.Enumerations;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Xml;
+using System.Xml.Linq;
 using System.Xml.Xsl;
 
 namespace DataDictionary.BusinessLayer.AppScripting
@@ -43,11 +44,15 @@ namespace DataDictionary.BusinessLayer.AppScripting
         #region Structured File, Dependency Injection
         FileValue InitStructuredFile()
         {
+            String structuredContent = String.Empty;
+
             FileValue newValue = new FileValue()
             {
-                GetFileName = () => StructuredFileName ?? String.Empty,
-                SetFileName = (value) => { StructuredFileName = value; OnPropertyChanged(nameof(StructuredName)); },
-                FileFormats = StructuredFileFormats
+                GetFileName = () => StructuredFileName,
+                SetFileName = (value) => StructuredFileName = value,
+                FileFormats = StructuredFileFormats,
+                GetContent = () => structuredContent,
+                SetContent = (content) => structuredContent = content,
             };
 
             newValue.PropertyChanged += NewValue_PropertyChanged;
@@ -139,13 +144,18 @@ namespace DataDictionary.BusinessLayer.AppScripting
             {
                 if (TryGetStructuredFile(out IFileValue? file))
                 { return file.FileContent; }
-                else { return String.Empty; }
+                else { throw new InvalidOperationException("Coding Error, the StructuredFile is missing."); } // Should never occur
             }
             set
             {
                 if (TryGetStructuredFile(out IFileValue? file))
-                { file.FileContent = value; }
-                OnPropertyChanged(nameof(StructuredFileContent));
+                {
+                    if (value.TryParse(out XDocument? document, out _))
+                    { file.FileContent = document.Format(); }
+                    else { file.FileContent = value; }
+
+                    OnPropertyChanged(nameof(StructuredFileContent));
+                }
             }
         }
 
@@ -172,36 +182,18 @@ namespace DataDictionary.BusinessLayer.AppScripting
 
             FileValue newValue = new FileValue()
             {
-                GetFileName = () =>
-                {
-                    if (GetTransformFile(this) is IFileValue value)
-                    { return value.FileContent; }
-                    else { return transformContent; }
-                },
-                SetFileName = (name) =>
-                {
-                    if (GetTransformFile(this) is not IFileValue value)
-                    { TransformFileName = name; }
-                },
+                GetFileName = () => TransformFileName,
+                SetFileName = (name) => TransformFileName = name,
                 FileFormats = TransformFileFormats,
-                GetContent = () =>
-                {
-                    if (GetTransformFile(this) is IFileValue value)
-                    { return value.FileContent; }
-                    else { return transformContent; }
-                },
-                SetContent = (content) =>
-                {
-                    if (GetTransformFile(this) is not IFileValue value)
-                    { transformContent = content; }
-                }
+                GetContent = () => transformContent,
+                SetContent = (content) => transformContent = content,
             };
 
-            newValue.PropertyChanged += NewValue_PropertyChanged;
+            newValue.PropertyChanged += TransformFile_PropertyChanged;
 
             return newValue;
 
-            void NewValue_PropertyChanged(Object? sender, PropertyChangedEventArgs e)
+            void TransformFile_PropertyChanged(Object? sender, PropertyChangedEventArgs e)
             {
                 if (e.PropertyName is nameof(newValue.FileContent))
                 { OnPropertyChanged(nameof(TransformFileContent)); }
@@ -215,10 +207,10 @@ namespace DataDictionary.BusinessLayer.AppScripting
             set
             {
                 base.TransformId = value;
-                OnPropertyChanged(nameof(TransformDirectoryName));
-                OnPropertyChanged(nameof(TransformFileName));
-                OnPropertyChanged(nameof(TransformFileContent));
-                OnPropertyChanged(nameof(ScriptedDirectoryName));
+                //OnPropertyChanged(nameof(TransformDirectoryName));
+                //OnPropertyChanged(nameof(TransformFileName));
+                //OnPropertyChanged(nameof(TransformFileContent));
+                //OnPropertyChanged(nameof(ScriptedDirectoryName));
             }
         }
 
@@ -292,23 +284,18 @@ namespace DataDictionary.BusinessLayer.AppScripting
         {
             get
             {
-                if (TryGetTransformFile(out IFileValue? file))
-                { return file.FileName; }
-                else { return TransformFile.FileName; }
+                if (GetTransformFile(this) is IFileValue transform)
+                { return transform.FileName; }
+                else { return base.TransformFileName; }
             }
-
             set
             {
-                if (TryGetTransformFile(out IFileValue? file))
+                if (GetTransformFile(this) is IFileValue transform)
                 {
+                    TransformFile.FileContent = transform.FileContent; // Copy the content to the local item.
+
                     base.TransformFileName = value;
-                    TransformFile.FileContent = file.FileContent; // Copy the content to the local item.
-                    TransformId = Guid.Empty; // Triggers OnPropertyChanged
-                }
-                else
-                {
-                    base.TransformFileName = value;
-                    OnPropertyChanged(nameof(TransformFileName));
+                    TransformId = Guid.Empty;
                 }
             }
         }
@@ -321,14 +308,24 @@ namespace DataDictionary.BusinessLayer.AppScripting
         {
             get
             {
-                if (TryGetTransformFile(out IFileValue? file))
-                { return file.FileContent; }
+                if (GetTransformFile(this) is IFileValue transform)
+                { return transform.FileContent; }
                 else { return TransformFile.FileContent; }
             }
             set
             {
-                TransformFile.FileContent = value;
-                TransformId = Guid.Empty; // Triggers OnPropertyChanged
+                if (GetTransformFile(this) is IFileValue transform)
+                {
+                    if (value.TryParse(out XDocument? document, out _))
+                    { TransformFile.FileContent = document.Format(); }
+                    else { TransformFile.FileContent = value; }
+
+                    TransformId = Guid.Empty;
+                }
+                else
+                { TransformFile.FileContent = value; }
+
+                OnPropertyChanged(nameof(TransformFileContent));
             }
         }
         #endregion
@@ -497,13 +494,6 @@ namespace DataDictionary.BusinessLayer.AppScripting
 
             return exception is null;
         }
-
-        #region Dependency Injection
-        // This is being used to support WinForms Binding.
-        // The same thing could be done using a more complex Formatting solution within the Form.
-        // This makes it easer to follow and deals with the problem that multiple object needs to be evaluated to get these values.
-
-        #endregion
 
     }
 }
