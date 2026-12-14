@@ -183,13 +183,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
         #region Main
         private void DocumentTitleData_Validated(object sender, EventArgs e)
-        {
-            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
-                && formBinding.SubjectData.TryGetCurrent(out DocumentSubjectValue? subject)
-                && (String.IsNullOrWhiteSpace(document.DocumentTitle)
-                    || document.DocumentTitle == new DocumentValue().DocumentTitle))
-            { document.DocumentTitle = subject.SubjectPath.Member; }
-        }
+        { }
         #endregion
 
         #region Subject Tab
@@ -267,26 +261,22 @@ namespace DataDictionary.Main.Forms.Scripting
 
         #region Structured File Tab
         private void SchemaIdData_Validated(object sender, EventArgs e)
-        { StructuredValidate(); }
+        {
+            StructuredValidate();
+
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
+            {
+                structuredFileBuildCommand.Enabled =
+                    new SchemaDefinitionIndex(document).HasValue
+                    && formBinding.SubjectData.Count > 0;
+            }
+        }
 
         private void StructuredFileNameData_Validated(object sender, EventArgs e)
         {
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetStructuredFile(out IFileValue? file))
             {
-                if (formBinding.SubjectData.TryGetCurrent(out DocumentSubjectValue? subject)
-                    && formBinding.SchemaData.TryGetCurrent(out SchemaDefinitionValue? schema)
-                    && new SchemaDefinitionIndex(document).HasValue
-                    && (String.IsNullOrWhiteSpace(document.StructuredFileName)
-                        || formBinding.SubjectData.Count == 1))
-                {
-                    document.StructuredFileName = String.Concat(
-                        schema.FilePrefix,
-                        subject.SubjectPath.Member,
-                        schema.FileSuffix,
-                        ".", schema.FileExtension);
-                }
-
                 file.IsValid(out Exception? exception);
                 errorProvider.SetError(structuredFileNameData.ErrorControl, exception);
             }
@@ -329,6 +319,10 @@ namespace DataDictionary.Main.Forms.Scripting
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
+                if (String.IsNullOrWhiteSpace(document.DocumentTitle)
+                    || document.DocumentTitle == new DocumentValue().DocumentTitle)
+                { document.DocumentTitle = Path.GetFileNameWithoutExtension(document.StructuredFileName); }
+
                 StructuredValidate();
 
                 if (args.Error is not null)
@@ -356,6 +350,23 @@ namespace DataDictionary.Main.Forms.Scripting
         private void StructuredFileBuildCommand_Click(object sender, EventArgs e)
         {
             formBinding.BuildFileContent();
+
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
+                && formBinding.SubjectData.TryGetCurrent(out DocumentSubjectValue? subject)
+                && formBinding.SchemaData.TryGetCurrent(out SchemaDefinitionValue? schema))
+            {
+                if (formBinding.SubjectData.Count == 1)
+                {
+                    document.StructuredFileName = String.Concat(
+                        schema.FilePrefix,
+                        subject.SubjectPath.Member,
+                        schema.FileSuffix,
+                        ".", schema.FileExtension);
+
+                    document.DocumentTitle = subject.SubjectPath.Member;
+                }
+            }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
 
             StructuredValidate();
         }
