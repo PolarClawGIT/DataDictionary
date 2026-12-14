@@ -410,7 +410,7 @@
             structuredFileOpenCommand.Name = "structuredFileOpenCommand";
             structuredFileOpenCommand.Size = new Size(23, 22);
             structuredFileOpenCommand.Text = "Open source file";
-            structuredFileOpenCommand.Click += structuredFileOpenCommand_Click;
+            structuredFileOpenCommand.Click += StructuredFileOpenCommand_Click;
             // 
             // structuredFileBuildCommand
             // 
@@ -430,7 +430,7 @@
             structuredFileSaveCommand.Name = "structuredFileSaveCommand";
             structuredFileSaveCommand.Size = new Size(23, 22);
             structuredFileSaveCommand.Text = "Save source file";
-            structuredFileSaveCommand.Click += structuredFileSaveCommand_Click;
+            structuredFileSaveCommand.Click += StructuredFileSaveCommand_Click;
             // 
             // structuredFileNameData
             // 
@@ -460,7 +460,7 @@
             structuredFileContentData.Size = new Size(180, 1);
             structuredFileContentData.TabIndex = 5;
             structuredFileContentData.WordWrap = true;
-            structuredFileContentData.Validated += SchemaFileContentData_Validated;
+            structuredFileContentData.Validated += StructuredFileContentData_Validated;
             // 
             // structuredFileLocationData
             // 

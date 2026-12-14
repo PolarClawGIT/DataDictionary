@@ -306,7 +306,7 @@ namespace DataDictionary.Main.Forms.Scripting
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
 
-        private void SchemaFileContentData_Validated(object sender, EventArgs e)
+        private void StructuredFileContentData_Validated(object sender, EventArgs e)
         {
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetStructuredFile(out IFileValue? file))
@@ -319,7 +319,7 @@ namespace DataDictionary.Main.Forms.Scripting
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
 
-        private void structuredFileOpenCommand_Click(object sender, EventArgs e)
+        private void StructuredFileOpenCommand_Click(object sender, EventArgs e)
         {
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetStructuredDirectory(out IDirectoryValue? directory)
@@ -336,7 +336,7 @@ namespace DataDictionary.Main.Forms.Scripting
             }
         }
 
-        private void structuredFileSaveCommand_Click(object sender, EventArgs e)
+        private void StructuredFileSaveCommand_Click(object sender, EventArgs e)
         {
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                  && document.TryGetStructuredDirectory(out IDirectoryValue? directory)

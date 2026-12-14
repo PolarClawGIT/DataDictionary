@@ -297,6 +297,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
                     base.TransformFileName = value;
                     TransformId = Guid.Empty;
                 }
+                else { base.TransformFileName = value; }
             }
         }
 
