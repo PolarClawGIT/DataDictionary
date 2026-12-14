@@ -15,66 +15,56 @@ namespace DataDictionary.Main.Controls
         /// <returns>
         /// A read-only list of <see cref="WorkItem"/> instances representing the tasks required to open the selected or existing file.
         /// </returns>
-        /// <exception cref="ArgumentException">
-        /// Thrown when neither a valid existing file nor a dialog-provided filename is available.
-        /// The UI is expected to prevent this situation (e.g. open button disabled).
-        /// </exception>
-        /// <remarks>
-        /// Behavior:
-        /// <list type="bullet">
-        /// <item>If both <paramref name="directory"/> and <paramref name="file"/> are valid, the method creates a <see cref="FileInfo"/>
-        /// pointing to the combined path and returns the work items for the file without displaying the dialog.
-        /// </item>
-        /// <item>If the combined path does not exist, the <paramref name="dialog"/> is shown; when the user accepts,
-        /// <paramref name="file"/>.FileName is updated (relative to the directory's initial directory) and the work items
-        /// for the resulting path are returned.
-        /// </item>
-        /// <item>If the directory is valid but the file is not, the <paramref name="dialog"/> is shown to obtain a filename,
-        /// which is then set on <paramref name="file"/> and used to produce the work items.</item>
-        /// <item>Otherwise an <see cref="ArgumentException"/> is thrown; callers should ensure the UI prevents invoking
-        /// this method in that invalid state.
-        /// </item>
-        /// </list> 
-        /// </remarks>
         public static IReadOnlyList<WorkItem> OpenDialog(this FileDialog dialog, IDirectoryValue directory, IFileValue file)
         {   // CoPilot generated comment block.
             List<WorkItem> work = new List<WorkItem>();
             dialog.Reset();
 
-            if (directory.IsValid(out _) && file.IsValid(out _))
+            FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
+
+            if (dialog.ShowDialog(directory, file) is DialogResult.OK)
             {
-                FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
+                file.FileName = Path.GetRelativePath(directory.InitialDirectory, dialog.FileName);
 
-                if (fileInfo.Exists)
-                { work.AddRange(file.Open(fileInfo)); }
-                else if (dialog.ShowDialog(directory, file) is DialogResult.OK)
-                {
-                    file.FileName = Path.GetRelativePath(directory.InitialDirectory, dialog.FileName);
-
-                    fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
-                    work.AddRange(file.Open(fileInfo));
-                }
-
+                fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
+                work.AddRange(file.Open(fileInfo));
             }
-            else if (directory.IsValid(out _) && !file.IsValid(out _))
-            {
-                if(dialog.ShowDialog(directory, file) is DialogResult.OK)
-                {
-                    file.FileName = Path.GetRelativePath(directory.InitialDirectory, dialog.FileName);
 
-                    FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
-                    work.AddRange(file.Open(fileInfo));
-                }
-            }
-            else
-            {
-                // Should not get here. Button should be disabled.
-                Exception ex = new ArgumentException("Directory could not be resolved.");
-                ex.Data.Add(nameof(directory.RootFolder), directory.RootFolder);
-                ex.Data.Add(nameof(directory.InitialDirectory), directory.InitialDirectory);
-                ex.Data.Add(nameof(file.FileName), file.FileName);
-                throw ex;
-            }
+
+            //if (directory.IsValid(out _) && file.IsValid(out _))
+            //{
+            //    FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
+
+            //    if (fileInfo.Exists)
+            //    { work.AddRange(file.Open(fileInfo)); }
+            //    else if (dialog.ShowDialog(directory, file) is DialogResult.OK)
+            //    {
+            //        file.FileName = Path.GetRelativePath(directory.InitialDirectory, dialog.FileName);
+
+            //        fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
+            //        work.AddRange(file.Open(fileInfo));
+            //    }
+
+            //}
+            //else if (directory.IsValid(out _) && !file.IsValid(out _))
+            //{
+            //    if(dialog.ShowDialog(directory, file) is DialogResult.OK)
+            //    {
+            //        file.FileName = Path.GetRelativePath(directory.InitialDirectory, dialog.FileName);
+
+            //        FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
+            //        work.AddRange(file.Open(fileInfo));
+            //    }
+            //}
+            //else
+            //{
+            //    // Should not get here. Button should be disabled.
+            //    Exception ex = new ArgumentException("Directory could not be resolved.");
+            //    ex.Data.Add(nameof(directory.RootFolder), directory.RootFolder);
+            //    ex.Data.Add(nameof(directory.InitialDirectory), directory.InitialDirectory);
+            //    ex.Data.Add(nameof(file.FileName), file.FileName);
+            //    throw ex;
+            //}
 
             return work;
         }
@@ -88,50 +78,43 @@ namespace DataDictionary.Main.Controls
         /// <returns>
         /// A read-only list of <see cref="WorkItem"/> instances representing the tasks required to perform the save.
         /// </returns>
-        /// <exception cref="ArgumentException">
-        /// Thrown when the directory or file state is invalid and the dialog cannot supply a filename.
-        /// The UI is expected to prevent this situation (e.g. save button disabled).
-        /// </exception>
-        /// <remarks>
-        /// Behavior:
-        /// <list type="bullet">
-        /// <item>If both <paramref name="directory"/> and <paramref name="file"/> are valid, the method creates a <see cref="FileInfo"/>
-        /// pointing to the combined path and returns the work items for the file without displaying the dialog.
-        /// </item>
-        /// <item>If the directory is valid but the file name is not, the <paramref name="dialog"/> is shown to prompt the user.
-        /// When the user accepts, the <paramref name="file"/>'s FileName is updated (relative to the directory's initial directory)
-        /// and the work items for the resulting path are returned.</item>
-        /// <item>If neither condition applies the method throws <see cref="ArgumentException"/>; callers should ensure the
-        /// UI prevents invoking this method in that state.</item>
-        /// </list> 
-        /// </remarks>
         public static IReadOnlyList<WorkItem> SaveDialog(this FileDialog dialog, IDirectoryValue directory, IFileValue file)
         {   // CoPilot generated base comment block.
             List<WorkItem> work = new List<WorkItem>();
             dialog.Reset();
 
-            if (directory.IsValid(out _) && file.IsValid(out _))
-            {
-                FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
-                work.AddRange(file.Save(fileInfo));
-            }
-            else if (directory.IsValid(out _) && !file.IsValid(out _)
-                && dialog.ShowDialog(directory, file) is DialogResult.OK)
+            FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
+
+            if (dialog.ShowDialog(directory, file) is DialogResult.OK)
             {
                 file.FileName = Path.GetRelativePath(directory.InitialDirectory, dialog.FileName);
 
-                FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
+                fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
                 work.AddRange(file.Save(fileInfo));
             }
-            else
-            {
-                // Should not get here. Button should be disabled.
-                Exception ex = new ArgumentException("Directory could not be resolved.");
-                ex.Data.Add(nameof(directory.RootFolder), directory.RootFolder);
-                ex.Data.Add(nameof(directory.InitialDirectory), directory.InitialDirectory);
-                ex.Data.Add(nameof(file.FileName), file.FileName);
-                throw ex;
-            }
+
+            //if (directory.IsValid(out _) && file.IsValid(out _))
+            //{
+            //    FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
+            //    work.AddRange(file.Save(fileInfo));
+            //}
+            //else if (directory.IsValid(out _) && !file.IsValid(out _)
+            //    && dialog.ShowDialog(directory, file) is DialogResult.OK)
+            //{
+            //    file.FileName = Path.GetRelativePath(directory.InitialDirectory, dialog.FileName);
+
+            //    FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
+            //    work.AddRange(file.Save(fileInfo));
+            //}
+            //else
+            //{
+            //    // Should not get here. Button should be disabled.
+            //    Exception ex = new ArgumentException("Directory could not be resolved.");
+            //    ex.Data.Add(nameof(directory.RootFolder), directory.RootFolder);
+            //    ex.Data.Add(nameof(directory.InitialDirectory), directory.InitialDirectory);
+            //    ex.Data.Add(nameof(file.FileName), file.FileName);
+            //    throw ex;
+            //}
 
             return work;
         }
