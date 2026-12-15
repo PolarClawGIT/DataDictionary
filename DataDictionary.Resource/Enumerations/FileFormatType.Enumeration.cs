@@ -38,7 +38,7 @@
             new FileFormatEnumeration(FileFormatType.XSLTransform) { DisplayName = "XSL Transform", Extensions = new List<String>() { "XSLT", "XSL" }},
             new FileFormatEnumeration(FileFormatType.T4Template)   { DisplayName = "T4 Template", Extensions = new List<String>() { "TT", "TTInclude" }},
             new FileFormatEnumeration(FileFormatType.XAML)         { DisplayName = "Application Markup", Extensions = new List<String>() { "XAML" }},
-            new FileFormatEnumeration(FileFormatType.JavaScript)   { DisplayName = "JavaScript", Extensions = new List<String>() { "JSON" }},
+            new FileFormatEnumeration(FileFormatType.JsonData)   { DisplayName = "JavaScript", Extensions = new List<String>() { "JSON" }},
             new FileFormatEnumeration(FileFormatType.SQLScript)    { DisplayName = "SQL Script", Extensions = new List<String>() {"SQL" }},
             new FileFormatEnumeration(FileFormatType.CSharp)       { DisplayName = "C# Code", Extensions = new List<String>() {"CS" }},
             new FileFormatEnumeration(FileFormatType.VisualBasic)  { DisplayName = "VB.Net Code", Extensions = new List<String>() {"VB" }},
