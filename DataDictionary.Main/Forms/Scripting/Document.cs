@@ -110,8 +110,6 @@ namespace DataDictionary.Main.Forms.Scripting
 
             void DoBinding()
             {
-                //TODO: Re-Test and correct issues.
-
                 formBinding.TemplateData.AddBinding(templateTitleData, e => e.TemplateTitle);
                 formBinding.DocumentData.AddBinding(documentTitleData, e => e.DocumentTitle);
 
@@ -405,6 +403,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
+                document.TransformId = TransformList.NullValue;
                 TransformValidate();
 
                 if (args.Error is not null)
@@ -464,6 +463,14 @@ namespace DataDictionary.Main.Forms.Scripting
 
         void TransformValidate()
         {
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
+            {
+                TransformIndex key = new TransformIndex(document);
+
+                transformFileNameData.Enabled = !key.HasValue;
+                transformFileContentData.Enabled = !key.HasValue;
+                transformSaveCommand.Enabled = !key.HasValue;
+            }
             transformFileLocationData.ValidateChildren();
             transformFileNameData.ValidateChildren();
             transformFileContentData.ValidateChildren();
