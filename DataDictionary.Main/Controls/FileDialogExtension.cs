@@ -154,18 +154,24 @@ namespace DataDictionary.Main.Controls
         /// <returns></returns>
         static DialogResult ShowDialog(this FileDialog dialog, IDirectoryValue directory, IFileValue file)
         {
-            dialog.InitialDirectory = Path.Combine(directory.InitialDirectory, Path.GetDirectoryName(file.FileName) ?? String.Empty);
-            dialog.Filter = String.Join('|',
-                file.FileFormats.
+            List<(String DisplayName, String Extension)> extensions = file.FileFormats.
                 Select(s => s.GetEnumeration()).
                 SelectMany(s => s.Extensions, (p, c) =>
                 {
-                    if (String.IsNullOrWhiteSpace(c))
-                    { return String.Format("{0}|*.*", p.DisplayName); }
-                    else
-                    { return String.Format("{0} ({1})|*.{1}", p.DisplayName, c); }
-                }));
+                    return (p.DisplayName, Extension: c);
+                }).ToList();
+
+            dialog.InitialDirectory = Path.Combine(directory.InitialDirectory, Path.GetDirectoryName(file.FileName) ?? String.Empty);
+            dialog.Filter = String.Join('|', extensions.Select(s =>
+            {
+                if (String.IsNullOrWhiteSpace(s.Extension))
+                { return String.Format("{0}|*.*", s.DisplayName); }
+                else
+                { return String.Format("{0} ({1})|*.{1}", s.DisplayName, s.Extension); }
+            }));
+
             dialog.FileName = Path.GetFileName(file.FileName);
+            dialog.FilterIndex = extensions.FindIndex(w => w.Extension == Path.GetExtension(file.FileName).TrimStart('.')) + 1;
 
             return dialog.ShowDialog();
         }
