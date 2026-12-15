@@ -420,10 +420,53 @@ namespace DataDictionary.BusinessLayer.AppScripting
             set
             {
                 if (TryGetScriptedFile(out IFileValue? file))
-                { file.FileContent = value; }
+                {
+                    TryParseContent(ref value, out _);
+                    file.FileContent = value;
+                }
+
                 OnPropertyChanged(nameof(ScriptedFileContent));
             }
         }
+
+        /// <summary>
+        /// Attempts to parse the content according to the scripted file's format.
+        /// </summary>
+        /// <remarks>Content is formatted when the scripted file extension indicates the corresponding format.</remarks>
+        /// <param name="source">The content to parse. When parsing succeeds, the formatted content is assigned to this parameter.</param>
+        /// <param name="exception">When parsing fails, the exception encountered while parsing.</param>
+        /// <returns><see langword="true"/> if the content is valid or not associated with a recognized data format; otherwise,
+        /// <see langword="false"/>.</returns>
+        protected Boolean TryParseContent(ref String source, [NotNullWhen(false)] out Exception? exception)
+        {
+            exception = null;
+
+            if (String.IsNullOrWhiteSpace(source))
+            { exception = new ArgumentNullException(nameof(ScriptedFileName)); }
+            else if (FileFormatType.XMLData.IsFileFormat(ScriptedFileName) // XML test
+                    && source.TryParse(out XDocument? xmlData, out exception))
+            { source = xmlData.Format(); }
+            else if (FileFormatType.JsonData.IsFileFormat(ScriptedFileName) // JSON test
+               && source.TryParse(out System.Text.Json.Nodes.JsonNode? jsonData, out exception))
+            { source = jsonData.Format(); }
+            else if (FileFormatType.XAML.IsFileFormat(ScriptedFileName)  // XAML test
+                && source.TryParse(out XDocument? xamlData, out exception))
+            { source = xamlData.Format(); }
+
+            return exception is null;
+        }
+
+        /// <summary>
+        /// Attempts to parse the ScriptedFileContent according to the scripted file's format.
+        /// </summary>
+        /// <param name="exception"></param>
+        /// <returns></returns>
+        public Boolean TryParseContent([NotNullWhen(false)] out Exception? exception)
+        {
+            String value = ScriptedFileContent; // Discarded
+            return TryParseContent(ref value, out exception);
+        }
+
         #endregion
 
         /// <inheritdoc/>

@@ -484,7 +484,7 @@
             transformTab.Location = new Point(4, 24);
             transformTab.Name = "transformTab";
             transformTab.Padding = new Padding(3);
-            transformTab.Size = new Size(528, 531);
+            transformTab.Size = new Size(192, 72);
             transformTab.TabIndex = 1;
             transformTab.Text = "Transform (process)";
             // 
@@ -506,7 +506,7 @@
             transformLayout.RowStyles.Add(new RowStyle());
             transformLayout.RowStyles.Add(new RowStyle());
             transformLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            transformLayout.Size = new Size(522, 525);
+            transformLayout.Size = new Size(186, 66);
             transformLayout.TabIndex = 0;
             // 
             // transformFileNameData
@@ -518,7 +518,7 @@
             transformFileNameData.Multiline = false;
             transformFileNameData.Name = "transformFileNameData";
             transformFileNameData.ReadOnly = false;
-            transformFileNameData.Size = new Size(516, 44);
+            transformFileNameData.Size = new Size(180, 44);
             transformFileNameData.TabIndex = 1;
             transformFileNameData.WordWrap = true;
             transformFileNameData.Validated += TransformFileNameData_Validated;
@@ -533,7 +533,7 @@
             transformIdData.Location = new Point(3, 28);
             transformIdData.Name = "transformIdData";
             transformIdData.ReadOnly = false;
-            transformIdData.Size = new Size(516, 46);
+            transformIdData.Size = new Size(180, 46);
             transformIdData.TabIndex = 0;
             transformIdData.Validated += TransformIdData_Validated;
             // 
@@ -542,7 +542,7 @@
             transformToolStrip.Items.AddRange(new ToolStripItem[] { transformOpenCommand, transformSaveCommand });
             transformToolStrip.Location = new Point(0, 0);
             transformToolStrip.Name = "transformToolStrip";
-            transformToolStrip.Size = new Size(522, 25);
+            transformToolStrip.Size = new Size(186, 25);
             transformToolStrip.TabIndex = 2;
             transformToolStrip.Text = "toolStrip1";
             // 
@@ -575,7 +575,7 @@
             transformFileContentData.Multiline = true;
             transformFileContentData.Name = "transformFileContentData";
             transformFileContentData.ReadOnly = false;
-            transformFileContentData.Size = new Size(516, 342);
+            transformFileContentData.Size = new Size(180, 1);
             transformFileContentData.TabIndex = 3;
             transformFileContentData.WordWrap = true;
             transformFileContentData.Validated += TransformFileContentData_Validated;
@@ -589,7 +589,7 @@
             transformFileLocationData.Multiline = false;
             transformFileLocationData.Name = "transformFileLocationData";
             transformFileLocationData.ReadOnly = true;
-            transformFileLocationData.Size = new Size(516, 44);
+            transformFileLocationData.Size = new Size(180, 44);
             transformFileLocationData.TabIndex = 4;
             transformFileLocationData.WordWrap = true;
             transformFileLocationData.Validated += TransformFileLocationData_Validated;
@@ -601,7 +601,7 @@
             scriptTab.Location = new Point(4, 24);
             scriptTab.Name = "scriptTab";
             scriptTab.Padding = new Padding(3);
-            scriptTab.Size = new Size(192, 72);
+            scriptTab.Size = new Size(528, 531);
             scriptTab.TabIndex = 2;
             scriptTab.Text = "Scripted (output)";
             // 
@@ -621,7 +621,7 @@
             scriptedLayout.RowStyles.Add(new RowStyle());
             scriptedLayout.RowStyles.Add(new RowStyle());
             scriptedLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            scriptedLayout.Size = new Size(186, 66);
+            scriptedLayout.Size = new Size(522, 525);
             scriptedLayout.TabIndex = 0;
             // 
             // scriptedToolStrip
@@ -629,7 +629,7 @@
             scriptedToolStrip.Items.AddRange(new ToolStripItem[] { scriptedOpenCommand, scriptedBuildCommand, scriptedSaveCommand });
             scriptedToolStrip.Location = new Point(0, 0);
             scriptedToolStrip.Name = "scriptedToolStrip";
-            scriptedToolStrip.Size = new Size(186, 25);
+            scriptedToolStrip.Size = new Size(522, 25);
             scriptedToolStrip.TabIndex = 0;
             scriptedToolStrip.Text = "toolStrip1";
             // 
@@ -672,9 +672,10 @@
             scriptedFileNameData.Multiline = false;
             scriptedFileNameData.Name = "scriptedFileNameData";
             scriptedFileNameData.ReadOnly = false;
-            scriptedFileNameData.Size = new Size(180, 44);
+            scriptedFileNameData.Size = new Size(516, 44);
             scriptedFileNameData.TabIndex = 1;
             scriptedFileNameData.WordWrap = true;
+            scriptedFileNameData.Validated += ScriptedFileNameData_Validated;
             // 
             // scriptedFileContentData
             // 
@@ -685,9 +686,10 @@
             scriptedFileContentData.Multiline = true;
             scriptedFileContentData.Name = "scriptedFileContentData";
             scriptedFileContentData.ReadOnly = false;
-            scriptedFileContentData.Size = new Size(180, 1);
+            scriptedFileContentData.Size = new Size(516, 394);
             scriptedFileContentData.TabIndex = 2;
             scriptedFileContentData.WordWrap = true;
+            scriptedFileContentData.Validated += ScriptedFileContentData_Validated;
             // 
             // scriptedFileLocationData
             // 
@@ -698,9 +700,10 @@
             scriptedFileLocationData.Multiline = false;
             scriptedFileLocationData.Name = "scriptedFileLocationData";
             scriptedFileLocationData.ReadOnly = true;
-            scriptedFileLocationData.Size = new Size(180, 44);
+            scriptedFileLocationData.Size = new Size(516, 44);
             scriptedFileLocationData.TabIndex = 3;
             scriptedFileLocationData.WordWrap = true;
+            scriptedFileLocationData.Validated += ScriptedFileLocationData_Validated;
             // 
             // bindingTemplate
             // 

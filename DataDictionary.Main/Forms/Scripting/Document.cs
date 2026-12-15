@@ -504,7 +504,51 @@ namespace DataDictionary.Main.Forms.Scripting
 
         private void ScriptedSaveCommand_Click(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
+                && document.TryGetScriptedDirectory(out IDirectoryValue? directory)
+                && document.TryGetScriptedFile(out IFileValue? file))
+            { DoWork(saveFileDialog.SaveDialog(directory, file), onCompleting); }
+
+            void onCompleting(RunWorkerCompletedEventArgs args)
+            {
+                if (args.Error is not null)
+                { throw args.Error; }
+            }
+        }
+
+        private void ScriptedFileLocationData_Validated(object sender, EventArgs e)
+        {
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
+                && document.TryGetScriptedDirectory(out IDirectoryValue? directory))
+            {
+                directory.IsValid(out Exception? exception);
+                errorProvider.SetError(scriptedFileLocationData.ErrorControl, exception);
+            }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
+        }
+
+        private void ScriptedFileNameData_Validated(object sender, EventArgs e)
+        {
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
+                && document.TryGetScriptedFile(out IFileValue? file))
+            {
+                file.IsValid(out Exception? exception);
+                errorProvider.SetError(scriptedFileNameData.ErrorControl, exception);
+
+                scriptedFileContentData.ValidateChildren();
+            }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
+        }
+
+        private void ScriptedFileContentData_Validated(object sender, EventArgs e)
+        {
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
+                && document.TryGetScriptedFile(out IFileValue? file))
+            {
+                document.TryParseContent(out Exception? exception);
+                errorProvider.SetError(scriptedFileContentData.ErrorControl, exception);
+            }
+            else { throw ThrowDataNotFound(sender); } // Should never occur
         }
 
         void ScriptedValidate()
@@ -553,6 +597,7 @@ namespace DataDictionary.Main.Forms.Scripting
             TransformValidate();
             ScriptedValidate();
         }
+
 
     }
 }
