@@ -30,42 +30,6 @@ namespace DataDictionary.Main.Controls
                 work.AddRange(file.Open(fileInfo));
             }
 
-
-            //if (directory.IsValid(out _) && file.IsValid(out _))
-            //{
-            //    FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
-
-            //    if (fileInfo.Exists)
-            //    { work.AddRange(file.Open(fileInfo)); }
-            //    else if (dialog.ShowDialog(directory, file) is DialogResult.OK)
-            //    {
-            //        file.FileName = Path.GetRelativePath(directory.InitialDirectory, dialog.FileName);
-
-            //        fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
-            //        work.AddRange(file.Open(fileInfo));
-            //    }
-
-            //}
-            //else if (directory.IsValid(out _) && !file.IsValid(out _))
-            //{
-            //    if(dialog.ShowDialog(directory, file) is DialogResult.OK)
-            //    {
-            //        file.FileName = Path.GetRelativePath(directory.InitialDirectory, dialog.FileName);
-
-            //        FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
-            //        work.AddRange(file.Open(fileInfo));
-            //    }
-            //}
-            //else
-            //{
-            //    // Should not get here. Button should be disabled.
-            //    Exception ex = new ArgumentException("Directory could not be resolved.");
-            //    ex.Data.Add(nameof(directory.RootFolder), directory.RootFolder);
-            //    ex.Data.Add(nameof(directory.InitialDirectory), directory.InitialDirectory);
-            //    ex.Data.Add(nameof(file.FileName), file.FileName);
-            //    throw ex;
-            //}
-
             return work;
         }
 
@@ -92,29 +56,6 @@ namespace DataDictionary.Main.Controls
                 fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
                 work.AddRange(file.Save(fileInfo));
             }
-
-            //if (directory.IsValid(out _) && file.IsValid(out _))
-            //{
-            //    FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
-            //    work.AddRange(file.Save(fileInfo));
-            //}
-            //else if (directory.IsValid(out _) && !file.IsValid(out _)
-            //    && dialog.ShowDialog(directory, file) is DialogResult.OK)
-            //{
-            //    file.FileName = Path.GetRelativePath(directory.InitialDirectory, dialog.FileName);
-
-            //    FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
-            //    work.AddRange(file.Save(fileInfo));
-            //}
-            //else
-            //{
-            //    // Should not get here. Button should be disabled.
-            //    Exception ex = new ArgumentException("Directory could not be resolved.");
-            //    ex.Data.Add(nameof(directory.RootFolder), directory.RootFolder);
-            //    ex.Data.Add(nameof(directory.InitialDirectory), directory.InitialDirectory);
-            //    ex.Data.Add(nameof(file.FileName), file.FileName);
-            //    throw ex;
-            //}
 
             return work;
         }

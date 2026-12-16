@@ -264,6 +264,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
             {
+                
                 structuredFileBuildCommand.Enabled =
                     new SchemaDefinitionIndex(document).HasValue
                     && formBinding.SubjectData.Count > 0;
@@ -416,7 +417,7 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetTransformDirectory(out IDirectoryValue? directory)
                 && document.TryGetTransformFile(out IFileValue? file))
-            { DoWork(openFileDialog.OpenDialog(directory, file), onCompleting); }
+            { DoWork(saveFileDialog.SaveDialog(directory, file), onCompleting); }
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {

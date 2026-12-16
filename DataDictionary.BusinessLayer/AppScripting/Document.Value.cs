@@ -324,7 +324,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
                     TransformId = Guid.Empty;
                 }
                 else
-                { TransformFile.FileContent = value; }
+                {
+                    if (value.TryParse(out XDocument? document, out _))
+                    { TransformFile.FileContent = document.Format(); }
+                    else { TransformFile.FileContent = value; }
+                }
 
                 OnPropertyChanged(nameof(TransformFileContent));
             }
