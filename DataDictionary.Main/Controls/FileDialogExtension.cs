@@ -7,15 +7,13 @@ namespace DataDictionary.Main.Controls
     static class FileDialogExtension
     {
         /// <summary>
-        /// Opens or prompts for a file and returns the work items required to Open that file.
+        /// Displays a file dialog and opens the selected file relative to the initial directory.
         /// </summary>
-        /// <param name="dialog">The file dialog used to prompt the user when a filename is required.</param>
-        /// <param name="directory">Directory context providing an <see cref="IDirectoryValue.InitialDirectory"/> and validation helper.</param>
-        /// <param name="file">The file value that may contain a (possibly relative) file name and exposes operations to produce work items.</param>
-        /// <returns>
-        /// A read-only list of <see cref="WorkItem"/> instances representing the tasks required to open the selected or existing file.
-        /// </returns>
-        public static IReadOnlyList<WorkItem> OpenDialog(this FileDialog dialog, IDirectoryValue directory, IFileValue file)
+        /// <param name="dialog">The file dialog to reset and display.</param>
+        /// <param name="directory">The directory value that supplies the initial directory.</param>
+        /// <param name="file">The file value to update with the selected file name and open.</param>
+        /// <returns>The work items produced by opening the selected file.</returns>
+        public static IReadOnlyList<WorkItem> OpenFile(this OpenFileDialog dialog, IDirectoryValue directory, IFileValue file)
         {   // CoPilot generated comment block.
             List<WorkItem> work = new List<WorkItem>();
             dialog.Reset();
@@ -34,15 +32,13 @@ namespace DataDictionary.Main.Controls
         }
 
         /// <summary>
-        /// Opens or prompts for a file and returns the work items required to Save that file.
+        /// Displays a file dialog and saves the selected file relative to the initial directory.
         /// </summary>
-        /// <param name="dialog">The file dialog used to prompt for a filename when needed.</param>
-        /// <param name="directory">Directory context providing an initial directory and validation.</param>
-        /// <param name="file">The file value containing the (possibly relative) file name and operations to produce work items.</param>
-        /// <returns>
-        /// A read-only list of <see cref="WorkItem"/> instances representing the tasks required to perform the save.
-        /// </returns>
-        public static IReadOnlyList<WorkItem> SaveDialog(this FileDialog dialog, IDirectoryValue directory, IFileValue file)
+        /// <param name="dialog">The file dialog to reset and display.</param>
+        /// <param name="directory">The directory value that supplies the initial directory.</param>
+        /// <param name="file">The file value to update with the selected file name and saved.</param>
+        /// <returns>The work items produced by saving the selected file.</returns>
+        public static IReadOnlyList<WorkItem> SaveFile(this SaveFileDialog dialog, IDirectoryValue directory, IFileValue file)
         {   // CoPilot generated base comment block.
             List<WorkItem> work = new List<WorkItem>();
             dialog.Reset();
@@ -70,7 +66,7 @@ namespace DataDictionary.Main.Controls
         /// Displays the dialog and then sets the FileName to the selected value.
         /// The code does not OPEN the file just returns and updates the FileName.
         /// </remarks>
-        public static void SelectDialog(this OpenFileDialog dialog, IDirectoryValue directory, IFileValue file)
+        public static void SelectFile(this OpenFileDialog dialog, IDirectoryValue directory, IFileValue file)
         {   // The Button will still read Open, but all it does is updates the FileName.
             // Changing the text on the button would require extensive coding into the Windows API.
             dialog.Reset();

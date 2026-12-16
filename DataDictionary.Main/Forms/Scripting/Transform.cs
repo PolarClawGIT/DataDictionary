@@ -103,7 +103,7 @@ namespace DataDictionary.Main.Forms.Scripting
             base.OpenCommand_Click(sender, e);
 
             if (formBinding.TryGetFile(out IDirectoryValue? directory, out IFileValue? file))
-            { DoWork(openFileDialog.OpenDialog(directory, file), onCompleting); }
+            { DoWork(openFileDialog.OpenFile(directory, file), onCompleting); }
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
@@ -119,7 +119,7 @@ namespace DataDictionary.Main.Forms.Scripting
             base.SaveCommand_Click(sender, e);
 
             if (formBinding.TryGetFile(out IDirectoryValue? directory, out IFileValue? file))
-            { DoWork(saveFileDialog.SaveDialog(directory, file), onCompleting); }
+            { DoWork(saveFileDialog.SaveFile(directory, file), onCompleting); }
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
@@ -160,7 +160,7 @@ namespace DataDictionary.Main.Forms.Scripting
         private void ScriptFileNameData_SelectCommand(object sender, EventArgs e)
         {
             if (formBinding.TryGetFile(out IDirectoryValue? directory, out IFileValue? file))
-            { openFileDialog.SelectDialog(directory, file); }
+            { openFileDialog.SelectFile(directory, file); }
         }
 
         private void ScriptFileNameData_Validated(object sender, EventArgs e)

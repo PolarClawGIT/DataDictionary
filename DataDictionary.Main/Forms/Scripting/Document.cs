@@ -313,7 +313,7 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetStructuredDirectory(out IDirectoryValue? directory)
                 && document.TryGetStructuredFile(out IFileValue? file))
-            { DoWork(openFileDialog.OpenDialog(directory, file), onCompleting); }
+            { DoWork(openFileDialog.OpenFile(directory, file), onCompleting); }
             else { throw ThrowDataNotFound(sender); } // Should never occur
 
             void onCompleting(RunWorkerCompletedEventArgs args)
@@ -334,7 +334,7 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                  && document.TryGetStructuredDirectory(out IDirectoryValue? directory)
                  && document.TryGetStructuredFile(out IFileValue? file))
-            { DoWork(saveFileDialog.SaveDialog(directory, file), onCompleting); }
+            { DoWork(saveFileDialog.SaveFile(directory, file), onCompleting); }
             else { throw ThrowDataNotFound(sender); } // Should never occur
 
             void onCompleting(RunWorkerCompletedEventArgs args)
@@ -400,7 +400,7 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetTransformDirectory(out IDirectoryValue? directory)
                 && document.TryGetTransformFile(out IFileValue? file))
-            { DoWork(openFileDialog.OpenDialog(directory, file), onCompleting); }
+            { DoWork(openFileDialog.OpenFile(directory, file), onCompleting); }
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
@@ -417,7 +417,7 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetTransformDirectory(out IDirectoryValue? directory)
                 && document.TryGetTransformFile(out IFileValue? file))
-            { DoWork(saveFileDialog.SaveDialog(directory, file), onCompleting); }
+            { DoWork(saveFileDialog.SaveFile(directory, file), onCompleting); }
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
@@ -484,7 +484,7 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetScriptedDirectory(out IDirectoryValue? directory)
                 && document.TryGetScriptedFile(out IFileValue? file))
-            { DoWork(openFileDialog.OpenDialog(directory, file), onCompleting); }
+            { DoWork(openFileDialog.OpenFile(directory, file), onCompleting); }
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
@@ -508,7 +508,7 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetScriptedDirectory(out IDirectoryValue? directory)
                 && document.TryGetScriptedFile(out IFileValue? file))
-            { DoWork(saveFileDialog.SaveDialog(directory, file), onCompleting); }
+            { DoWork(saveFileDialog.SaveFile(directory, file), onCompleting); }
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
