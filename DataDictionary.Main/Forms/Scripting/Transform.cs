@@ -80,7 +80,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 formBinding.TransformData.AddBinding(filePrefixData, e => e.FilePrefix);
                 formBinding.TransformData.AddBinding(fileSuffixData, e => e.FileSuffix);
 
-                FileFormatList.Load(fileExtensionData, DocumentValue.TransformFileFormats);
+                FileFormatList.Load(fileExtensionData, DocumentValue.ScriptedFileFormats);
                 formBinding.TransformData.AddBinding(fileExtensionData, e => e.FileExtension, FileFormatList.NullValue);
 
                 formBinding.TemplateData.AddBinding(transformLocalPath, e => e.InitialDirectory);
