@@ -472,7 +472,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <inheritdoc/>
         public DocumentValue() : base()
         {
-            pathValue = NewPathValue();
+            pathValue = InitPath();
             StructuredFile = InitStructuredFile();
             TransformFile = InitTransformFile();
             ScriptedFile = InitScriptedFile();
@@ -481,14 +481,13 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <inheritdoc cref="DocumentItem.DocumentItem(ITemplateKey)"/>
         public DocumentValue(ITemplateIndex template) : base(template)
         {
-            pathValue = NewPathValue();
+            pathValue = InitPath();
             StructuredFile = InitStructuredFile();
             TransformFile = InitTransformFile();
             ScriptedFile = InitScriptedFile();
         }
 
-        #region Init
-        PathValue NewPathValue()
+        PathValue InitPath()
         {
             return new PathValue(this)
             {
@@ -500,7 +499,6 @@ namespace DataDictionary.BusinessLayer.AppScripting
                 IsTitleChanged = (e) => e.PropertyName is nameof(DocumentTitle)
             };
         }
-        #endregion
 
         /// <summary>
         /// Tries to perform an XML Transform. If successful, the Scripted file content is updated.
@@ -515,24 +513,27 @@ namespace DataDictionary.BusinessLayer.AppScripting
             {
                 // Setup the XML Transform
                 XslCompiledTransform xslt = new XslCompiledTransform();
-                using (StringReader xsltReader = new StringReader(TransformFile.FileContent))
+                using (StringReader xsltReader = new StringReader(TransformFileContent))
                 using (XmlReader xmlReader = XmlReader.Create(xsltReader))
                 { xslt.Load(xmlReader); }
 
                 // Execute the XML Transform
-                using (StringReader xmlInputReader = new StringReader(StructuredFile.FileContent))
+                using (StringReader xmlInputReader = new StringReader(StructuredFileContent))
                 using (XmlReader xmlReader = XmlReader.Create(xmlInputReader))
                 using (StringWriter stringWriter = new StringWriter())
                 {
                     xslt.Transform(xmlReader, null, stringWriter);
-                    ScriptedFile.FileContent = stringWriter.ToString();
+                    ScriptedFileContent = stringWriter.ToString();
                 }
             }
             catch (Exception ex)
             {
                 ex.Data.Add(nameof(StructuredFileName), StructuredFileName);
+                ex.Data.Add(nameof(StructuredFileContent), StructuredFileContent);
                 ex.Data.Add(nameof(TransformFileName), TransformFileName);
+                ex.Data.Add(nameof(TransformFileContent), TransformFileContent);
                 ex.Data.Add(nameof(ScriptedFileName), ScriptedFileName);
+                ex.Data.Add(nameof(ScriptedFileContent), ScriptedFileContent);
                 exception = ex;
             }
 
