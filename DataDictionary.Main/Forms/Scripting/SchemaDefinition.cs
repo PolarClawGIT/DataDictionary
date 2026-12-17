@@ -125,10 +125,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 formBinding.BuilderData.AddBinding(renderOrderData, e => e.RenderOrder);
 
                 // Document Tab   
-                documentOpenCommand.Enabled = false;
-                documentDeleteCommand.Enabled = false;
-                documentSaveCommand.Enabled = false;
-                //formBinding.DocumentData.AddBinding(documentData);
+                formBinding.DocumentData.AddBinding(documentData);
 
                 ValidateFile();
 
@@ -207,19 +204,15 @@ namespace DataDictionary.Main.Forms.Scripting
         }
 
         private void DocumentNewCommand_Click(object sender, EventArgs e)
-        {
-            throw new NotImplementedException();
-            //Activate(() => new Forms.Scripting.SchemaDocument(schemaIndex, formBinding.GetData));
-        }
+        {   Activate(() => new Forms.Scripting.Document(templateIndex, formBinding.GetData) { InitialSchema = schemaIndex }); }
 
         private void DocumentOpenCommand_Click(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
-            //if (formBinding.DocumentData.TryGetCurrent(out SchemaDocumentValue? value))
-            //{
-            //    DocumentIndex key = new DocumentIndex(value);
-            //    Activate(() => new Forms.Scripting.SchemaDocument(key, formBinding.GetData), o => o.IsOpenItem(key));
-            //}
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? value))
+            {
+                DocumentIndex key = new DocumentIndex(value);
+                Activate(() => new Forms.Scripting.Document(key, formBinding.GetData), o => o.IsOpenItem(key));
+            }
         }
 
         private void DocumentDeleteCommand_Click(object sender, EventArgs e)
@@ -234,7 +227,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
         private void BindingDocument_CurrentChanged(object sender, EventArgs e)
         {
-            if (formBinding.DocumentData.TryGetCurrent(out DocumentSubjectValue? value))
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? value))
             {
                 documentOpenCommand.Enabled = true;
                 documentDeleteCommand.Enabled = true;

@@ -57,8 +57,10 @@ namespace DataDictionary.Main.Forms.Scripting
             }
 
 
-
-            public Boolean TryCreate(TemplateIndex template, ref DocumentIndex document, [NotNullWhen(false)] out Exception? exception)
+            public Boolean TryCreate(
+                TemplateIndex template,
+                ref DocumentIndex document,
+                [NotNullWhen(false)] out Exception? exception)
             {
                 if (GetData().TryCreate(template, out DocumentValue? value, out exception))
                 { document = new DocumentIndex(value); }

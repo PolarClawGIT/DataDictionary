@@ -1,6 +1,7 @@
 ﻿using DataDictionary.BusinessLayer.AppScripting;
 using DataDictionary.BusinessLayer.ToolSet;
 using System.Diagnostics.CodeAnalysis;
+using Toolbox.BindingTable;
 
 namespace DataDictionary.Main.Forms.Scripting
 {
@@ -31,11 +32,16 @@ namespace DataDictionary.Main.Forms.Scripting
             public override void LoadValue(TransformIndex key)
             {
                 TransformData.LoadBinding(w => key.Equals(w));
-                if (TransformData.TryGetCurrent(out TransformValue? transformValue))
-                {
-                    TemplateIndex templateKey = new TemplateIndex(transformValue);
-                    TemplateData.LoadBinding(w => templateKey.Equals(w));
-                    DocumentData.LoadBinding(w => templateKey.Equals(w));
+                DocumentData.LoadBinding(w => key.Equals(w));
+
+                if (TransformData.TryGetSingle(out TransformValue? transformValue))
+                { TemplateData.LoadBinding(w => new TemplateIndex(transformValue).Equals(w)); }
+                else
+                {   // Should never occur.
+                    Exception ex = new InvalidOperationException("Zero or many by key exists");
+                    ex.Data.Add(nameof(key), key);
+                    ex.Data.Add(nameof(TransformData.Count), TransformData.Count);
+                    throw ex;
                 }
             }
 

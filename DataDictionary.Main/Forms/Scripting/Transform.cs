@@ -129,19 +129,15 @@ namespace DataDictionary.Main.Forms.Scripting
         }
 
         private void DocumentNewCommand_Click(object sender, EventArgs e)
-        {
-            throw new NotImplementedException();
-            //Activate(() => new Forms.Scripting.TransformDocument(transformIndex, formBinding.GetData));
-        }
+        { Activate(() => new Forms.Scripting.Document(templateIndex, formBinding.GetData) { InitialTransform = transformIndex }); }
 
         private void DocumentOpenCommand_Click(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
-            //if (formBinding.DocumentData.TryGetCurrent(out TransformDocumentValue? value))
-            //{
-            //    DocumentIndex key = new DocumentIndex(value);
-            //    Activate(() => new Forms.Scripting.TransformDocument(key, formBinding.GetData), o => o.IsOpenItem(key));
-            //}
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? value))
+            {
+                DocumentIndex key = new DocumentIndex(value);
+                Activate(() => new Forms.Scripting.Document(key, formBinding.GetData), o => o.IsOpenItem(key));
+            }
         }
 
         private void RelativePathData_SelectCommand(object sender, EventArgs e)
@@ -223,7 +219,7 @@ namespace DataDictionary.Main.Forms.Scripting
                     rootFolderData.ValidateChildren();
                 }
 
-                if(!String.IsNullOrWhiteSpace(template.RelativePath)
+                if (!String.IsNullOrWhiteSpace(template.RelativePath)
                     && String.IsNullOrWhiteSpace(transform.RelativePath))
                 {
                     transform.RelativePath = template.RelativePath;

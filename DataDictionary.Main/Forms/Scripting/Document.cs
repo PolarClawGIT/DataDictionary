@@ -33,6 +33,20 @@ namespace DataDictionary.Main.Forms.Scripting
         public override Boolean IsOpenItem(object? item)
         { return item is IDocumentIndex key && documentIndex.Equals(key); }
 
+        /// <summary>
+        /// Provides a mechanism to pass the Schema Index into the form to auto-populate on create.
+        /// </summary>
+        /// <remarks>This is only valid if the calling form passed the value as part of a New Document call.</remarks>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public ISchemaDefinitionIndex InitialSchema { protected get; init; } = new SchemaDefinitionIndex();
+
+        /// <summary>
+        /// Provides a mechanism to pass the Transform Index into the form to auto-populate on create.
+        /// </summary>
+        /// <remarks>This is only valid if the calling form passed the value as part of a New Document call.</remarks>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public ITransformIndex InitialTransform { protected get; init; } = new TransformIndex();
+
         public Document() : base()
         {
             InitializeComponent();
@@ -102,6 +116,13 @@ namespace DataDictionary.Main.Forms.Scripting
             else if (formBinding.TryCreate(templateIndex, ref documentIndex, out Exception? exception))
             {
                 formBinding.LoadValue(documentIndex);
+
+                if(formBinding.DocumentData.TryGetCurrent(out DocumentValue? value))
+                {   // Set the initial values, if any.
+                    value.SchemaId = InitialSchema.SchemaId;
+                    value.TransformId = InitialTransform.TransformId;
+                }
+
                 SendMessage(new RefreshNavigation());
                 DoBinding();
             }
@@ -126,6 +147,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 // Structured File Tab (Input)
                 SchemaDefinitionList.Load(schemaIdData, formBinding.SchemaData.AsBindingList());
                 formBinding.DocumentData.AddBinding(schemaIdData, e => e.SchemaId, SchemaDefinitionList.NullValue);
+
                 formBinding.DocumentData.AddBinding(structuredFileLocationData, e => e.StructuredDirectoryName);
                 formBinding.DocumentData.AddBinding(structuredFileNameData, e => e.StructuredFileName);
                 formBinding.DocumentData.AddBinding(structuredFileContentData, e => e.StructuredFileContent);
@@ -133,6 +155,8 @@ namespace DataDictionary.Main.Forms.Scripting
                 // Transform File Tab
                 TransformList.Load(transformIdData, formBinding.TransformData.AsBindingList());
                 formBinding.DocumentData.AddBinding(transformIdData, e => e.TransformId, TransformList.NullValue);
+                transformIdData.SelectedValue = InitialTransform.TransformId ?? TransformList.NullValue; //TODO: Will this work?
+
                 formBinding.DocumentData.AddBinding(transformFileLocationData, e => e.TransformDirectoryName);
                 formBinding.DocumentData.AddBinding(transformFileNameData, e => e.TransformFileName);
                 formBinding.DocumentData.AddBinding(transformFileContentData, e => e.TransformFileContent);

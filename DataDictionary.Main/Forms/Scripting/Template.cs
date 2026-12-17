@@ -121,8 +121,6 @@ namespace DataDictionary.Main.Forms.Scripting
                 // Document Tab
                 formBinding.DocumentData.AddBinding(documentData);
 
-
-
                 // Security
                 ValidateChildren();
                 IsLocked(formBinding.GetLocked());
@@ -194,7 +192,8 @@ namespace DataDictionary.Main.Forms.Scripting
                 Activate(() => new Forms.Scripting.SchemaDefinition(
                     template: templateIndex,
                     schema: value,
-                    getData: formBinding.GetData));
+                    getData: formBinding.GetData),
+                    (form) => form.IsOpenItem(value));
             }
         }
 
@@ -247,7 +246,8 @@ namespace DataDictionary.Main.Forms.Scripting
                 Activate(() => new Forms.Scripting.Transform(
                     template: templateIndex,
                     transform: value,
-                    getData: formBinding.GetData));
+                    getData: formBinding.GetData),
+                    (form) => form.IsOpenItem(value));
             }
         }
 
