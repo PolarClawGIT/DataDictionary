@@ -31,7 +31,7 @@ namespace DataDictionary.Main.Forms
             /// Backing field for the data.
             /// Initialized as an empty BindingView not associated with any external entity.
             /// </summary>
-            protected BindingView<TRow> bindingValues = new BindingView<TRow>(new List<TRow>());
+            protected BindingView<TRow> bindingValues = new BindingView<TRow>(new BindingList<TRow>());
 
             /// <summary>
             /// Constructor
@@ -312,7 +312,10 @@ namespace DataDictionary.Main.Forms
                 if (LoadBindingStart is EventHandler startHandler)
                 { startHandler(this, new EventArgs()); }
 
-                bindingValues = new BindingView<TRow>(GetData(), filter);
+                var x = GetData();
+
+
+                bindingValues = new BindingView<TRow>(x, filter);
                 BindingData.DataSource = bindingValues;
 
                 if(bindingValues.Count > 0) 
@@ -829,6 +832,13 @@ namespace DataDictionary.Main.Forms
                     }
                 }
 
+                // TODO: How to trigger CurrentChanged?
+                // The issue is that if the datagridview has something in it, the code auto selects the first row without triggering the CurrentChanged.
+                // Setting the datasource.Position to -1 as after the assignment it is the value before it was set.
+                // Resetting the datagridview also does not work.
+                // Basically every Google AI solution is wrong and the linked posts say so.
+                // Best work around is to call the event method directly: BindingSchema_CurrentChanged(bindingSchema, new EventArgs());
+                // The issue with this is that developer cannot insure that this is the only method that is wired up to the event or that it is event hooked up to an event.
                 formControl.AutoGenerateColumns = false;
                 formControl.DataSource = BindingData;
             }
