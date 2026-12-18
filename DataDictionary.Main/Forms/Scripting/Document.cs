@@ -145,7 +145,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 formBinding.SubjectData.AddBinding(buildSubjectData, e => e.BuildSubject);
 
                 // Structured File Tab (Input)
-                SchemaDefinitionList.Load(schemaIdData, formBinding.SchemaData.AsBindingList());
+                SchemaDefinitionList.Load(schemaIdData, formBinding.SchemaData);
                 formBinding.DocumentData.AddBinding(schemaIdData, e => e.SchemaId, SchemaDefinitionList.NullValue);
 
                 formBinding.DocumentData.AddBinding(structuredFileLocationData, e => e.StructuredDirectoryName);
@@ -153,7 +153,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 formBinding.DocumentData.AddBinding(structuredFileContentData, e => e.StructuredFileContent);
 
                 // Transform File Tab
-                TransformList.Load(transformIdData, formBinding.TransformData.AsBindingList());
+                TransformList.Load(transformIdData, formBinding.TransformData);
                 formBinding.DocumentData.AddBinding(transformIdData, e => e.TransformId, TransformList.NullValue);
                 transformIdData.SelectedValue = InitialTransform.TransformId ?? TransformList.NullValue; //TODO: Will this work?
 
