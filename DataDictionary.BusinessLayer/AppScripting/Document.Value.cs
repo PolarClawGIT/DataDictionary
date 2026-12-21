@@ -513,6 +513,12 @@ namespace DataDictionary.BusinessLayer.AppScripting
         {
             exception = null;
 
+            if(String.IsNullOrWhiteSpace(TransformFileContent))
+            { throw new ArgumentNullException(nameof(TransformFileContent)); }
+
+            if (String.IsNullOrWhiteSpace(StructuredFileContent))
+            { throw new ArgumentNullException(nameof(StructuredFileContent)); }
+
             try
             {
                 // Setup the XML Transform
