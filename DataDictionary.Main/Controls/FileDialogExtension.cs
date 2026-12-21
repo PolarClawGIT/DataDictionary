@@ -51,6 +51,7 @@ namespace DataDictionary.Main.Controls
 
                 fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
                 work.AddRange(file.Save(fileInfo));
+                work.AddRange(file.Open(fileInfo));
             }
 
             return work;

@@ -117,7 +117,7 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 formBinding.LoadValue(documentIndex);
 
-                if(formBinding.DocumentData.TryGetCurrent(out DocumentValue? value))
+                if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? value))
                 {   // Set the initial values, if any.
                     value.SchemaId = InitialSchema.SchemaId;
                     value.TransformId = InitialTransform.TransformId;
@@ -283,17 +283,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
         #region Structured File Tab
         private void SchemaIdData_Validated(object sender, EventArgs e)
-        {
-            StructuredValidate();
-
-            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
-            {
-                
-                structuredFileBuildCommand.Enabled =
-                    new SchemaDefinitionIndex(document).HasValue
-                    && formBinding.SubjectData.Count > 0;
-            }
-        }
+        { StructuredValidate(); }
 
         private void StructuredFileNameData_Validated(object sender, EventArgs e)
         {
@@ -313,8 +303,6 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 directory.IsValid(out Exception? exception);
                 errorProvider.SetError(structuredFileLocationData, exception);
-
-                structuredFileOpenCommand.Enabled = exception is null;
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
@@ -326,8 +314,6 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 file.FileContent.TryParse(out XDocument? _, out Exception? exception);
                 errorProvider.SetError(structuredFileContentData.ErrorControl, exception);
-
-                structuredFileSaveCommand.Enabled = exception is null && !String.IsNullOrWhiteSpace(file.FileContent);
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
@@ -347,6 +333,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 { document.DocumentTitle = Path.GetFileNameWithoutExtension(document.StructuredFileName); }
 
                 StructuredValidate();
+                ScriptedValidate();
 
                 if (args.Error is not null)
                 { throw args.Error; }
@@ -399,25 +386,27 @@ namespace DataDictionary.Main.Forms.Scripting
             structuredFileLocationData.ValidateChildren();
             structuredFileNameData.ValidateChildren();
             structuredFileContentData.ValidateChildren();
+
+            // Button and Control state
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
+            {
+                Boolean canOpen = document.TryGetStructuredDirectory(out IDirectoryValue? directory)
+                    && directory.IsValid(out Exception? _);
+                Boolean canSave = canOpen
+                    && document.TryGetStructuredFile(out IFileValue? file)
+                    && !String.IsNullOrWhiteSpace(file.FileContent);
+                Boolean canBuild = formBinding.SubjectData.Count > 0;
+
+                structuredFileOpenCommand.Enabled = canOpen;
+                structuredFileSaveCommand.Enabled = canSave;
+                structuredFileBuildCommand.Enabled = canBuild;
+            }
         }
         #endregion
 
         #region Transform Tab
         private void TransformIdData_Validated(object sender, EventArgs e)
-        {
-            errorProvider.SetError(transformIdData.ErrorControl, String.Empty);
-
-            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
-            {
-                TransformIndex key = new TransformIndex(document);
-
-                if (key.HasValue)
-                { formBinding.TransformData.TrySetCurrent(w => key.Equals(w)); }
-
-                TransformValidate();
-            }
-            else { throw ThrowDataNotFound(sender); } // Should never occur
-        }
+        { TransformValidate(); }
 
         private void TransformOpenCommand_Click(object sender, EventArgs e)
         {
@@ -430,6 +419,7 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 document.TransformId = TransformList.NullValue;
                 TransformValidate();
+                ScriptedValidate();
 
                 if (args.Error is not null)
                 { throw args.Error; }
@@ -450,7 +440,6 @@ namespace DataDictionary.Main.Forms.Scripting
                 if (args.Error is not null)
                 { throw args.Error; }
             }
-
         }
 
         private void TransformFileLocationData_Validated(object sender, EventArgs e)
@@ -488,17 +477,21 @@ namespace DataDictionary.Main.Forms.Scripting
 
         void TransformValidate()
         {
-            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
-            {
-                TransformIndex key = new TransformIndex(document);
-
-                transformFileNameData.Enabled = !key.HasValue;
-                transformFileContentData.Enabled = !key.HasValue;
-                transformSaveCommand.Enabled = !key.HasValue;
-            }
             transformFileLocationData.ValidateChildren();
             transformFileNameData.ValidateChildren();
             transformFileContentData.ValidateChildren();
+
+            // Handle Buttons and control state
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
+            {
+                Boolean canOpen = document.TryGetTransformDirectory(out IDirectoryValue? directory)
+                    && directory.IsValid(out Exception? _);
+                Boolean canSave = canOpen && document.TryGetTransformFile(out IFileValue? file)
+                    && !String.IsNullOrWhiteSpace(file.FileContent);
+
+                transformOpenCommand.Enabled = canOpen;
+                transformSaveCommand.Enabled = canSave;
+            }
         }
         #endregion
 
@@ -512,6 +505,8 @@ namespace DataDictionary.Main.Forms.Scripting
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
+                ScriptedValidate();
+
                 if (args.Error is not null)
                 { throw args.Error; }
             }
@@ -523,6 +518,8 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 document.TryTransform(out Exception? exception);
                 errorProvider.SetError(scriptedFileContentData, exception);
+
+                ScriptedValidate();
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
@@ -559,8 +556,6 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 file.IsValid(out Exception? exception);
                 errorProvider.SetError(scriptedFileNameData.ErrorControl, exception);
-
-                scriptedFileContentData.ValidateChildren();
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur
         }
@@ -581,6 +576,24 @@ namespace DataDictionary.Main.Forms.Scripting
             scriptedFileLocationData.ValidateChildren();
             scriptedFileNameData.ValidateChildren();
             scriptedFileContentData.ValidateChildren();
+
+            // Handle Buttons and Control State
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document))
+            {
+                Boolean canOpen = document.TryGetScriptedDirectory(out IDirectoryValue? directory)
+                    && directory.IsValid(out Exception? _);
+                Boolean canSave = canOpen
+                    && document.TryGetScriptedFile(out IFileValue? file)
+                    && !String.IsNullOrWhiteSpace(file.FileContent);
+                Boolean canBuild = document.TryGetStructuredFile(out IFileValue? structured)
+                    && document.TryGetTransformFile(out IFileValue? transformed)
+                    && structured.FileContent.TryParse(out XDocument? _, out Exception? _)
+                    && transformed.FileContent.TryParse(out XDocument? _, out Exception? _);
+
+                scriptedOpenCommand.Enabled = canOpen;
+                scriptedSaveCommand.Enabled = canSave;
+                scriptedBuildCommand.Enabled = canBuild;
+            }
         }
         #endregion
 
