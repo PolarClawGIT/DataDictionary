@@ -156,7 +156,6 @@
             documentTitleData.Size = new Size(536, 44);
             documentTitleData.TabIndex = 1;
             documentTitleData.WordWrap = true;
-            documentTitleData.Validated += DocumentTitleData_Validated;
             // 
             // documentTabs
             // 

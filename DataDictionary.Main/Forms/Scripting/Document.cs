@@ -134,7 +134,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 formBinding.TemplateData.AddBinding(templateTitleData, e => e.TemplateTitle);
                 formBinding.DocumentData.AddBinding(documentTitleData, e => e.DocumentTitle);
 
-                // Object tab (Input)
+                // Subject tab (Input)
                 ScopeNameList.Load(subjectScopeColumn, XmlBuilder.SupportedScopes());
                 ScopeNameList.Load(subjectScopeData, XmlBuilder.SupportedScopes());
 
@@ -173,40 +173,30 @@ namespace DataDictionary.Main.Forms.Scripting
             }
         }
 
-        protected override void AddCommand_Click(Object? sender, EventArgs e)
+        private void BindingTemplate_CurrentItemChanged(object sender, EventArgs e)
         {
-            base.AddCommand_Click(sender, e);
+            bindingDocument.ResetCurrentItem();
+            StructuredValidate();
+            TransformValidate();
+            ScriptedValidate();
         }
 
-        protected override void DeleteCommand_Click(Object? sender, EventArgs e)
+        private void BindingSchema_CurrentItemChanged(object sender, EventArgs e)
         {
-            base.DeleteCommand_Click(sender, e);
+            bindingDocument.ResetCurrentItem();
+            StructuredValidate();
+            TransformValidate();
+            ScriptedValidate();
         }
 
-        protected override void OpenFromDatabaseCommand_Click(Object? sender, EventArgs e)
+        private void BindingTransform_CurrentItemChanged(object sender, EventArgs e)
         {
-            base.OpenFromDatabaseCommand_Click(sender, e);
+            bindingDocument.ResetCurrentItem();
+            bindingSubject.ResetCurrentItem();
+            StructuredValidate();
+            TransformValidate();
+            ScriptedValidate();
         }
-
-        protected override void SaveToDatabaseCommand_Click(Object? sender, EventArgs e)
-        {
-            base.SaveToDatabaseCommand_Click(sender, e);
-        }
-
-        protected override void DeleteFromDatabaseCommand_Click(Object? sender, EventArgs e)
-        {
-            base.DeleteFromDatabaseCommand_Click(sender, e);
-        }
-
-        protected override void HistoryCommand_Click(Object sender, EventArgs e)
-        {
-            base.HistoryCommand_Click(sender, e);
-        }
-
-        #region Main
-        private void DocumentTitleData_Validated(object sender, EventArgs e)
-        { }
-        #endregion
 
         #region Subject Tab
         private void SubjectSelectCommand_Click(object sender, EventArgs e)
@@ -610,32 +600,5 @@ namespace DataDictionary.Main.Forms.Scripting
 
             return result;
         }
-
-        private void BindingTemplate_CurrentItemChanged(object sender, EventArgs e)
-        {
-            bindingDocument.ResetCurrentItem();
-            StructuredValidate();
-            TransformValidate();
-            ScriptedValidate();
-        }
-
-        private void BindingSchema_CurrentItemChanged(object sender, EventArgs e)
-        {
-            bindingDocument.ResetCurrentItem();
-            StructuredValidate();
-            TransformValidate();
-            ScriptedValidate();
-        }
-
-        private void BindingTransform_CurrentItemChanged(object sender, EventArgs e)
-        {
-            bindingDocument.ResetCurrentItem();
-            bindingSubject.ResetCurrentItem();
-            StructuredValidate();
-            TransformValidate();
-            ScriptedValidate();
-        }
-
-
     }
 }
