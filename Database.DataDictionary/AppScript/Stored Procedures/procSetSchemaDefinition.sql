@@ -60,6 +60,22 @@ Begin Try
 	Exec [AppGeneral].[procRecordTransactionLog] @ProcId = @@ProcId
 
 	-- Apply Changes
+	Delete From [AppScript].[SchemaNode]
+	From	[AppScript].[SchemaNode] T
+			Inner Join [AppScript].[SchemaNodeHs] H
+			On	T.[NodeId] = H.[NodeId]
+			Left Join @Values S
+			On	H.[TemplateId] = S.[TemplateId]
+			Cross Apply [AppSecurity].[funcScriptingAuthorization](H.[TemplateId], 1)
+	Where	S.[SchemaId] is Null And
+			(@TemplateId is Not Null Or @ModelId is Not Null) And
+			(@TemplateId is Null Or @TemplateId = H.[TemplateId])  And
+			(@ModelId is Null Or H.[TemplateId] In (
+				Select	[TemplateId]
+				From	[AppScript].[TemplateModel]
+				Where	[ModelId] = @ModelId))
+	Print FormatMessage ('Delete [AppScript].[SchemaNode]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
+
 	Delete From [AppScript].[SchemaDefinition]
 	From	[AppScript].[SchemaDefinition] T
 			Left Join @Values S
@@ -73,9 +89,6 @@ Begin Try
 				From	[AppScript].[TemplateModel]
 				Where	[ModelId] = @ModelId))
 	Print FormatMessage ('Delete [AppScript].[SchemaDefinition]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
-
-	-- TODO: Add child table delete
-
 
 	;With [Delta] As (
 		Select	[SchemaId],
