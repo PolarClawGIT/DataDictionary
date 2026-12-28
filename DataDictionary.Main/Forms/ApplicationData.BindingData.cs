@@ -770,8 +770,6 @@ namespace DataDictionary.Main.Forms
                     if (formControl.DropDownStyle is ComboBoxStyle.DropDown or ComboBoxStyle.Simple
                         && (formControl.DisplayMember == String.Empty || formControl.DisplayMember == formControl.ValueMember))
                     { formControl.DataBindings.Add(CreateBinding(nameof(formControl.Text), expression, nullValue)); }
-
-                    formControl.SelectedIndex = 0;
                 }
                 else { throw exception; }
             }

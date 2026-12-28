@@ -273,7 +273,10 @@ namespace DataDictionary.Main.Forms.Scripting
 
         #region Structured File Tab
         private void SchemaIdData_Validated(object sender, EventArgs e)
-        { StructuredValidate(); }
+        {
+            StructuredValidate();
+            ScriptedValidate();
+        }
 
         private void StructuredFileNameData_Validated(object sender, EventArgs e)
         {
@@ -396,7 +399,10 @@ namespace DataDictionary.Main.Forms.Scripting
 
         #region Transform Tab
         private void TransformIdData_Validated(object sender, EventArgs e)
-        { TransformValidate(); }
+        {
+            TransformValidate();
+            ScriptedValidate();
+        }
 
         private void TransformOpenCommand_Click(object sender, EventArgs e)
         {
@@ -448,6 +454,9 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetTransformFile(out IFileValue? file))
             {
+                Boolean canEdit = !new TransformIndex(document).HasValue;
+                transformFileNameData.Enabled = canEdit;
+
                 file.IsValid(out Exception? exception);
                 errorProvider.SetError(transformFileNameData, exception);
             }
@@ -459,6 +468,9 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetTransformFile(out IFileValue? file))
             {
+                Boolean canEdit = !new TransformIndex(document).HasValue;
+                transformFileNameData.Enabled = canEdit;
+
                 file.FileContent.TryParse(out XDocument? _, out Exception? exception);
                 errorProvider.SetError(transformFileContentData, exception);
             }
@@ -508,6 +520,21 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 document.TryTransform(out Exception? exception);
                 errorProvider.SetError(scriptedFileContentData, exception);
+
+                String memberName = String.Empty;
+                if (formBinding.SubjectData.TryGetSingle(out DocumentSubjectValue? subject))
+                { memberName = subject.SubjectPath.Member; }
+                else
+                { memberName = String.Join("_", (document.DocumentTitle ?? String.Empty).Split(Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries)).Trim(); }
+
+                if (formBinding.TransformData.TryGetCurrent(out TransformValue? transform))
+                {
+                    document.ScriptedFileName = String.Concat(
+                        transform.FilePrefix,
+                        memberName,
+                        transform.FileSuffix,
+                        ".", transform.FileExtension);
+                }
 
                 ScriptedValidate();
             }
@@ -575,10 +602,8 @@ namespace DataDictionary.Main.Forms.Scripting
                 Boolean canSave = canOpen
                     && document.TryGetScriptedFile(out IFileValue? file)
                     && !String.IsNullOrWhiteSpace(file.FileContent);
-                Boolean canBuild = document.TryGetStructuredFile(out IFileValue? structured)
-                    && document.TryGetTransformFile(out IFileValue? transformed)
-                    && structured.FileContent.TryParse(out XDocument? _, out Exception? _)
-                    && transformed.FileContent.TryParse(out XDocument? _, out Exception? _);
+                Boolean canBuild = document.StructuredFileContent.TryParse(out XDocument? _, out Exception? _)
+                    && document.TransformFileContent.TryParse(out XDocument? _, out Exception? _);
 
                 scriptedOpenCommand.Enabled = canOpen;
                 scriptedSaveCommand.Enabled = canSave;
