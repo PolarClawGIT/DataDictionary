@@ -7,6 +7,7 @@ using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Xsl;
 using Toolbox.BindingTable;
+using Toolbox.Threading;
 
 namespace DataDictionary.Main.Forms.Scripting
 {
@@ -56,7 +57,6 @@ namespace DataDictionary.Main.Forms.Scripting
                 }
             }
 
-
             public Boolean TryCreate(
                 TemplateIndex template,
                 ref DocumentIndex document,
@@ -95,6 +95,21 @@ namespace DataDictionary.Main.Forms.Scripting
                     document.Add(root);
                     value.StructuredFileContent = document.Format();
                 }
+            }
+
+
+            public IReadOnlyList<WorkItem> OpenFiles()
+            {
+                List<WorkItem> work = new List<WorkItem>();
+
+                if (DocumentData.TryGetCurrent(out DocumentValue? document))
+                {
+                    work.AddRange(document.OpenStructured());
+                    work.AddRange(document.OpenTransform());
+                    work.AddRange(document.OpenScripted());
+                }
+
+                return work;
             }
 
             // TODO: Add other functions that are dependent on if a value is selected.

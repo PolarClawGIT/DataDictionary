@@ -111,7 +111,8 @@ namespace DataDictionary.Main.Forms.Scripting
             if (documentIndex.HasValue)
             {
                 formBinding.LoadValue(documentIndex);
-                DoBinding();
+
+                DoWork(formBinding.OpenFiles(), onCompleting);
             }
             else if (formBinding.TryCreate(templateIndex, ref documentIndex, out Exception? exception))
             {
@@ -128,6 +129,9 @@ namespace DataDictionary.Main.Forms.Scripting
             }
             else
             { IsLocked(true); throw exception; }
+
+            void onCompleting(RunWorkerCompletedEventArgs args)
+            { DoBinding(); }
 
             void DoBinding()
             {
@@ -171,7 +175,10 @@ namespace DataDictionary.Main.Forms.Scripting
                 IsLocked(formBinding.GetLocked());
                 SetAuthorization(formBinding.Authorize);
             }
+
+
         }
+
 
         private void BindingTemplate_CurrentItemChanged(object sender, EventArgs e)
         {
@@ -582,7 +589,7 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? document)
                 && document.TryGetScriptedFile(out IFileValue? file))
             {
-                document.TryParseContent(out Exception? exception);
+                document.TryParseScripted(out Exception? exception);
                 errorProvider.SetError(scriptedFileContentData.ErrorControl, exception);
             }
             else { throw ThrowDataNotFound(sender); } // Should never occur

@@ -18,13 +18,11 @@ namespace DataDictionary.Main.Controls
             List<WorkItem> work = new List<WorkItem>();
             dialog.Reset();
 
-            FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
-
             if (dialog.ShowDialog(directory, file) is DialogResult.OK)
             {
                 file.FileName = Path.GetRelativePath(directory.InitialDirectory, dialog.FileName);
 
-                fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
+                FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
                 work.AddRange(file.Open(fileInfo));
             }
 
@@ -43,13 +41,11 @@ namespace DataDictionary.Main.Controls
             List<WorkItem> work = new List<WorkItem>();
             dialog.Reset();
 
-            FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
-
             if (dialog.ShowDialog(directory, file) is DialogResult.OK)
             {
                 file.FileName = Path.GetRelativePath(directory.InitialDirectory, dialog.FileName);
 
-                fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
+                FileInfo fileInfo = new FileInfo(Path.Combine(directory.InitialDirectory, file.FileName));
                 work.AddRange(file.Save(fileInfo));
                 work.AddRange(file.Open(fileInfo));
             }

@@ -7,6 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Xsl;
+using Toolbox.Threading;
 
 namespace DataDictionary.BusinessLayer.AppScripting
 {
@@ -172,6 +173,25 @@ namespace DataDictionary.BusinessLayer.AppScripting
                 else { return String.Empty; }
             }
         }
+
+        /// <summary>
+        /// Builds the WorkItem to Open the Structured File, if possible.
+        /// If a valid file cannot be found, no work item is returned.
+        /// </summary>
+        /// <returns></returns>
+        public IReadOnlyList<WorkItem> OpenStructured() 
+        {
+            List<WorkItem> work = new List<WorkItem>();
+
+            if(TryGetStructuredFile(out IFileValue? file))
+            {
+                FileInfo fileInfo = new FileInfo(Path.Combine(StructuredDirectoryName, StructuredFileName));
+                if (fileInfo.Exists)
+                { work.AddRange(file.Open(fileInfo)); }
+            }
+
+            return work;
+        }
         #endregion
 
         #region Transform File, Dependency Injection
@@ -333,6 +353,26 @@ namespace DataDictionary.BusinessLayer.AppScripting
                 OnPropertyChanged(nameof(TransformFileContent));
             }
         }
+
+        /// <summary>
+        /// Builds the WorkItem to Open the Transform File, if possible.
+        /// If a valid file cannot be found, no work item is returned.
+        /// </summary>
+        /// <returns></returns>
+        public IReadOnlyList<WorkItem> OpenTransform()
+        {
+            List<WorkItem> work = new List<WorkItem>();
+
+            if (TryGetTransformFile(out IFileValue? file)
+                && !new TransformIndex(this).HasValue)
+            {
+                FileInfo fileInfo = new FileInfo(Path.Combine(TransformDirectoryName, TransformFileName));
+                if (fileInfo.Exists)
+                { work.AddRange(file.Open(fileInfo)); }
+            }
+           
+            return work;
+        }
         #endregion
 
         #region Scripted File, Dependency Injection
@@ -425,7 +465,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
             {
                 if (TryGetScriptedFile(out IFileValue? file))
                 {
-                    TryParseContent(ref value, out _);
+                    TryParseScripted(ref value, out _);
                     file.FileContent = value;
                 }
 
@@ -441,7 +481,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <param name="exception">When parsing fails, the exception encountered while parsing.</param>
         /// <returns><see langword="true"/> if the content is valid or not associated with a recognized data format; otherwise,
         /// <see langword="false"/>.</returns>
-        protected Boolean TryParseContent(ref String source, [NotNullWhen(false)] out Exception? exception)
+        protected Boolean TryParseScripted(ref String source, [NotNullWhen(false)] out Exception? exception)
         {
             exception = null;
 
@@ -465,12 +505,30 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// </summary>
         /// <param name="exception"></param>
         /// <returns></returns>
-        public Boolean TryParseContent([NotNullWhen(false)] out Exception? exception)
+        public Boolean TryParseScripted([NotNullWhen(false)] out Exception? exception)
         {
             String value = ScriptedFileContent; // Discarded
-            return TryParseContent(ref value, out exception);
+            return TryParseScripted(ref value, out exception);
         }
 
+        /// <summary>
+        /// Builds the WorkItem to Open the Scripted File, if possible.
+        /// If a valid file cannot be found, no work item is returned.
+        /// </summary>
+        /// <returns></returns>
+        public IReadOnlyList<WorkItem> OpenScripted()
+        {
+            List<WorkItem> work = new List<WorkItem>();
+
+            if (TryGetScriptedFile(out IFileValue? file))
+            {
+                FileInfo fileInfo = new FileInfo(Path.Combine(ScriptedDirectoryName, ScriptedFileName));
+                if (fileInfo.Exists)
+                { work.AddRange(file.Open(fileInfo)); }
+            }
+
+            return work;
+        }
         #endregion
 
         /// <inheritdoc/>
