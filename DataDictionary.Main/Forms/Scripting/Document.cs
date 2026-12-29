@@ -476,7 +476,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 && document.TryGetTransformFile(out IFileValue? file))
             {
                 Boolean canEdit = !new TransformIndex(document).HasValue;
-                transformFileNameData.Enabled = canEdit;
+                transformFileContentData.Enabled = canEdit;
 
                 file.FileContent.TryParse(out XDocument? _, out Exception? exception);
                 errorProvider.SetError(transformFileContentData, exception);

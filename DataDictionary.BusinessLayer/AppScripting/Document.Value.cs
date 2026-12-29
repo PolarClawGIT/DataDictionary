@@ -179,11 +179,11 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// If a valid file cannot be found, no work item is returned.
         /// </summary>
         /// <returns></returns>
-        public IReadOnlyList<WorkItem> OpenStructured() 
+        public IReadOnlyList<WorkItem> OpenStructured()
         {
             List<WorkItem> work = new List<WorkItem>();
 
-            if(TryGetStructuredFile(out IFileValue? file))
+            if (TryGetStructuredFile(out IFileValue? file))
             {
                 FileInfo fileInfo = new FileInfo(Path.Combine(StructuredDirectoryName, StructuredFileName));
                 if (fileInfo.Exists)
@@ -363,14 +363,21 @@ namespace DataDictionary.BusinessLayer.AppScripting
         {
             List<WorkItem> work = new List<WorkItem>();
 
-            if (TryGetTransformFile(out IFileValue? file)
-                && !new TransformIndex(this).HasValue)
-            {
+            if (GetTransformFile(this) is IFileValue transform
+                && String.IsNullOrWhiteSpace(transform.FileContent))
+            {   // Transform Script is in the Transform object. Try to load it from a file if empty.
                 FileInfo fileInfo = new FileInfo(Path.Combine(TransformDirectoryName, TransformFileName));
                 if (fileInfo.Exists)
-                { work.AddRange(file.Open(fileInfo)); }
+                { work.AddRange(transform.Open(fileInfo)); }
             }
-           
+            else
+            {   // Transform script is local to the Document
+                FileInfo fileInfo = new FileInfo(Path.Combine(TransformDirectoryName, TransformFileName));
+                if (fileInfo.Exists)
+                { work.AddRange(TransformFile.Open(fileInfo)); }
+            }
+
+
             return work;
         }
         #endregion
@@ -571,7 +578,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         {
             exception = null;
 
-            if(String.IsNullOrWhiteSpace(TransformFileContent))
+            if (String.IsNullOrWhiteSpace(TransformFileContent))
             { throw new ArgumentNullException(nameof(TransformFileContent)); }
 
             if (String.IsNullOrWhiteSpace(StructuredFileContent))
