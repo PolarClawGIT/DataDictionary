@@ -58,9 +58,13 @@ namespace DataDictionary.Main.Forms.Scripting
                 directory = null;
                 file = null;
 
+                if(TemplateData.TryGetCurrent(out TemplateValue? template))
+                { directory = template; }
+
                 if (TransformData.TryGetCurrent(out TransformValue? transform))
-                { directory = transform; file = transform; return true; }
-                else { return false; }
+                { file = transform; }
+
+                return directory is not null && file is not null;
             }
         }
     }
