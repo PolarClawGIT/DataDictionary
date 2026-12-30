@@ -36,6 +36,11 @@ namespace DataDictionary.BusinessLayer.ToolSet
         /// </summary>
         String FileContent { get; set; }
 
+        // TODO: Consider moving FileIO calls to the Data Layer.
+        // Reasoning is that Business Layer should not know where the data is located.
+        // The Data Layer deals with getting or storing of the data.
+        // This would better isolate system.IO calls making the Business Layer easer to test.
+
         /// <summary>
         /// Generate the WorkItems for Opens the File and loads it to the FileContent property
         /// </summary>
