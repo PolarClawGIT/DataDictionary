@@ -2,6 +2,7 @@
 using DataDictionary.BusinessLayer.ToolSet;
 using System.Diagnostics.CodeAnalysis;
 using Toolbox.BindingTable;
+using Toolbox.Threading;
 
 namespace DataDictionary.Main.Forms.Scripting
 {
@@ -43,6 +44,22 @@ namespace DataDictionary.Main.Forms.Scripting
                     ex.Data.Add(nameof(TransformData.Count), TransformData.Count);
                     throw ex;
                 }
+            }
+
+            public IReadOnlyList<WorkItem> OpenFiles()
+            {
+                List<WorkItem> work = new List<WorkItem>();
+
+                if (TemplateData.TryGetCurrent(out TemplateValue? template)
+                    && TransformData.TryGetCurrent(out TransformValue? transform)
+                    && String.IsNullOrWhiteSpace(transform.FileContent))
+                {
+                    FileInfo fileInfo = new FileInfo(Path.Combine(template.InitialDirectory, transform.TransformFileName ?? String.Empty));
+                    if (fileInfo.Exists)
+                    { work.AddRange(transform.Open(fileInfo)); }
+                }
+
+                return work;
             }
 
             public Boolean TryCreate(ITemplateIndex templateIndex, ref TransformIndex transform, [NotNullWhen(false)] out Exception? exception)

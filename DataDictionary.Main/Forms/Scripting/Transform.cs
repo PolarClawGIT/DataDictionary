@@ -58,7 +58,7 @@ namespace DataDictionary.Main.Forms.Scripting
             if (transformIndex.HasValue)
             {
                 formBinding.LoadValue(transformIndex);
-                DoBinding();
+                DoWork(formBinding.OpenFiles(), onCompleting);
             }
             else if (formBinding.TryCreate(templateIndex, ref transformIndex, out Exception? exception))
             {
@@ -68,6 +68,9 @@ namespace DataDictionary.Main.Forms.Scripting
             }
             else
             { IsLocked(true); throw exception; }
+
+            void onCompleting(RunWorkerCompletedEventArgs args)
+            { DoBinding(); }
 
             void DoBinding()
             {
