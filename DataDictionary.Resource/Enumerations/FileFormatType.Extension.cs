@@ -49,11 +49,14 @@ namespace DataDictionary.Resource.Enumerations
         public static Boolean IsFileFormat (this FileFormatType value, String? fileName)
         {
             FileFormatEnumeration formats = FileFormatEnumeration.GetValue(value);
+            String fileExtension = Path.GetExtension(fileName ?? String.Empty);
             Boolean result = false;
 
             foreach (var pattern in formats.Extensions)
             {   // Google AI result. Changes common file patterns into a Regular expression and test for match.
-                String regexPattern = "^" + Regex.Escape(pattern).Replace("\\*", ".*").Replace("\\?", ".") + "$";
+                String regexPattern = Regex.Escape(pattern).Replace("\\*", ".*").Replace("\\?", ".") + "$";
+
+
 
                 if(fileName is String && Regex.IsMatch(fileName, regexPattern, RegexOptions.IgnoreCase))
                 { result = true; }

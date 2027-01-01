@@ -30,8 +30,6 @@
         {
             components = new System.ComponentModel.Container();
             TableLayoutPanel transformLayout;
-            TableLayoutPanel detailLayout;
-            GroupBox scriptGroupBox;
             TableLayoutPanel scriptFileLayout;
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Transform));
             GroupBox filePatternGroup;
@@ -43,7 +41,6 @@
             transformLocalPath = new DataDictionary.Main.Controls.TextBoxData();
             scriptFileNameData = new DataDictionary.Main.Controls.SelectTextBoxData();
             scriptData = new DataDictionary.Main.Controls.TextBoxData();
-            schemaIdData = new DataDictionary.Main.Controls.ComboBoxData();
             documentTab = new TabPage();
             fileLayout = new TableLayoutPanel();
             relativePathData = new DataDictionary.Main.Controls.SelectTextBoxData();
@@ -53,7 +50,7 @@
             documentLocalPathData = new DataDictionary.Main.Controls.TextBoxData();
             fileExtensionData = new DataDictionary.Main.Controls.ComboBoxData();
             documentData = new DataGridView();
-            FileNameColumn = new DataGridViewTextBoxColumn();
+            documentTitleColumn = new DataGridViewTextBoxColumn();
             documentToolStrip = new ToolStrip();
             documentNewCommand = new ToolStripButton();
             documentOpenCommand = new ToolStripButton();
@@ -67,8 +64,6 @@
             bindingSchema = new BindingSource(components);
             bindingDocument = new BindingSource(components);
             transformLayout = new TableLayoutPanel();
-            detailLayout = new TableLayoutPanel();
-            scriptGroupBox = new GroupBox();
             scriptFileLayout = new TableLayoutPanel();
             filePatternGroup = new GroupBox();
             filePatternLayout = new TableLayoutPanel();
@@ -76,8 +71,6 @@
             transformLayout.SuspendLayout();
             transformTabs.SuspendLayout();
             transformTab.SuspendLayout();
-            detailLayout.SuspendLayout();
-            scriptGroupBox.SuspendLayout();
             scriptFileLayout.SuspendLayout();
             documentTab.SuspendLayout();
             fileLayout.SuspendLayout();
@@ -106,7 +99,7 @@
             transformLayout.RowStyles.Add(new RowStyle());
             transformLayout.RowStyles.Add(new RowStyle());
             transformLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            transformLayout.Size = new Size(565, 640);
+            transformLayout.Size = new Size(531, 640);
             transformLayout.TabIndex = 5;
             // 
             // templateTitleData
@@ -118,7 +111,7 @@
             templateTitleData.Multiline = false;
             templateTitleData.Name = "templateTitleData";
             templateTitleData.ReadOnly = true;
-            templateTitleData.Size = new Size(559, 44);
+            templateTitleData.Size = new Size(525, 44);
             templateTitleData.TabIndex = 0;
             templateTitleData.WordWrap = true;
             // 
@@ -130,124 +123,77 @@
             transformTabs.Location = new Point(3, 103);
             transformTabs.Name = "transformTabs";
             transformTabs.SelectedIndex = 0;
-            transformTabs.Size = new Size(559, 534);
+            transformTabs.Size = new Size(525, 534);
             transformTabs.TabIndex = 6;
             // 
             // transformTab
             // 
             transformTab.BackColor = SystemColors.Control;
-            transformTab.Controls.Add(detailLayout);
+            transformTab.Controls.Add(scriptFileLayout);
             transformTab.Location = new Point(4, 24);
             transformTab.Name = "transformTab";
             transformTab.Padding = new Padding(3);
-            transformTab.Size = new Size(551, 506);
+            transformTab.Size = new Size(517, 506);
             transformTab.TabIndex = 0;
             transformTab.Text = "Transform";
             // 
-            // detailLayout
-            // 
-            detailLayout.ColumnCount = 1;
-            detailLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            detailLayout.Controls.Add(scriptGroupBox, 0, 1);
-            detailLayout.Controls.Add(schemaIdData, 0, 0);
-            detailLayout.Dock = DockStyle.Fill;
-            detailLayout.Location = new Point(3, 3);
-            detailLayout.Name = "detailLayout";
-            detailLayout.RowCount = 2;
-            detailLayout.RowStyles.Add(new RowStyle());
-            detailLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            detailLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
-            detailLayout.Size = new Size(545, 500);
-            detailLayout.TabIndex = 7;
-            // 
-            // scriptGroupBox
-            // 
-            scriptGroupBox.Controls.Add(scriptFileLayout);
-            scriptGroupBox.Dock = DockStyle.Fill;
-            scriptGroupBox.Location = new Point(3, 55);
-            scriptGroupBox.Name = "scriptGroupBox";
-            scriptGroupBox.Size = new Size(539, 442);
-            scriptGroupBox.TabIndex = 6;
-            scriptGroupBox.TabStop = false;
-            scriptGroupBox.Text = "Script (Process)";
-            // 
             // scriptFileLayout
             // 
-            scriptFileLayout.ColumnCount = 2;
-            scriptFileLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            scriptFileLayout.ColumnCount = 1;
             scriptFileLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             scriptFileLayout.Controls.Add(transformLocalPath, 0, 0);
             scriptFileLayout.Controls.Add(scriptFileNameData, 0, 1);
             scriptFileLayout.Controls.Add(scriptData, 0, 2);
             scriptFileLayout.Dock = DockStyle.Fill;
-            scriptFileLayout.Location = new Point(3, 19);
+            scriptFileLayout.Location = new Point(3, 3);
             scriptFileLayout.Name = "scriptFileLayout";
             scriptFileLayout.RowCount = 3;
             scriptFileLayout.RowStyles.Add(new RowStyle());
             scriptFileLayout.RowStyles.Add(new RowStyle());
             scriptFileLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             scriptFileLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
-            scriptFileLayout.Size = new Size(533, 420);
-            scriptFileLayout.TabIndex = 7;
+            scriptFileLayout.Size = new Size(511, 500);
+            scriptFileLayout.TabIndex = 8;
             // 
             // transformLocalPath
             // 
             transformLocalPath.AutoSize = true;
-            scriptFileLayout.SetColumnSpan(transformLocalPath, 4);
+            scriptFileLayout.SetColumnSpan(transformLocalPath, 3);
             transformLocalPath.Dock = DockStyle.Fill;
             transformLocalPath.HeaderText = "Local Path";
             transformLocalPath.Location = new Point(3, 3);
             transformLocalPath.Multiline = false;
             transformLocalPath.Name = "transformLocalPath";
             transformLocalPath.ReadOnly = true;
-            transformLocalPath.Size = new Size(527, 44);
+            transformLocalPath.Size = new Size(505, 44);
             transformLocalPath.TabIndex = 8;
             transformLocalPath.WordWrap = false;
-            transformLocalPath.Validated += TransformLocalPath_Validated;
             // 
             // scriptFileNameData
             // 
             scriptFileNameData.AutoSize = true;
             scriptFileNameData.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            scriptFileLayout.SetColumnSpan(scriptFileNameData, 2);
             scriptFileNameData.Dock = DockStyle.Fill;
             scriptFileNameData.HeaderText = "Script File";
             scriptFileNameData.Location = new Point(3, 53);
             scriptFileNameData.Name = "scriptFileNameData";
             scriptFileNameData.ReadOnly = false;
             scriptFileNameData.SelectIcon = (Image)resources.GetObject("scriptFileNameData.SelectIcon");
-            scriptFileNameData.Size = new Size(527, 44);
+            scriptFileNameData.Size = new Size(505, 44);
             scriptFileNameData.TabIndex = 1;
-            scriptFileNameData.Validated += ScriptFileNameData_Validated;
-            scriptFileNameData.SelectCommand += ScriptFileNameData_SelectCommand;
             // 
             // scriptData
             // 
             scriptData.AutoSize = true;
-            scriptFileLayout.SetColumnSpan(scriptData, 2);
             scriptData.Dock = DockStyle.Fill;
             scriptData.HeaderText = "Script Code";
             scriptData.Location = new Point(3, 103);
             scriptData.Multiline = true;
             scriptData.Name = "scriptData";
             scriptData.ReadOnly = false;
-            scriptData.Size = new Size(527, 314);
+            scriptData.Size = new Size(505, 394);
             scriptData.TabIndex = 2;
             scriptData.WordWrap = false;
-            // 
-            // schemaIdData
-            // 
-            schemaIdData.AutoSize = true;
-            schemaIdData.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            schemaIdData.Dock = DockStyle.Fill;
-            schemaIdData.DropDownStyle = ComboBoxStyle.DropDownList;
-            schemaIdData.HeaderText = "Schema (Input)";
-            schemaIdData.Location = new Point(3, 3);
-            schemaIdData.Name = "schemaIdData";
-            schemaIdData.ReadOnly = false;
-            schemaIdData.Size = new Size(539, 46);
-            schemaIdData.TabIndex = 7;
-            schemaIdData.Validated += SchemaIdData_Validated;
             // 
             // documentTab
             // 
@@ -256,7 +202,7 @@
             documentTab.Location = new Point(4, 24);
             documentTab.Name = "documentTab";
             documentTab.Padding = new Padding(3);
-            documentTab.Size = new Size(551, 506);
+            documentTab.Size = new Size(517, 506);
             documentTab.TabIndex = 1;
             documentTab.Text = "Documents";
             // 
@@ -274,7 +220,7 @@
             fileLayout.RowStyles.Add(new RowStyle());
             fileLayout.RowStyles.Add(new RowStyle());
             fileLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            fileLayout.Size = new Size(545, 500);
+            fileLayout.Size = new Size(511, 500);
             fileLayout.TabIndex = 5;
             // 
             // filePatternGroup
@@ -284,7 +230,7 @@
             filePatternGroup.Dock = DockStyle.Fill;
             filePatternGroup.Location = new Point(3, 28);
             filePatternGroup.Name = "filePatternGroup";
-            filePatternGroup.Size = new Size(539, 176);
+            filePatternGroup.Size = new Size(505, 176);
             filePatternGroup.TabIndex = 15;
             filePatternGroup.TabStop = false;
             filePatternGroup.Text = "File Pattern";
@@ -311,7 +257,7 @@
             filePatternLayout.RowStyles.Add(new RowStyle());
             filePatternLayout.RowStyles.Add(new RowStyle());
             filePatternLayout.RowStyles.Add(new RowStyle());
-            filePatternLayout.Size = new Size(533, 154);
+            filePatternLayout.Size = new Size(499, 154);
             filePatternLayout.TabIndex = 0;
             // 
             // relativePathData
@@ -325,7 +271,7 @@
             relativePathData.Name = "relativePathData";
             relativePathData.ReadOnly = false;
             relativePathData.SelectIcon = (Image)resources.GetObject("relativePathData.SelectIcon");
-            relativePathData.Size = new Size(302, 46);
+            relativePathData.Size = new Size(268, 46);
             relativePathData.TabIndex = 10;
             relativePathData.Validated += RelativePathData_Validated;
             relativePathData.SelectCommand += RelativePathData_SelectCommand;
@@ -391,7 +337,7 @@
             documentLocalPathData.Multiline = false;
             documentLocalPathData.Name = "documentLocalPathData";
             documentLocalPathData.ReadOnly = true;
-            documentLocalPathData.Size = new Size(527, 44);
+            documentLocalPathData.Size = new Size(493, 44);
             documentLocalPathData.TabIndex = 7;
             documentLocalPathData.WordWrap = false;
             // 
@@ -405,7 +351,7 @@
             fileExtensionData.Location = new Point(354, 105);
             fileExtensionData.Name = "fileExtensionData";
             fileExtensionData.ReadOnly = false;
-            fileExtensionData.Size = new Size(176, 46);
+            fileExtensionData.Size = new Size(142, 46);
             fileExtensionData.TabIndex = 8;
             // 
             // documentData
@@ -413,28 +359,28 @@
             documentData.AllowUserToAddRows = false;
             documentData.AllowUserToDeleteRows = false;
             documentData.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            documentData.Columns.AddRange(new DataGridViewColumn[] { FileNameColumn });
+            documentData.Columns.AddRange(new DataGridViewColumn[] { documentTitleColumn });
             documentData.Dock = DockStyle.Fill;
             documentData.Location = new Point(3, 210);
             documentData.Name = "documentData";
             documentData.ReadOnly = true;
-            documentData.Size = new Size(539, 287);
+            documentData.Size = new Size(505, 287);
             documentData.TabIndex = 9;
             // 
-            // FileNameColumn
+            // documentTitleColumn
             // 
-            FileNameColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            FileNameColumn.DataPropertyName = "ScriptedFileName";
-            FileNameColumn.HeaderText = "File Name";
-            FileNameColumn.Name = "FileNameColumn";
-            FileNameColumn.ReadOnly = true;
+            documentTitleColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            documentTitleColumn.DataPropertyName = "DocumentTitle";
+            documentTitleColumn.HeaderText = "Document Title";
+            documentTitleColumn.Name = "documentTitleColumn";
+            documentTitleColumn.ReadOnly = true;
             // 
             // documentToolStrip
             // 
             documentToolStrip.Items.AddRange(new ToolStripItem[] { documentNewCommand, documentOpenCommand });
             documentToolStrip.Location = new Point(0, 0);
             documentToolStrip.Name = "documentToolStrip";
-            documentToolStrip.Size = new Size(545, 25);
+            documentToolStrip.Size = new Size(511, 25);
             documentToolStrip.TabIndex = 14;
             documentToolStrip.Text = "Document Tools";
             // 
@@ -467,7 +413,7 @@
             transformTitleData.Multiline = false;
             transformTitleData.Name = "transformTitleData";
             transformTitleData.ReadOnly = false;
-            transformTitleData.Size = new Size(559, 44);
+            transformTitleData.Size = new Size(525, 44);
             transformTitleData.TabIndex = 1;
             transformTitleData.WordWrap = true;
             // 
@@ -487,7 +433,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(565, 665);
+            ClientSize = new Size(531, 665);
             Controls.Add(transformLayout);
             Name = "Transform";
             Text = "Transform";
@@ -497,9 +443,6 @@
             transformLayout.PerformLayout();
             transformTabs.ResumeLayout(false);
             transformTab.ResumeLayout(false);
-            detailLayout.ResumeLayout(false);
-            detailLayout.PerformLayout();
-            scriptGroupBox.ResumeLayout(false);
             scriptFileLayout.ResumeLayout(false);
             scriptFileLayout.PerformLayout();
             documentTab.ResumeLayout(false);
@@ -536,22 +479,21 @@
         private ToolStripButton documentOpenCommand;
         private BindingSource bindingTemplate;
         private BindingSource bindingTransform;
-        private DataGridViewTextBoxColumn FileNameColumn;
         private FolderBrowserDialog folderBrowserDialog;
         private OpenFileDialog openFileDialog;
         private ErrorProvider errorProvider;
         private SaveFileDialog saveFileDialog;
-        private Controls.SelectTextBoxData scriptFileNameData;
-        private Controls.TextBoxData scriptData;
-        private Controls.ComboBoxData schemaIdData;
         private Controls.TextBoxData filePrefixData;
         private Controls.TextBoxData fileSuffixData;
         private Controls.TextBoxData documentLocalPathData;
         private Controls.ComboBoxData fileExtensionData;
-        private Controls.TextBoxData transformLocalPath;
         private Controls.SelectTextBoxData relativePathData;
         private Controls.ComboBoxData rootFolderData;
         private BindingSource bindingSchema;
         private BindingSource bindingDocument;
+        private DataGridViewTextBoxColumn documentTitleColumn;
+        private Controls.TextBoxData transformLocalPath;
+        private Controls.SelectTextBoxData scriptFileNameData;
+        private Controls.TextBoxData scriptData;
     }
 }

@@ -58,7 +58,9 @@
             documentToolStrip = new ToolStrip();
             documentNewCommand = new ToolStripButton();
             documentOpenCommand = new ToolStripButton();
+            documentDeleteCommand = new ToolStripButton();
             documentData = new DataGridView();
+            documentTitleColumn = new DataGridViewTextBoxColumn();
             bindingTemplate = new BindingSource(components);
             bindingSchema = new BindingSource(components);
             bindingTransform = new BindingSource(components);
@@ -68,7 +70,6 @@
             folderBrowserDialog = new FolderBrowserDialog();
             openFileDialog = new OpenFileDialog();
             errorProvider = new ErrorProvider(components);
-            documentTitleColumn = new DataGridViewTextBoxColumn();
             templateLayout = new TableLayoutPanel();
             schemaLayout = new TableLayoutPanel();
             transformLayout = new TableLayoutPanel();
@@ -401,7 +402,7 @@
             // 
             // documentToolStrip
             // 
-            documentToolStrip.Items.AddRange(new ToolStripItem[] { documentNewCommand, documentOpenCommand });
+            documentToolStrip.Items.AddRange(new ToolStripItem[] { documentNewCommand, documentOpenCommand, documentDeleteCommand });
             documentToolStrip.Location = new Point(0, 0);
             documentToolStrip.Name = "documentToolStrip";
             documentToolStrip.Size = new Size(450, 25);
@@ -428,6 +429,17 @@
             documentOpenCommand.Text = "open Document";
             documentOpenCommand.Click += DocumentOpenCommand_Click;
             // 
+            // documentDeleteCommand
+            // 
+            documentDeleteCommand.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            documentDeleteCommand.Image = (Image)resources.GetObject("documentDeleteCommand.Image");
+            documentDeleteCommand.ImageTransparentColor = Color.Magenta;
+            documentDeleteCommand.Name = "documentDeleteCommand";
+            documentDeleteCommand.Size = new Size(23, 22);
+            documentDeleteCommand.Text = "toolStripButton1";
+            documentDeleteCommand.ToolTipText = "delete Document";
+            documentDeleteCommand.Click += DocumentDeleteCommand_Click;
+            // 
             // documentData
             // 
             documentData.AllowUserToAddRows = false;
@@ -441,14 +453,25 @@
             documentData.Size = new Size(444, 249);
             documentData.TabIndex = 7;
             // 
+            // documentTitleColumn
+            // 
+            documentTitleColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            documentTitleColumn.DataPropertyName = "DocumentTitle";
+            documentTitleColumn.HeaderText = "Document Title";
+            documentTitleColumn.Name = "documentTitleColumn";
+            documentTitleColumn.ReadOnly = true;
+            // 
             // bindingSchema
             // 
             bindingSchema.CurrentChanged += BindingSchema_CurrentChanged;
-            bindingSchema.ListChanged += BindingSchema_ListChanged;
             // 
             // bindingTransform
             // 
             bindingTransform.CurrentChanged += BindingTransform_CurrentChanged;
+            // 
+            // bindingDocument
+            // 
+            bindingDocument.CurrentChanged += BindingDocument_CurrentChanged;
             // 
             // contextTemplate
             // 
@@ -462,14 +485,6 @@
             // errorProvider
             // 
             errorProvider.ContainerControl = this;
-            // 
-            // DocumentTitleColumn
-            // 
-            documentTitleColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            documentTitleColumn.DataPropertyName = "DocumentTitle";
-            documentTitleColumn.HeaderText = "Document Name";
-            documentTitleColumn.Name = "documentTitleColumn";
-            documentTitleColumn.ReadOnly = true;
             // 
             // Template
             // 
@@ -551,5 +566,6 @@
         private ToolStripButton documentNewCommand;
         private Controls.TextBoxData localPathData;
         private DataGridViewTextBoxColumn documentTitleColumn;
+        private ToolStripButton documentDeleteCommand;
     }
 }

@@ -76,26 +76,22 @@ namespace Toolbox.BindingTable
                     OrderBy(OrderBy).
                     Union(directAdd).
                     ToList();
+
                 List<TRow> toInsert = targetState.
                     Except(this, ReferenceEqualityComparer.Instance).
                     OfType<TRow>().
                     ToList();
+
                 List<TRow> toDelete = this.
                     Except(targetState, ReferenceEqualityComparer.Instance).
                     OfType<TRow>().
                     ToList();
 
-                if (e.ListChangedType is ListChangedType.ItemAdded or ListChangedType.Reset)
-                {
-                    foreach (var item in toInsert)
-                    { base.InsertItem(base.Count, item); }
-                }
+                foreach (var item in toInsert)
+                { base.InsertItem(base.Count, item); }
 
-                if (e.ListChangedType is ListChangedType.ItemDeleted or ListChangedType.Reset)
-                {
-                    foreach (var item in toDelete)
-                    { base.RemoveItem(this.IndexOf(item)); }
-                }
+                foreach (var item in toDelete)
+                { base.RemoveItem(this.IndexOf(item)); }
             }
         }
 

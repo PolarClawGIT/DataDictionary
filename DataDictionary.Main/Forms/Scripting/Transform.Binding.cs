@@ -1,8 +1,8 @@
 ﻿using DataDictionary.BusinessLayer.AppScripting;
 using DataDictionary.BusinessLayer.ToolSet;
-using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using Toolbox.BindingTable;
+using Toolbox.Threading;
 
 namespace DataDictionary.Main.Forms.Scripting
 {
@@ -14,8 +14,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
             public DataBinding<TemplateValue> TemplateData { get; }
             public DataBinding<TransformValue> TransformData { get; }
-            public DataBinding<DocumentSubjectValue> DocumentData { get; }
-            public IBindingList<SchemaDefinitionValue> SchemaData { get; private set; }
+            public DataBinding<DocumentValue> DocumentData { get; }
 
             //public required Action<IEnumerable<WorkItem>, Action<RunWorkerCompletedEventArgs>?> DoWork { get; init; }
 
@@ -26,8 +25,7 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 TemplateData = new DataBinding<TemplateValue>(templateBinding, GetData);
                 TransformData = new DataBinding<TransformValue>(transformBinding, () => GetData().Transforms);
-                DocumentData = new DataBinding<DocumentSubjectValue>(documentBinding, () => GetData().DocumentSubjects);
-                SchemaData = new BindingView<SchemaDefinitionValue>(GetData().Schemata, w => false); ;
+                DocumentData = new DataBinding<DocumentValue>(documentBinding, () => GetData().Documents);
                 GetLocked = TemplateData.GetLocked;
                 GetAuthorization = () => TemplateData.GetAuthorization(BusinessData.Authorization);
             }
@@ -35,14 +33,33 @@ namespace DataDictionary.Main.Forms.Scripting
             public override void LoadValue(TransformIndex key)
             {
                 TransformData.LoadBinding(w => key.Equals(w));
-                if (TransformData.TryGetCurrent(out TransformValue? transformValue))
-                {
-                    TemplateIndex templateKey = new TemplateIndex(transformValue);
-                    TemplateData.LoadBinding(w => templateKey.Equals(w));
-                    DocumentData.LoadBinding(w => templateKey.Equals(w));
+                DocumentData.LoadBinding(w => key.Equals(w));
 
-                    SchemaData = new BindingView<SchemaDefinitionValue>(GetData().Schemata, w => templateKey.Equals(w));
+                if (TransformData.TryGetSingle(out TransformValue? transformValue))
+                { TemplateData.LoadBinding(w => new TemplateIndex(transformValue).Equals(w)); }
+                else
+                {   // Should never occur.
+                    Exception ex = new InvalidOperationException("Zero or many by key exists");
+                    ex.Data.Add(nameof(key), key);
+                    ex.Data.Add(nameof(TransformData.Count), TransformData.Count);
+                    throw ex;
                 }
+            }
+
+            public IReadOnlyList<WorkItem> OpenFiles()
+            {
+                List<WorkItem> work = new List<WorkItem>();
+
+                if (TemplateData.TryGetCurrent(out TemplateValue? template)
+                    && TransformData.TryGetCurrent(out TransformValue? transform)
+                    && String.IsNullOrWhiteSpace(transform.FileContent))
+                {
+                    FileInfo fileInfo = new FileInfo(Path.Combine(template.InitialDirectory, transform.TransformFileName ?? String.Empty));
+                    if (fileInfo.Exists)
+                    { work.AddRange(transform.Open(fileInfo)); }
+                }
+
+                return work;
             }
 
             public Boolean TryCreate(ITemplateIndex templateIndex, ref TransformIndex transform, [NotNullWhen(false)] out Exception? exception)
@@ -58,9 +75,13 @@ namespace DataDictionary.Main.Forms.Scripting
                 directory = null;
                 file = null;
 
+                if(TemplateData.TryGetCurrent(out TemplateValue? template))
+                { directory = template; }
+
                 if (TransformData.TryGetCurrent(out TransformValue? transform))
-                { directory = transform; file = transform; return true; }
-                else { return false; }
+                { file = transform; }
+
+                return directory is not null && file is not null;
             }
         }
     }

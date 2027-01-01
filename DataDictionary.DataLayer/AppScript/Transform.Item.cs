@@ -9,7 +9,6 @@ namespace DataDictionary.DataLayer.AppScript
     /// Interface for the Scripting Transform
     /// </summary>
     public interface ITransformItem : ITransformKey, ITemplateKey, ITransformKeyName,
-        ISchemaDefinitionKey,
         IDocumentDirectory, IDocumentFilePattern
     {
         /// <summary>
@@ -45,13 +44,6 @@ namespace DataDictionary.DataLayer.AppScript
         {
             get { return GetValue<Guid>(nameof(TemplateId)); }
             protected set { SetValue(nameof(TemplateId), value); }
-        }
-
-        /// <inheritdoc/>
-        public virtual Guid? SchemaId
-        {
-            get { return GetValue<Guid>(nameof(SchemaId)); }
-            set { SetValue(nameof(SchemaId), value); }
         }
 
         /// <inheritdoc/>
@@ -129,6 +121,7 @@ namespace DataDictionary.DataLayer.AppScript
         {
             if (TransformId is null) { TransformId = Guid.NewGuid(); }
             if (String.IsNullOrWhiteSpace(TransformTitle)) { TransformTitle = "(new Transform)"; }
+            if (TemplateId is null) { TemplateId = Guid.Empty; }
 
             Temporal = new TemporalItem()
             {
@@ -148,8 +141,7 @@ namespace DataDictionary.DataLayer.AppScript
         [
             new DataColumn(nameof(TransformId), typeof(Guid)){ AllowDBNull = false},
             new DataColumn(nameof(TransformTitle), typeof(String)){ AllowDBNull = false},
-            new DataColumn(nameof(TemplateId), typeof(Guid)){ AllowDBNull = true},
-            new DataColumn(nameof(SchemaId), typeof(Guid)){ AllowDBNull = true},
+            new DataColumn(nameof(TemplateId), typeof(Guid)){ AllowDBNull = false},
             new DataColumn(nameof(TransformScript), typeof(String)){ AllowDBNull = true},
             new DataColumn(nameof(TransformFileName), typeof(String)){ AllowDBNull = true},
             new DataColumn(nameof(RootFolder), typeof(String)){ AllowDBNull = true},

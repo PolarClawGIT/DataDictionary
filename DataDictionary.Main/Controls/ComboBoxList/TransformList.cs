@@ -42,6 +42,7 @@ namespace DataDictionary.Main.Controls.ComboBoxList
                     t.OnPropertyChanged(t.PropertyChanged, nameof(t.TransformTitle));
                 },
                 orderBy: (o) => o.TransformTitle);
+
             comboList.BindTo(control, () => nameof(TransformId), () => nameof(TransformTitle));
         }
 

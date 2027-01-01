@@ -71,7 +71,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         }
 
         /// <summary>
-        /// Format an XDocument into a String that is easy to read.
+        /// Format XDocument into a String that is easy to read.
         /// </summary>
         /// <param name="source"></param>
         /// <returns></returns>

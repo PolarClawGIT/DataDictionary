@@ -54,6 +54,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
             documentNewCommand.Image = ScopeType.ScriptingDocument.GetImage(ButtonType.Add);
             documentOpenCommand.Image = ScopeType.ScriptingDocument.GetImage(ButtonType.Open);
+            documentDeleteCommand.Image = ScopeType.ScriptingDocument.GetImage(ButtonType.Delete);
         }
 
         public Template(ITemplateIndex? template) : this()
@@ -110,18 +111,15 @@ namespace DataDictionary.Main.Forms.Scripting
 
                 // Schema Tab
                 formBinding.SchemaData.AddBinding(schemaData);
-                schemaOpenCommand.Enabled = false;
-                schemaDeleteCommand.Enabled = false;
+                BindingSchema_CurrentChanged(bindingSchema, new EventArgs());
 
                 // Transform Tab
                 formBinding.TransformData.AddBinding(transformsData);
-                transformOpenCommand.Enabled = false;
-                transformDeleteCommand.Enabled = false;
+                BindingTransform_CurrentChanged(bindingTransform, new EventArgs());
 
                 // Document Tab
                 formBinding.DocumentData.AddBinding(documentData);
-
-
+                BindingDocument_CurrentChanged(bindingDocument, new EventArgs());
 
                 // Security
                 ValidateChildren();
@@ -194,14 +192,15 @@ namespace DataDictionary.Main.Forms.Scripting
                 Activate(() => new Forms.Scripting.SchemaDefinition(
                     template: templateIndex,
                     schema: value,
-                    getData: formBinding.GetData));
+                    getData: formBinding.GetData),
+                    (form) => form.IsOpenItem(value));
             }
         }
 
         private void SchemaDeleteCommand_Click(object sender, EventArgs e)
         {
             if (formBinding.SchemaData.TryGetCurrent(out SchemaDefinitionValue? value))
-            { formBinding.Remove(value); }
+            { formBinding.SchemaData.Remove(value); }
         }
 
 
@@ -216,19 +215,6 @@ namespace DataDictionary.Main.Forms.Scripting
             {
                 schemaOpenCommand.Enabled = false;
                 schemaDeleteCommand.Enabled = false;
-            }
-        }
-
-        private void BindingSchema_ListChanged(object sender, ListChangedEventArgs e)
-        {
-            if (e.ListChangedType is ListChangedType.ItemAdded or ListChangedType.ItemDeleted or ListChangedType.Reset)
-            {
-                if (formBinding.SchemaData.Count == 0)
-                {
-                    // Things that must have at least one schema. Currently, nothing.
-                }
-                else
-                { }
             }
         }
 
@@ -247,14 +233,15 @@ namespace DataDictionary.Main.Forms.Scripting
                 Activate(() => new Forms.Scripting.Transform(
                     template: templateIndex,
                     transform: value,
-                    getData: formBinding.GetData));
+                    getData: formBinding.GetData),
+                    (form) => form.IsOpenItem(value));
             }
         }
 
         private void TransformDeleteCommand_Click(object sender, EventArgs e)
         {
             if (formBinding.TransformData.TryGetCurrent(out TransformValue? value))
-            { formBinding.Remove(value); }
+            { formBinding.TransformData.Remove(value); }
         }
 
 
@@ -277,7 +264,6 @@ namespace DataDictionary.Main.Forms.Scripting
         {
             Activate(() => new Forms.Scripting.Document(
                 template: templateIndex,
-                document: null,
                 getData: formBinding.GetData));
         }
 
@@ -286,9 +272,28 @@ namespace DataDictionary.Main.Forms.Scripting
             if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? value))
             {
                 Activate(() => new Forms.Scripting.Document(
-                    template: templateIndex,
                     document: value,
                     getData: formBinding.GetData));
+            }
+        }
+
+        private void DocumentDeleteCommand_Click(object sender, EventArgs e)
+        {
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? value))
+            { formBinding.DocumentData.Remove(value); }
+        }
+
+        private void BindingDocument_CurrentChanged(object sender, EventArgs e)
+        {
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? value))
+            {
+                documentOpenCommand.Enabled = true;
+                documentDeleteCommand.Enabled = true;
+            }
+            else
+            {
+                documentOpenCommand.Enabled = false;
+                documentDeleteCommand.Enabled = false;
             }
         }
 
@@ -314,6 +319,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 { current.InitialDirectory = folderBrowserDialog.SelectedPath; }
             }
         }
+
 
     }
 }

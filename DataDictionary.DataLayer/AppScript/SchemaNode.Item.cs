@@ -165,6 +165,7 @@ namespace DataDictionary.DataLayer.AppScript
         {
             if (NodeId is null) { NodeId = Guid.NewGuid(); }
             if (String.IsNullOrWhiteSpace(NodeName)) { NodeName = "(new Node)"; }
+            if (TemplateId is null) { TemplateId = Guid.Empty; }
             RenderOrder = 0;
 
             Temporal = new TemporalItem()
@@ -187,8 +188,8 @@ namespace DataDictionary.DataLayer.AppScript
         static readonly IReadOnlyList<DataColumn> columnDefinitions =
         [
             new DataColumn(nameof(NodeId), typeof(Guid)){ AllowDBNull = false},
-            new DataColumn(nameof(SchemaId), typeof(Guid)){ AllowDBNull = true},
-            new DataColumn(nameof(TemplateId), typeof(Guid)){ AllowDBNull = true},
+            new DataColumn(nameof(SchemaId), typeof(Guid)){ AllowDBNull = false},
+            new DataColumn(nameof(TemplateId), typeof(Guid)){ AllowDBNull = false},
             new DataColumn(nameof(ObjectScope), typeof(String)){ AllowDBNull = true},
             new DataColumn(nameof(ObjectProperty), typeof(String)){ AllowDBNull = true},
             new DataColumn(nameof(NodeName), typeof(String)){ AllowDBNull = true},

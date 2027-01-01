@@ -53,9 +53,9 @@
             schemaTab = new TabPage();
             schemaIdData = new DataDictionary.Main.Controls.ComboBoxData();
             schemaToolStrip = new ToolStrip();
-            schemaOpenCommand = new ToolStripButton();
-            schemaBuildCommand = new ToolStripButton();
-            schemaSaveCommand = new ToolStripButton();
+            structuredFileOpenCommand = new ToolStripButton();
+            structuredFileBuildCommand = new ToolStripButton();
+            structuredFileSaveCommand = new ToolStripButton();
             structuredFileNameData = new DataDictionary.Main.Controls.TextBoxData();
             structuredFileContentData = new DataDictionary.Main.Controls.TextBoxData();
             structuredFileLocationData = new DataDictionary.Main.Controls.TextBoxData();
@@ -73,15 +73,14 @@
             scriptedOpenCommand = new ToolStripButton();
             scriptedBuildCommand = new ToolStripButton();
             scriptedSaveCommand = new ToolStripButton();
-            scriptedFileName = new DataDictionary.Main.Controls.TextBoxData();
-            scriptedFileContent = new DataDictionary.Main.Controls.TextBoxData();
+            scriptedFileNameData = new DataDictionary.Main.Controls.TextBoxData();
+            scriptedFileContentData = new DataDictionary.Main.Controls.TextBoxData();
             scriptedFileLocationData = new DataDictionary.Main.Controls.TextBoxData();
             bindingTemplate = new BindingSource(components);
             bindingSchema = new BindingSource(components);
             bindingTransform = new BindingSource(components);
             bindingDocument = new BindingSource(components);
             errorProvider = new ErrorProvider(components);
-            bindingOther = new BindingSource(components);
             saveFileDialog = new SaveFileDialog();
             openFileDialog = new OpenFileDialog();
             bindingSubject = new BindingSource(components);
@@ -112,7 +111,6 @@
             ((System.ComponentModel.ISupportInitialize)bindingTransform).BeginInit();
             ((System.ComponentModel.ISupportInitialize)bindingDocument).BeginInit();
             ((System.ComponentModel.ISupportInitialize)errorProvider).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)bindingOther).BeginInit();
             ((System.ComponentModel.ISupportInitialize)bindingSubject).BeginInit();
             SuspendLayout();
             // 
@@ -158,7 +156,6 @@
             documentTitleData.Size = new Size(536, 44);
             documentTitleData.TabIndex = 1;
             documentTitleData.WordWrap = true;
-            documentTitleData.Validated += DocumentTitleData_Validated;
             // 
             // documentTabs
             // 
@@ -397,49 +394,49 @@
             // schemaToolStrip
             // 
             schemaTabLayout.SetColumnSpan(schemaToolStrip, 2);
-            schemaToolStrip.Items.AddRange(new ToolStripItem[] { schemaOpenCommand, schemaBuildCommand, schemaSaveCommand });
+            schemaToolStrip.Items.AddRange(new ToolStripItem[] { structuredFileOpenCommand, structuredFileBuildCommand, structuredFileSaveCommand });
             schemaToolStrip.Location = new Point(0, 0);
             schemaToolStrip.Name = "schemaToolStrip";
             schemaToolStrip.Size = new Size(186, 25);
             schemaToolStrip.TabIndex = 3;
             schemaToolStrip.Text = "Schema ToolStrip";
             // 
-            // schemaOpenCommand
+            // structuredFileOpenCommand
             // 
-            schemaOpenCommand.DisplayStyle = ToolStripItemDisplayStyle.Image;
-            schemaOpenCommand.Image = (Image)resources.GetObject("schemaOpenCommand.Image");
-            schemaOpenCommand.ImageTransparentColor = Color.Magenta;
-            schemaOpenCommand.Name = "schemaOpenCommand";
-            schemaOpenCommand.Size = new Size(23, 22);
-            schemaOpenCommand.Text = "Open Schema";
-            schemaOpenCommand.Click += SchemaOpenCommand_Click;
+            structuredFileOpenCommand.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            structuredFileOpenCommand.Image = (Image)resources.GetObject("structuredFileOpenCommand.Image");
+            structuredFileOpenCommand.ImageTransparentColor = Color.Magenta;
+            structuredFileOpenCommand.Name = "structuredFileOpenCommand";
+            structuredFileOpenCommand.Size = new Size(23, 22);
+            structuredFileOpenCommand.Text = "Open source file";
+            structuredFileOpenCommand.Click += StructuredFileOpenCommand_Click;
             // 
-            // schemaBuildCommand
+            // structuredFileBuildCommand
             // 
-            schemaBuildCommand.DisplayStyle = ToolStripItemDisplayStyle.Image;
-            schemaBuildCommand.Image = (Image)resources.GetObject("schemaBuildCommand.Image");
-            schemaBuildCommand.ImageTransparentColor = Color.Magenta;
-            schemaBuildCommand.Name = "schemaBuildCommand";
-            schemaBuildCommand.Size = new Size(23, 22);
-            schemaBuildCommand.Text = "Build Schema";
-            schemaBuildCommand.Click += SchemaBuildCommand_Click;
+            structuredFileBuildCommand.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            structuredFileBuildCommand.Image = (Image)resources.GetObject("structuredFileBuildCommand.Image");
+            structuredFileBuildCommand.ImageTransparentColor = Color.Magenta;
+            structuredFileBuildCommand.Name = "structuredFileBuildCommand";
+            structuredFileBuildCommand.Size = new Size(23, 22);
+            structuredFileBuildCommand.Text = "Build source file";
+            structuredFileBuildCommand.Click += StructuredFileBuildCommand_Click;
             // 
-            // schemaSaveCommand
+            // structuredFileSaveCommand
             // 
-            schemaSaveCommand.DisplayStyle = ToolStripItemDisplayStyle.Image;
-            schemaSaveCommand.Image = (Image)resources.GetObject("schemaSaveCommand.Image");
-            schemaSaveCommand.ImageTransparentColor = Color.Magenta;
-            schemaSaveCommand.Name = "schemaSaveCommand";
-            schemaSaveCommand.Size = new Size(23, 22);
-            schemaSaveCommand.Text = "Save Schema";
-            schemaSaveCommand.Click += SchemaSaveCommand_Click;
+            structuredFileSaveCommand.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            structuredFileSaveCommand.Image = (Image)resources.GetObject("structuredFileSaveCommand.Image");
+            structuredFileSaveCommand.ImageTransparentColor = Color.Magenta;
+            structuredFileSaveCommand.Name = "structuredFileSaveCommand";
+            structuredFileSaveCommand.Size = new Size(23, 22);
+            structuredFileSaveCommand.Text = "Save source file";
+            structuredFileSaveCommand.Click += StructuredFileSaveCommand_Click;
             // 
             // structuredFileNameData
             // 
             structuredFileNameData.AutoSize = true;
             schemaTabLayout.SetColumnSpan(structuredFileNameData, 2);
             structuredFileNameData.Dock = DockStyle.Fill;
-            structuredFileNameData.HeaderText = "Data File Name";
+            structuredFileNameData.HeaderText = "File Name";
             structuredFileNameData.Location = new Point(3, 130);
             structuredFileNameData.Multiline = false;
             structuredFileNameData.Name = "structuredFileNameData";
@@ -454,7 +451,7 @@
             structuredFileContentData.AutoSize = true;
             schemaTabLayout.SetColumnSpan(structuredFileContentData, 2);
             structuredFileContentData.Dock = DockStyle.Fill;
-            structuredFileContentData.HeaderText = "Data File Content";
+            structuredFileContentData.HeaderText = "File Content";
             structuredFileContentData.Location = new Point(3, 180);
             structuredFileContentData.Multiline = true;
             structuredFileContentData.Name = "structuredFileContentData";
@@ -462,14 +459,14 @@
             structuredFileContentData.Size = new Size(180, 1);
             structuredFileContentData.TabIndex = 5;
             structuredFileContentData.WordWrap = true;
-            structuredFileContentData.Validated += SchemaFileContentData_Validated;
+            structuredFileContentData.Validated += StructuredFileContentData_Validated;
             // 
             // structuredFileLocationData
             // 
             structuredFileLocationData.AutoSize = true;
             schemaTabLayout.SetColumnSpan(structuredFileLocationData, 2);
             structuredFileLocationData.Dock = DockStyle.Fill;
-            structuredFileLocationData.HeaderText = "Data File Location";
+            structuredFileLocationData.HeaderText = "File Location";
             structuredFileLocationData.Location = new Point(3, 80);
             structuredFileLocationData.Multiline = false;
             structuredFileLocationData.Name = "structuredFileLocationData";
@@ -477,6 +474,7 @@
             structuredFileLocationData.Size = new Size(180, 44);
             structuredFileLocationData.TabIndex = 6;
             structuredFileLocationData.WordWrap = true;
+            structuredFileLocationData.Validated += StructuredFileLocationData_Validated;
             // 
             // transformTab
             // 
@@ -485,7 +483,7 @@
             transformTab.Location = new Point(4, 24);
             transformTab.Name = "transformTab";
             transformTab.Padding = new Padding(3);
-            transformTab.Size = new Size(528, 531);
+            transformTab.Size = new Size(192, 72);
             transformTab.TabIndex = 1;
             transformTab.Text = "Transform (process)";
             // 
@@ -507,7 +505,7 @@
             transformLayout.RowStyles.Add(new RowStyle());
             transformLayout.RowStyles.Add(new RowStyle());
             transformLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            transformLayout.Size = new Size(522, 525);
+            transformLayout.Size = new Size(186, 66);
             transformLayout.TabIndex = 0;
             // 
             // transformFileNameData
@@ -519,7 +517,7 @@
             transformFileNameData.Multiline = false;
             transformFileNameData.Name = "transformFileNameData";
             transformFileNameData.ReadOnly = false;
-            transformFileNameData.Size = new Size(516, 44);
+            transformFileNameData.Size = new Size(180, 44);
             transformFileNameData.TabIndex = 1;
             transformFileNameData.WordWrap = true;
             transformFileNameData.Validated += TransformFileNameData_Validated;
@@ -534,7 +532,7 @@
             transformIdData.Location = new Point(3, 28);
             transformIdData.Name = "transformIdData";
             transformIdData.ReadOnly = false;
-            transformIdData.Size = new Size(516, 46);
+            transformIdData.Size = new Size(180, 46);
             transformIdData.TabIndex = 0;
             transformIdData.Validated += TransformIdData_Validated;
             // 
@@ -543,7 +541,7 @@
             transformToolStrip.Items.AddRange(new ToolStripItem[] { transformOpenCommand, transformSaveCommand });
             transformToolStrip.Location = new Point(0, 0);
             transformToolStrip.Name = "transformToolStrip";
-            transformToolStrip.Size = new Size(522, 25);
+            transformToolStrip.Size = new Size(186, 25);
             transformToolStrip.TabIndex = 2;
             transformToolStrip.Text = "toolStrip1";
             // 
@@ -576,7 +574,7 @@
             transformFileContentData.Multiline = true;
             transformFileContentData.Name = "transformFileContentData";
             transformFileContentData.ReadOnly = false;
-            transformFileContentData.Size = new Size(516, 342);
+            transformFileContentData.Size = new Size(180, 1);
             transformFileContentData.TabIndex = 3;
             transformFileContentData.WordWrap = true;
             transformFileContentData.Validated += TransformFileContentData_Validated;
@@ -590,9 +588,10 @@
             transformFileLocationData.Multiline = false;
             transformFileLocationData.Name = "transformFileLocationData";
             transformFileLocationData.ReadOnly = true;
-            transformFileLocationData.Size = new Size(516, 44);
+            transformFileLocationData.Size = new Size(180, 44);
             transformFileLocationData.TabIndex = 4;
             transformFileLocationData.WordWrap = true;
+            transformFileLocationData.Validated += TransformFileLocationData_Validated;
             // 
             // scriptTab
             // 
@@ -601,7 +600,7 @@
             scriptTab.Location = new Point(4, 24);
             scriptTab.Name = "scriptTab";
             scriptTab.Padding = new Padding(3);
-            scriptTab.Size = new Size(192, 72);
+            scriptTab.Size = new Size(528, 531);
             scriptTab.TabIndex = 2;
             scriptTab.Text = "Scripted (output)";
             // 
@@ -610,8 +609,8 @@
             scriptedLayout.ColumnCount = 1;
             scriptedLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             scriptedLayout.Controls.Add(scriptedToolStrip, 0, 0);
-            scriptedLayout.Controls.Add(scriptedFileName, 0, 2);
-            scriptedLayout.Controls.Add(scriptedFileContent, 0, 3);
+            scriptedLayout.Controls.Add(scriptedFileNameData, 0, 2);
+            scriptedLayout.Controls.Add(scriptedFileContentData, 0, 3);
             scriptedLayout.Controls.Add(scriptedFileLocationData, 0, 1);
             scriptedLayout.Dock = DockStyle.Fill;
             scriptedLayout.Location = new Point(3, 3);
@@ -621,7 +620,7 @@
             scriptedLayout.RowStyles.Add(new RowStyle());
             scriptedLayout.RowStyles.Add(new RowStyle());
             scriptedLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            scriptedLayout.Size = new Size(186, 66);
+            scriptedLayout.Size = new Size(522, 525);
             scriptedLayout.TabIndex = 0;
             // 
             // scriptedToolStrip
@@ -629,7 +628,7 @@
             scriptedToolStrip.Items.AddRange(new ToolStripItem[] { scriptedOpenCommand, scriptedBuildCommand, scriptedSaveCommand });
             scriptedToolStrip.Location = new Point(0, 0);
             scriptedToolStrip.Name = "scriptedToolStrip";
-            scriptedToolStrip.Size = new Size(186, 25);
+            scriptedToolStrip.Size = new Size(522, 25);
             scriptedToolStrip.TabIndex = 0;
             scriptedToolStrip.Text = "toolStrip1";
             // 
@@ -663,31 +662,33 @@
             scriptedSaveCommand.Text = "Save Scripted";
             scriptedSaveCommand.Click += ScriptedSaveCommand_Click;
             // 
-            // scriptedFileName
+            // scriptedFileNameData
             // 
-            scriptedFileName.AutoSize = true;
-            scriptedFileName.Dock = DockStyle.Fill;
-            scriptedFileName.HeaderText = "Scripted File Name";
-            scriptedFileName.Location = new Point(3, 78);
-            scriptedFileName.Multiline = false;
-            scriptedFileName.Name = "scriptedFileName";
-            scriptedFileName.ReadOnly = false;
-            scriptedFileName.Size = new Size(180, 44);
-            scriptedFileName.TabIndex = 1;
-            scriptedFileName.WordWrap = true;
+            scriptedFileNameData.AutoSize = true;
+            scriptedFileNameData.Dock = DockStyle.Fill;
+            scriptedFileNameData.HeaderText = "Scripted File Name";
+            scriptedFileNameData.Location = new Point(3, 78);
+            scriptedFileNameData.Multiline = false;
+            scriptedFileNameData.Name = "scriptedFileNameData";
+            scriptedFileNameData.ReadOnly = false;
+            scriptedFileNameData.Size = new Size(516, 44);
+            scriptedFileNameData.TabIndex = 1;
+            scriptedFileNameData.WordWrap = true;
+            scriptedFileNameData.Validated += ScriptedFileNameData_Validated;
             // 
-            // scriptedFileContent
+            // scriptedFileContentData
             // 
-            scriptedFileContent.AutoSize = true;
-            scriptedFileContent.Dock = DockStyle.Fill;
-            scriptedFileContent.HeaderText = "Scripted File Content";
-            scriptedFileContent.Location = new Point(3, 128);
-            scriptedFileContent.Multiline = true;
-            scriptedFileContent.Name = "scriptedFileContent";
-            scriptedFileContent.ReadOnly = false;
-            scriptedFileContent.Size = new Size(180, 1);
-            scriptedFileContent.TabIndex = 2;
-            scriptedFileContent.WordWrap = true;
+            scriptedFileContentData.AutoSize = true;
+            scriptedFileContentData.Dock = DockStyle.Fill;
+            scriptedFileContentData.HeaderText = "Scripted File Content";
+            scriptedFileContentData.Location = new Point(3, 128);
+            scriptedFileContentData.Multiline = true;
+            scriptedFileContentData.Name = "scriptedFileContentData";
+            scriptedFileContentData.ReadOnly = false;
+            scriptedFileContentData.Size = new Size(516, 394);
+            scriptedFileContentData.TabIndex = 2;
+            scriptedFileContentData.WordWrap = true;
+            scriptedFileContentData.Validated += ScriptedFileContentData_Validated;
             // 
             // scriptedFileLocationData
             // 
@@ -698,17 +699,26 @@
             scriptedFileLocationData.Multiline = false;
             scriptedFileLocationData.Name = "scriptedFileLocationData";
             scriptedFileLocationData.ReadOnly = true;
-            scriptedFileLocationData.Size = new Size(180, 44);
+            scriptedFileLocationData.Size = new Size(516, 44);
             scriptedFileLocationData.TabIndex = 3;
             scriptedFileLocationData.WordWrap = true;
+            scriptedFileLocationData.Validated += ScriptedFileLocationData_Validated;
+            // 
+            // bindingTemplate
+            // 
+            bindingTemplate.CurrentItemChanged += BindingTemplate_CurrentItemChanged;
+            // 
+            // bindingSchema
+            // 
+            bindingSchema.CurrentItemChanged += BindingSchema_CurrentItemChanged;
+            // 
+            // bindingTransform
+            // 
+            bindingTransform.CurrentItemChanged += BindingTransform_CurrentItemChanged;
             // 
             // errorProvider
             // 
             errorProvider.ContainerControl = this;
-            // 
-            // bindingOther
-            // 
-            bindingOther.CurrentItemChanged += BindingOther_CurrentItemChanged;
             // 
             // bindingSubject
             // 
@@ -755,7 +765,6 @@
             ((System.ComponentModel.ISupportInitialize)bindingTransform).EndInit();
             ((System.ComponentModel.ISupportInitialize)bindingDocument).EndInit();
             ((System.ComponentModel.ISupportInitialize)errorProvider).EndInit();
-            ((System.ComponentModel.ISupportInitialize)bindingOther).EndInit();
             ((System.ComponentModel.ISupportInitialize)bindingSubject).EndInit();
             ResumeLayout(false);
             PerformLayout();
@@ -784,8 +793,8 @@
         private Controls.TextBoxData transformFileContentData;
         private TableLayoutPanel scriptedLayout;
         private ToolStrip scriptedToolStrip;
-        private Controls.TextBoxData scriptedFileName;
-        private Controls.TextBoxData scriptedFileContent;
+        private Controls.TextBoxData scriptedFileNameData;
+        private Controls.TextBoxData scriptedFileContentData;
         private Controls.TextBoxData structuredFileLocationData;
         private Controls.TextBoxData transformFileLocationData;
         private Controls.TextBoxData scriptedFileLocationData;
@@ -794,14 +803,13 @@
         private ToolStripButton scriptedSaveCommand;
         private ToolStripButton transformOpenCommand;
         private ToolStripButton transformSaveCommand;
-        private ToolStripButton schemaOpenCommand;
-        private ToolStripButton schemaBuildCommand;
-        private ToolStripButton schemaSaveCommand;
+        private ToolStripButton structuredFileOpenCommand;
+        private ToolStripButton structuredFileBuildCommand;
+        private ToolStripButton structuredFileSaveCommand;
         private BindingSource bindingSchema;
         private BindingSource bindingTransform;
         private BindingSource bindingDocument;
         private ErrorProvider errorProvider;
-        private BindingSource bindingOther;
         private SaveFileDialog saveFileDialog;
         private OpenFileDialog openFileDialog;
         private TabPage subjectTab;

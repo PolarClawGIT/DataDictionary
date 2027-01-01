@@ -33,7 +33,7 @@
         /// <summary>
         /// JavaScript Object Notation: *.JSON
         /// </summary>
-        JavaScript,
+        JsonData,
 
         /// <summary>
         /// Extensible Application Markup Language: XAML

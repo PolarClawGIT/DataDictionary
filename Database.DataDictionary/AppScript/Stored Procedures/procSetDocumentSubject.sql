@@ -43,8 +43,7 @@ Begin Try
 					From	@Data
 					Union	
 					Select	@TemplateId
-					Where	@TemplateId is Not Null) And
-				([IsExcluded] = 1 Or [KeepOrphaned] = 1)),
+					Where	@TemplateId is Not Null)),
 	[Data] As (
 		Select	IsNull(D.[TemplateId], @TemplateId) As [TemplateId],
 				D.[SubjectScope] As [ObjectScope],
@@ -133,7 +132,7 @@ Begin Try
 				Select	[TemplateId]
 				From	[AppScript].[TemplateModel]
 				Where	[ModelId] = @ModelId))
-	Print FormatMessage ('Delete [AppScript].[DocumentObject]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
+	Print FormatMessage ('Delete [AppScript].[DocumentSubject]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
 
 	Insert Into [AppScript].[DocumentSubject] (
 			[DocumentId],
@@ -146,7 +145,7 @@ Begin Try
 				S.[ObjectId] = T.[ObjectId]
 			Cross Apply [AppSecurity].[funcScriptingAuthorization](S.[TemplateId], 1)
 	Where	T.[DocumentId] is Null
-	Print FormatMessage ('Insert [AppScript].[DocumentObject]: %i, %s',@@RowCount, Convert(VarChar,GetDate()));
+	Print FormatMessage ('Insert [AppScript].[DocumentSubject]: %i, %s',@@RowCount, Convert(VarChar,GetDate()));
 
 	-- Commit Transaction
 	If @TRN_IsNewTran = 1

@@ -73,12 +73,79 @@ Begin Try
 	Print FormatMessage ('Insert [AppSecurity].[SecurityOwner]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
 
 	-- Apply Changes
+	Delete From [AppScript].[DocumentSubject]
+	From	[AppScript].[DocumentSubject] T
+			Inner Join [AppScript].[DocumentSubjectHs] H
+			On	T.[DocumentId] = H.[DocumentId] And
+				T.[ObjectId] = H.[ObjectId]
+			Left Join @Values S
+			On	H.[TemplateId] = S.[TemplateId]
+			Cross Apply [AppSecurity].[funcScriptingAuthorization](H.[TemplateId], 1)
+	Where	S.[TemplateId] is Null And
+			H.[TemplateId] In (Select [TemplateId] From @Delete)
+	Print FormatMessage ('Delete [AppScript].[DocumentSubject]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
+
+	Delete From [AppScript].[Document]
+	From	[AppScript].[Document] T
+			Inner Join [AppScript].[DocumentHs] H
+			On	T.[DocumentId] = H.[DocumentId]
+			Left Join @Values S
+			On	H.[TemplateId] = S.[TemplateId]
+			Cross Apply [AppSecurity].[funcScriptingAuthorization](H.[TemplateId], 1)
+	Where	S.[TemplateId] is Null And
+			H.[TemplateId] In (Select [TemplateId] From @Delete)
+	Print FormatMessage ('Delete [AppScript].[Document]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
+
+	Delete From [AppScript].[TemplateObject]
+	From	[AppScript].[TemplateObject] T
+			Inner Join [AppScript].[TemplateObjectHs] H
+			On	T.[ObjectId] = H.[ObjectId]
+			Left Join @Values S
+			On	H.[TemplateId] = S.[TemplateId]
+			Cross Apply [AppSecurity].[funcScriptingAuthorization](H.[TemplateId], 1)
+	Where	S.[TemplateId] is Null And
+			H.[TemplateId] In (Select [TemplateId] From @Delete)
+	Print FormatMessage ('Delete [AppScript].[TemplateObject]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
+
+	Delete From [AppScript].[SchemaNode]
+	From	[AppScript].[SchemaNode] T
+			Inner Join [AppScript].[SchemaNodeHs] H
+			On	T.[NodeId] = H.[NodeId]
+			Left Join @Values S
+			On	H.[TemplateId] = S.[TemplateId]
+			Cross Apply [AppSecurity].[funcScriptingAuthorization](H.[TemplateId], 1)
+	Where	S.[TemplateId] is Null And
+			H.[TemplateId] In (Select [TemplateId] From @Delete)
+	Print FormatMessage ('Delete [AppScript].[SchemaNode]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
+
+	Delete From [AppScript].[SchemaDefinition]
+	From	[AppScript].[SchemaDefinition] T
+			Inner Join [AppScript].[SchemaDefinitionHs] H
+			On	T.[SchemaId] = H.[SchemaId]
+			Left Join @Values S
+			On	H.[TemplateId] = S.[TemplateId]
+			Cross Apply [AppSecurity].[funcScriptingAuthorization](H.[TemplateId], 1)
+	Where	S.[TemplateId] is Null And
+			H.[TemplateId] In (Select [TemplateId] From @Delete)
+	Print FormatMessage ('Delete [AppScript].[SchemaDefinition]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
+
+	Delete From [AppScript].[Transform]
+	From	[AppScript].[Transform] T
+			Inner Join [AppScript].[TransformHs] H
+			On	T.[TransformId] = H.[TransformId]
+			Left Join @Values S
+			On	H.[TemplateId] = S.[TemplateId]
+			Cross Apply [AppSecurity].[funcScriptingAuthorization](H.[TemplateId], 1)
+	Where	S.[TemplateId] is Null And
+			H.[TemplateId] In (Select [TemplateId] From @Delete)
+	Print FormatMessage ('Delete [AppScript].[Transform]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
+
 	Delete From [AppScript].[TemplateModel]
 	From	[AppScript].[TemplateModel] T
 			Left Join @Values S
 			On	T.[TemplateId] = S.[TemplateId]
 			Cross Apply [AppSecurity].[funcScriptingAuthorization](T.[TemplateId], 1)
-	Where	S.[TemplateId] is Null And
+	Where	T.[TemplateId] In (Select [TemplateId] From @Delete) And
 			(@TemplateId is Not Null Or @ModelId is Not Null) And
 			(@TemplateId is Null Or @TemplateId = T.[TemplateId])  And
 			(@ModelId is Null Or @ModelId = T.[ModelId])
@@ -100,10 +167,6 @@ Begin Try
 	Where	S.[TemplateId] is Null And
 			T.[TemplateId] In (Select [TemplateId] From @Delete)
 	Print FormatMessage ('Delete [AppScript].[Template]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
-
-
-	-- TODO: Add child table delete
-
 
 	;With [Delta] As (
 		Select	[TemplateId],

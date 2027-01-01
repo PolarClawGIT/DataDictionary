@@ -1,5 +1,4 @@
-﻿using DataDictionary.BusinessLayer.AppScripting;
-using DataDictionary.BusinessLayer.AppSecurity;
+﻿using DataDictionary.BusinessLayer.AppSecurity;
 using DataDictionary.Main.Controls;
 using System.Collections;
 using System.ComponentModel;
@@ -18,7 +17,7 @@ namespace DataDictionary.Main.Forms
         /// Provides functionality for managing a set of Data used by DataBinding.
         /// </summary>
         /// <typeparam name="TRow"></typeparam>
-        protected class DataBinding<TRow> : ICollection<TRow>, IBindListChanged
+        protected class DataBinding<TRow> : IBindingList<TRow>, IBindListChanged
             where TRow : class, IBindingPropertyChanged, IBindingRowState
         {
             /// <summary>
@@ -31,7 +30,7 @@ namespace DataDictionary.Main.Forms
             /// Backing field for the data.
             /// Initialized as an empty BindingView not associated with any external entity.
             /// </summary>
-            protected BindingView<TRow> bindingValues = new BindingView<TRow>(new List<TRow>());
+            protected BindingView<TRow> bindingValues = new BindingView<TRow>(new BindingList<TRow>());
 
             /// <summary>
             /// Constructor
@@ -151,7 +150,6 @@ namespace DataDictionary.Main.Forms
                 }
             }
 
-
             #region BindingSource Support
             /// <summary>
             /// BindingSource used by this class
@@ -177,18 +175,7 @@ namespace DataDictionary.Main.Forms
             /// <param name="condition"></param>
             /// <returns></returns>
             public virtual Boolean TrySetCurrent(Func<TRow, Boolean> condition)
-            {
-                //bindingValues.IndexOf()
-                IEnumerable<TRow> target = bindingValues.Where(condition);
-                if (target.Count() == 1)
-                {
-                    Int32 position = bindingValues.IndexOf(target.First());
-                    if (position >= 0)
-                    { BindingData.Position = position; return true; }
-                    else { return false; }
-                }
-                else { return false; }
-            }
+            { return TrySetCurrent(condition, out _); }
 
             /// <summary>
             /// Try to set the Position of the current row to the value passed.
@@ -230,7 +217,7 @@ namespace DataDictionary.Main.Forms
                     }
                     else { BindingData.Position = position; return true; }
                 }
-                else { return false; }
+                else { BindingData.Position = -1; return false; }
             }
 
             /// <inheritdoc cref="BindingSource.ResetCurrentItem"/>
@@ -277,13 +264,6 @@ namespace DataDictionary.Main.Forms
             }
             #endregion
             #region Binding Helpers
-            [Obsolete("not needed?", true)]
-            public virtual void StopBinding()
-            {
-                BindingData.RaiseListChangedEvents = false;
-                bindingValues.RaiseListChangedEvents = false;
-            }
-
             /// <summary>
             /// Event occurs as part of LoadBinding, before the Data is connected to the Binding Source.
             /// </summary>
@@ -332,6 +312,9 @@ namespace DataDictionary.Main.Forms
 
                 bindingValues = new BindingView<TRow>(GetData(), filter);
                 BindingData.DataSource = bindingValues;
+
+                if (bindingValues.Count > 0)
+                { BindingData.Position = 0; }
 
                 if (LoadBindingComplete is EventHandler completeHandler)
                 { completeHandler(this, new EventArgs()); }
@@ -468,7 +451,24 @@ namespace DataDictionary.Main.Forms
 
 
                 List<String> members = new List<string>();
-                MemberExpression? memberExpr = bindingField.Body as MemberExpression;
+                MemberExpression? memberExpr = null;
+
+                if (bindingField.Body is MemberExpression member) // Root class is PropertyExpression, but this is in a different namespace.
+                { memberExpr = member; }
+                // Expression could be defined as e => e.propertyName
+                // But the propertyName is not nullable, the expression becomes e => Convert(propertyName, Nullable`1))
+                // This is handled by UnaryExpression that must be further unwrapped.
+                else if (bindingField.Body is UnaryExpression unary
+                    && unary.Operand is MemberExpression)
+                { memberExpr = unary.Operand as MemberExpression; }
+
+                if (memberExpr is null)
+                {
+                    Exception ex = new InvalidOperationException("Unable to parse expression");
+                    ex.Data.Add(nameof(bindingField), bindingField);
+                    throw ex;
+                }
+
                 var properties = BindingData.GetItemProperties(null);
 
                 // Parse the Expression to build the field name to be bound.
@@ -497,6 +497,7 @@ namespace DataDictionary.Main.Forms
             protected virtual Boolean ValidateProperty<TProperty>(Control formControl, Expression<Func<TRow, TProperty>> expression, [NotNullWhen(false)] out Exception? exception)
             {
                 exception = null;
+
                 IReadOnlyList<String> bindingProperty = ParseExpression(expression);
                 PropertyDescriptorCollection properties = BindingData.GetItemProperties(null);
                 String controlBinding = String.Join(".", bindingProperty);
@@ -567,9 +568,27 @@ namespace DataDictionary.Main.Forms
                                 exception.Data.Add(nameof(TProperty), typeof(TProperty).ToString());
                             }
                         }
+                        else if (bindingProperty.Count != 1)
+                        {   // In some cases, sub-object references do work.
+                            // Also called "dot notation" (e => parentObject.childProperty).
+                            // But it is inconsistent and can throw unexpected and misleading errors.
+                            // Most likely error returned is: DataBinding cannot find a row in the list that is suitable for ALL bindings.
+                            // This is traced to the inconsistent behavior with FindGoodRow and it being unable to traverse the property descriptors.
+                            // The solution that works is to flatten the structure.
+                            // Using Sub-DataSources can also work but the NotifyPropertyChanged gets difficult.
+                            // No solid documentation could be found to address this issue.
+                            exception = new ArgumentException("Sub-Objects references (dot-notation) cannot be reliable supported");
+                            exception.Data.Add(nameof(formControl), formControl.Name);
+                            exception.Data.Add(nameof(expression), expression.ToString());
+                            exception.Data.Add(nameof(controlBinding), controlBinding);
+                            exception.Data.Add("Recommendation", "Flatten the data structure directly or by using a wrapper class.");
+                        }
                         else
-                        {
-                            // TODO: This is a Nested or reference. This can cause issues but a Trap has not been worked out.
+                        {   // Should not occur
+                            exception = new InvalidOperationException("unknown condition");
+                            exception.Data.Add(nameof(formControl), formControl.Name);
+                            exception.Data.Add(nameof(expression), expression.ToString());
+                            exception.Data.Add(nameof(controlBinding), controlBinding);
                         }
 
 
@@ -741,7 +760,8 @@ namespace DataDictionary.Main.Forms
                 ComboBoxData formControl,
                 Expression<Func<TRow, TProperty>> expression,
                 TProperty nullValue)
-            {
+            {   // ComboBox's are specifically difficult when doing data binding.
+
                 if (ValidateProperty(formControl, expression, out Exception? exception))
                 {
                     formControl.DataBindings.Add(CreateBinding(nameof(formControl.SelectedValue), expression, nullValue));
@@ -805,55 +825,127 @@ namespace DataDictionary.Main.Forms
                     }
                 }
 
+                // TODO: How to trigger CurrentChanged?
+                // The issue is that if the datagridview has something in it, the code auto selects the first row without triggering the CurrentChanged.
+                // Setting the datasource.Position to -1 as after the assignment it is the value before it was set.
+                // Resetting the datagridview also does not work.
+                // Basically every Google AI solution is wrong and the linked posts say so.
+                // Best work around is to call the event method directly: BindingSchema_CurrentChanged(bindingSchema, new EventArgs());
+                // The issue with this is that developer cannot insure that this is the only method that is wired up to the event or that it is event hooked up to an event.
                 formControl.AutoGenerateColumns = false;
                 formControl.DataSource = BindingData;
             }
             #endregion
-            #region ICollection
-            /// <inheritdoc cref="IList.this[Int32]"/>
-            public TRow this[Int32 index] { get { return bindingValues[index]; } }
+            #region IBindingList, IList, ICollection, ...
+            // Make Public only the methods necessary to help limit what can be done directly with this class.
 
-            /// <inheritdoc/>
             public void Add(TRow item)
-            { ((ICollection<TRow>)bindingValues).Add(item); }
+            { bindingValues.Add(item); }
 
-            /// <inheritdoc/>
             public void Clear()
-            { ((ICollection<TRow>)bindingValues).Clear(); }
+            { bindingValues.Clear(); }
 
-            /// <inheritdoc/>
             public Boolean Contains(TRow item)
             { return ((ICollection<TRow>)bindingValues).Contains(item); }
 
-            /// <inheritdoc/>
-            public void CopyTo(TRow[] array, Int32 arrayIndex)
+            void ICollection<TRow>.CopyTo(TRow[] array, Int32 arrayIndex)
             { ((ICollection<TRow>)bindingValues).CopyTo(array, arrayIndex); }
 
-            /// <inheritdoc/>
             public Boolean Remove(TRow item)
             { return ((ICollection<TRow>)bindingValues).Remove(item); }
 
-            /// <inheritdoc/>
-            public IEnumerator<TRow> GetEnumerator()
+            IEnumerator<TRow> IEnumerable<TRow>.GetEnumerator()
             { return ((IEnumerable<TRow>)bindingValues).GetEnumerator(); }
 
-            /// <inheritdoc/>
             IEnumerator IEnumerable.GetEnumerator()
             { return ((IEnumerable)bindingValues).GetEnumerator(); }
 
-            /// <summary>
-            /// Returns the controlling BindingList.
-            /// </summary>
-            /// <returns></returns>
-            public IBindingList<TRow> AsBindingList()
-            { return bindingValues; }
+            void IBindingList.AddIndex(PropertyDescriptor property)
+            { ((IBindingList)bindingValues).AddIndex(property); }
 
-            /// <inheritdoc/>
-            public Int32 Count => ((ICollection<TRow>)bindingValues).Count;
+            Object? IBindingList.AddNew()
+            { return ((IBindingList)bindingValues).AddNew(); }
 
-            /// <inheritdoc/>
-            public Boolean IsReadOnly => ((ICollection<TRow>)bindingValues).IsReadOnly;
+            void IBindingList.ApplySort(PropertyDescriptor property, ListSortDirection direction)
+            { ((IBindingList)bindingValues).ApplySort(property, direction); }
 
+            Int32 IBindingList.Find(PropertyDescriptor property, Object key)
+            { return ((IBindingList)bindingValues).Find(property, key); }
+
+            void IBindingList.RemoveIndex(PropertyDescriptor property)
+            { ((IBindingList)bindingValues).RemoveIndex(property); }
+
+            void IBindingList.RemoveSort()
+            { ((IBindingList)bindingValues).RemoveSort(); }
+
+            Int32 IList.Add(Object? value)
+            { return ((IList)bindingValues).Add(value); }
+
+            Boolean IList.Contains(Object? value)
+            { return ((IList)bindingValues).Contains(value); }
+
+            Int32 IList.IndexOf(Object? value)
+            { return ((IList)bindingValues).IndexOf(value); }
+
+            void IList.Insert(Int32 index, Object? value)
+            { ((IList)bindingValues).Insert(index, value); }
+
+            void IList.Remove(Object? value)
+            { ((IList)bindingValues).Remove(value); }
+
+            public void RemoveAt(Int32 index)
+            { ((IList)bindingValues).RemoveAt(index); }
+
+            void ICollection.CopyTo(Array array, Int32 index)
+            { ((ICollection)bindingValues).CopyTo(array, index); }
+
+            Int32 IList<TRow>.IndexOf(TRow item)
+            { return ((IList<TRow>)bindingValues).IndexOf(item); }
+
+            void IList<TRow>.Insert(Int32 index, TRow item)
+            { ((IList<TRow>)bindingValues).Insert(index, item); }
+
+            void ICancelAddNew.CancelNew(Int32 itemIndex)
+            { ((ICancelAddNew)bindingValues).CancelNew(itemIndex); }
+
+            void ICancelAddNew.EndNew(Int32 itemIndex)
+            { ((ICancelAddNew)bindingValues).EndNew(itemIndex); }
+
+            public Int32 Count { get { return bindingValues.Count; } }
+
+            Boolean IList.IsReadOnly => ((IList)bindingValues).IsReadOnly;
+
+            Boolean ICollection<TRow>.IsReadOnly => ((ICollection<TRow>)bindingValues).IsReadOnly;
+
+            Boolean IBindingList.AllowEdit => ((IBindingList)bindingValues).AllowEdit;
+
+            Boolean IBindingList.AllowNew => ((IBindingList)bindingValues).AllowNew;
+
+            Boolean IBindingList.AllowRemove => ((IBindingList)bindingValues).AllowRemove;
+
+            Boolean IBindingList.IsSorted => ((IBindingList)bindingValues).IsSorted;
+
+            ListSortDirection IBindingList.SortDirection => ((IBindingList)bindingValues).SortDirection;
+
+            PropertyDescriptor? IBindingList.SortProperty => ((IBindingList)bindingValues).SortProperty;
+
+            Boolean IBindingList.SupportsChangeNotification => ((IBindingList)bindingValues).SupportsChangeNotification;
+
+            Boolean IBindingList.SupportsSearching => ((IBindingList)bindingValues).SupportsSearching;
+
+            Boolean IBindingList.SupportsSorting => ((IBindingList)bindingValues).SupportsSorting;
+
+            Boolean IList.IsFixedSize => ((IList)bindingValues).IsFixedSize;
+
+            Boolean ICollection.IsSynchronized => ((ICollection)bindingValues).IsSynchronized;
+
+            Object ICollection.SyncRoot => ((ICollection)bindingValues).SyncRoot;
+
+            Boolean IRaiseItemChangedEvents.RaisesItemChangedEvents => ((IRaiseItemChangedEvents)bindingValues).RaisesItemChangedEvents;
+
+            public TRow this[Int32 index] { get => ((IList<TRow>)bindingValues)[index]; set => ((IList<TRow>)bindingValues)[index] = value; }
+
+            Object? IList.this[Int32 index] { get => ((IList)bindingValues)[index]; set => ((IList)bindingValues)[index] = value; }
 
             #endregion
         }

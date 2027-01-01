@@ -9,7 +9,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
     /// <summary>
     /// Interface for the Templates
     /// </summary>
-    [Obsolete("Do not think this is needed")]
+    [Obsolete("Do not think this is needed", true)]
     public interface ITemplate :
         ILoadData<IModelIndex>, ISaveData<IModelIndex>,
         ILoadData<ITemplateIndex>, ISaveData<ITemplateIndex>,
@@ -23,7 +23,7 @@ namespace DataDictionary.BusinessLayer.AppScripting
         //TODO: Add rest of Template objects
     }
 
-    [Obsolete("Do not think this is needed")]
+    [Obsolete("Do not think this is needed", true)]
     class Template : ITemplate, IDataTableFile
     {
         /// <inheritdoc/>

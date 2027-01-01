@@ -4,5 +4,5 @@
 // 
 using System.Reflection;
 
-[assembly: AssemblyVersion("1.0.2026.10")]
-[assembly: AssemblyFileVersion("1.0.2026.10")]
+[assembly: AssemblyVersion("1.0.2026.12")]
+[assembly: AssemblyFileVersion("1.0.2026.12")]

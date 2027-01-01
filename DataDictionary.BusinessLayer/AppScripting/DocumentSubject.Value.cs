@@ -8,7 +8,12 @@ namespace DataDictionary.BusinessLayer.AppScripting
     public interface IDocumentSubjectValue : IDocumentSubjectItem,
         IDocumentIndex, IDocumentSubjectIndex,
         IScopeType
-    { }
+    {
+        /// <summary>
+        /// Is the Subject in the Model
+        /// </summary>
+        Boolean InModel { get; }
+    }
 
     /// <inheritdoc/>
     public class DocumentSubjectValue : DocumentSubjectItem, IDocumentSubjectValue
@@ -22,6 +27,17 @@ namespace DataDictionary.BusinessLayer.AppScripting
         /// <remarks>Currently not supported in the DB layer.</remarks>
         public Boolean BuildSubject { get; set { field = value; OnPropertyChanged(nameof(BuildSubject)); } } = true;
 
+        /// <inheritdoc/>
+        public override ScopeType SubjectScope
+        {
+            get { return base.SubjectScope; }
+            set
+            {
+                base.SubjectScope = value;
+                OnPropertyChanged(nameof(InModel));
+            }
+        }
+
         /// <inheritdoc cref="DocumentSubjectItem.SubjectPath"/>
         public new PathItem SubjectPath
         {
@@ -29,19 +45,27 @@ namespace DataDictionary.BusinessLayer.AppScripting
             {
                 // Changing the property in the base class is not always caught by the OnPropertyChanged.
                 // Extra code is needed to check if the data has changed and update the backing field.  
-                if (!subjectPathValue.MemberFullPath.Equals(base.SubjectPath))
-                { subjectPathValue = new PathItem(PathItem.Parse(base.SubjectPath).ToArray()); }
+                if (!field.MemberFullPath.Equals(base.SubjectPath))
+                { field = new PathItem(PathItem.Parse(base.SubjectPath).ToArray()); }
 
-                return subjectPathValue;
+                return field;
             }
             set
             {
                 base.SubjectPath = value.MemberFullPath;
-                subjectPathValue.Set(value);
+                field.Set(value);
                 OnPropertyChanged(nameof(base.SubjectPath));
+                OnPropertyChanged(nameof(InModel));
             }
-        }
-        PathItem subjectPathValue = new PathItem();
+        } = new PathItem();
+
+        /// <summary>
+        /// Dependency Injection of the function to test if a Subject is in the Model.
+        /// </summary>
+        protected internal Func<IDocumentSubjectIndex, Boolean> GetInModel { protected get; set; } = (subject) => false;
+
+        /// <inheritdoc/>
+        public Boolean InModel { get { return GetInModel(this); } }
 
         /// <inheritdoc/>
         public DocumentSubjectValue() : base()

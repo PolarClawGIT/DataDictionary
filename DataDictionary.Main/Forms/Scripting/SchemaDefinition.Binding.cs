@@ -20,7 +20,7 @@ namespace DataDictionary.Main.Forms.Scripting
             BindingView<SchemaNodeValue> schemaNodes;
             XmlBuilderData nodeValues = new XmlBuilderData();
 
-            public DataBinding<DocumentSubjectValue> DocumentData { get; }
+            public DataBinding<DocumentValue> DocumentData { get; }
 
             public FormBinding(
                 BindingSource templateBinding,
@@ -31,7 +31,7 @@ namespace DataDictionary.Main.Forms.Scripting
 
                 TemplateData = new DataBinding<TemplateValue>(templateBinding, GetData);
                 SchemaData = new DataBinding<SchemaDefinitionValue>(schemaBinding, () => GetData().Schemata);
-                DocumentData = new DataBinding<DocumentSubjectValue>(documentBinding, () => GetData().DocumentSubjects);
+                DocumentData = new DataBinding<DocumentValue>(documentBinding, () => GetData().Documents);
                 schemaNodes = new BindingView<SchemaNodeValue>(GetData().SchemataNodes, w => 1 == 2);
                 BuilderData = new DataBinding<XmlBuilderNode>(nodeBinding, () => nodeValues);
 
@@ -69,7 +69,12 @@ namespace DataDictionary.Main.Forms.Scripting
                 if (SchemaData.TryGetSingle(out SchemaDefinitionValue? schemaValue))
                 { TemplateData.LoadBinding(w => new TemplateIndex(schemaValue).Equals(w)); }
                 else
-                { TemplateData.LoadBinding(w => new TemplateIndex().Equals(w)); }
+                {   // Should never occur.
+                    Exception ex = new InvalidOperationException("Zero or many by key exists");
+                    ex.Data.Add(nameof(key), key);
+                    ex.Data.Add(nameof(SchemaData.Count), SchemaData.Count);
+                    throw ex;
+                }
 
                 nodeValues.Load(key, GetData().SchemataNodes);
                 BuilderData.LoadBinding();

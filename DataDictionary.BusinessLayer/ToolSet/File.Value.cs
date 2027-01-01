@@ -36,6 +36,11 @@ namespace DataDictionary.BusinessLayer.ToolSet
         /// </summary>
         String FileContent { get; set; }
 
+        // TODO: Consider moving FileIO calls to the Data Layer.
+        // Reasoning is that Business Layer should not know where the data is located.
+        // The Data Layer deals with getting or storing of the data.
+        // This would better isolate system.IO calls making the Business Layer easer to test.
+
         /// <summary>
         /// Generate the WorkItems for Opens the File and loads it to the FileContent property
         /// </summary>
@@ -259,21 +264,5 @@ namespace DataDictionary.BusinessLayer.ToolSet
         /// <inheritdoc cref="IFileValue.IsValid(out Exception?)"/>
         public static Boolean IsFileValid(this IFileValue file, [NotNullWhen(false)] out Exception? exception)
         { return file.IsValid(out exception); }
-
-        /// <summary>
-        /// Performs a TryParse on the selected FileValue into XML.
-        /// If successfully parsed, the file content is updated to the content of the XDocument.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <param name="exception"></param>
-        /// <returns></returns>
-        public static Boolean TryParseXml(this IFileValue value, [NotNullWhen(false)] out Exception? exception)
-        {
-            exception = null;
-            if (value.FileContent.TryParse(out XDocument? document, out exception))
-            { value.FileContent = document.Format(); }
-
-            return exception is null;
-        }
     }
 }

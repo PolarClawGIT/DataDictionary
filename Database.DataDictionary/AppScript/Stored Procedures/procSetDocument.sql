@@ -60,17 +60,34 @@ Begin Try
 	Exec [AppGeneral].[procRecordTransactionLog] @ProcId = @@ProcId
 
 	-- Apply Changes
+	Delete From [AppScript].[DocumentSubject]
+	From	[AppScript].[DocumentSubject] T
+			Inner Join [AppScript].[DocumentSubjectHs] H
+			On	T.[DocumentId] = H.[DocumentId] And
+				T.[ObjectId] = H.[ObjectId]
+			Left Join @Values S
+			On	H.[TemplateId] = S.[TemplateId]
+			Cross Apply [AppSecurity].[funcScriptingAuthorization](H.[TemplateId], 1)
+	Where	S.[TemplateId] is Null And
+			(@TemplateId is Not Null Or @ModelId is Not Null) And
+			(@TemplateId is Null Or @TemplateId = S.[TemplateId])  And
+			(@ModelId is Null Or H.[TemplateId] In (
+				Select	[TemplateId]
+				From	[AppScript].[TemplateModel]
+				Where	[ModelId] = @ModelId))
+	Print FormatMessage ('Delete [AppScript].[DocumentSubject]: %i, %s', @@RowCount, Convert(VarChar,GetDate()));
+
 	Delete From [AppScript].[Document]
 	From	[AppScript].[Document] T
-			Inner Join [AppScript].[Template] P
-			On	T.[TemplateId] = P.[TemplateId]
+			Inner Join [AppScript].[DocumentHs] H
+			On	T.[DocumentId] = H.[DocumentId]
 			Left Join @Values S
 			On	T.[DocumentId] = S.[DocumentId]
-			Cross Apply [AppSecurity].[funcScriptingAuthorization](P.[TemplateId], 1)
+			Cross Apply [AppSecurity].[funcScriptingAuthorization](H.[TemplateId], 1)
 	Where	S.[DocumentId] is Null And
 			(@TemplateId is Not Null Or @ModelId is Not Null) And
 			(@TemplateId is Null Or @TemplateId = S.[TemplateId])  And
-			(@ModelId is Null Or P.[TemplateId] In (
+			(@ModelId is Null Or H.[TemplateId] In (
 				Select	[TemplateId]
 				From	[AppScript].[TemplateModel]
 				Where	[ModelId] = @ModelId))

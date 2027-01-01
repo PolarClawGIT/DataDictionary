@@ -75,7 +75,7 @@ namespace DataDictionary.DataLayer.AppScript
             set
             {
                 if (value == Guid.Empty) { SetValue(nameof(TransformId), null); }
-                else { SetValue(nameof(TransformId), value); }
+                else { SetValue<Guid>(nameof(TransformId), value); }
             }
         }
 
@@ -111,6 +111,7 @@ namespace DataDictionary.DataLayer.AppScript
         {
             if (DocumentId is null) { DocumentId = Guid.NewGuid(); }
             if (String.IsNullOrWhiteSpace(DocumentTitle)) { DocumentTitle = "(new Document)"; }
+            if (TemplateId is null) { TemplateId = Guid.Empty; }
 
             Temporal = new TemporalItem()
             {
@@ -130,10 +131,10 @@ namespace DataDictionary.DataLayer.AppScript
         [
             new DataColumn(nameof(DocumentId), typeof(Guid)){ AllowDBNull = false},
             new DataColumn(nameof(DocumentTitle), typeof(String)){ AllowDBNull = false},
-            new DataColumn(nameof(TemplateId), typeof(Guid)){ AllowDBNull = true},
+            new DataColumn(nameof(TemplateId), typeof(Guid)){ AllowDBNull = false},
             new DataColumn(nameof(SchemaId), typeof(Guid)){ AllowDBNull = true},
-            new DataColumn(nameof(StructuredFileName), typeof(String)){ AllowDBNull = true},
             new DataColumn(nameof(TransformId), typeof(Guid)){ AllowDBNull = true},
+            new DataColumn(nameof(StructuredFileName), typeof(String)){ AllowDBNull = true},
             new DataColumn(nameof(TransformFileName), typeof(String)){ AllowDBNull = true},
             new DataColumn(nameof(ScriptedFileName), typeof(String)){ AllowDBNull = true},
             ..TemporalItem.columnDefinitions,

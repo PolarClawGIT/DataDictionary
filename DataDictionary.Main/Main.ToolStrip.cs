@@ -294,7 +294,7 @@ namespace DataDictionary.Main
             Activate(static () => new DetailDataView
                 <DocumentValue, Forms.Scripting.Document>
                 (ScopeType.ScriptingDocument, BusinessData.Templates.Documents)
-            { SelectedForm = (data) => new Forms.Scripting.Document(data) });
+            { SelectedForm = (data) => new Forms.Scripting.Document(new DocumentIndex(data)) });
         }
 
         private void MenuTemplateTransform_Click(object sender, EventArgs e)

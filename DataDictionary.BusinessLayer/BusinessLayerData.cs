@@ -6,12 +6,11 @@ using Toolbox.BindingTable;
 using DbConnection = Toolbox.DbContext.Context;
 using DataDictionary.BusinessLayer.NamedScope;
 using System.Security.Principal;
-using DataDictionary.DataLayer.AppSecurity;
-using DataDictionary.DataLayer.AppModel;
 using DataDictionary.BusinessLayer.AppModel;
 using DataDictionary.BusinessLayer.ToolSet;
 using System.ComponentModel;
 using DataDictionary.Resource;
+using DataDictionary.BusinessLayer.AppScripting;
 
 namespace DataDictionary.BusinessLayer
 {
@@ -75,7 +74,7 @@ namespace DataDictionary.BusinessLayer
             modelValues = new AppModel.Model();
             catalogValue = new AppCatalog.Catalog();
             libraryValues = new AppLibrary.LibraryModel();
-            templateValues = new AppScripting.TemplateData();
+            templateValues = new AppScripting.TemplateData() { GetInModel = modelValues.IsInModel };
         }
 
         /// <summary>

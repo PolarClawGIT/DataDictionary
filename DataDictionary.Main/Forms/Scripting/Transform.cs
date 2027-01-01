@@ -58,7 +58,7 @@ namespace DataDictionary.Main.Forms.Scripting
             if (transformIndex.HasValue)
             {
                 formBinding.LoadValue(transformIndex);
-                DoBinding();
+                DoWork(formBinding.OpenFiles(), onCompleting);
             }
             else if (formBinding.TryCreate(templateIndex, ref transformIndex, out Exception? exception))
             {
@@ -68,6 +68,9 @@ namespace DataDictionary.Main.Forms.Scripting
             }
             else
             { IsLocked(true); throw exception; }
+
+            void onCompleting(RunWorkerCompletedEventArgs args)
+            { DoBinding(); }
 
             void DoBinding()
             {
@@ -80,7 +83,7 @@ namespace DataDictionary.Main.Forms.Scripting
                 formBinding.TransformData.AddBinding(filePrefixData, e => e.FilePrefix);
                 formBinding.TransformData.AddBinding(fileSuffixData, e => e.FileSuffix);
 
-                FileFormatList.Load(fileExtensionData, DocumentValue.TransformFileFormats);
+                FileFormatList.Load(fileExtensionData, DocumentValue.ScriptedFileFormats);
                 formBinding.TransformData.AddBinding(fileExtensionData, e => e.FileExtension, FileFormatList.NullValue);
 
                 formBinding.TemplateData.AddBinding(transformLocalPath, e => e.InitialDirectory);
@@ -88,9 +91,6 @@ namespace DataDictionary.Main.Forms.Scripting
 
                 formBinding.TransformData.AddBinding(scriptFileNameData, e => e.TransformFileName);
                 formBinding.TransformData.AddBinding(scriptData, e => e.FileContent);
-
-                SchemaDefinitionList.Load(schemaIdData, formBinding.SchemaData, "<Select Schema>");
-                formBinding.TransformData.AddBinding(schemaIdData, e => e.SchemaId, SchemaDefinitionList.NullValue);
 
                 formBinding.DocumentData.AddBinding(documentData);
 
@@ -106,7 +106,7 @@ namespace DataDictionary.Main.Forms.Scripting
             base.OpenCommand_Click(sender, e);
 
             if (formBinding.TryGetFile(out IDirectoryValue? directory, out IFileValue? file))
-            { DoWork(openFileDialog.OpenDialog(directory, file), onCompleting); }
+            { DoWork(openFileDialog.OpenFile(directory, file), onCompleting); }
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
@@ -122,7 +122,7 @@ namespace DataDictionary.Main.Forms.Scripting
             base.SaveCommand_Click(sender, e);
 
             if (formBinding.TryGetFile(out IDirectoryValue? directory, out IFileValue? file))
-            { DoWork(saveFileDialog.SaveDialog(directory, file), onCompleting); }
+            { DoWork(saveFileDialog.SaveFile(directory, file), onCompleting); }
 
             void onCompleting(RunWorkerCompletedEventArgs args)
             {
@@ -132,19 +132,15 @@ namespace DataDictionary.Main.Forms.Scripting
         }
 
         private void DocumentNewCommand_Click(object sender, EventArgs e)
-        {
-            throw new NotImplementedException();
-            //Activate(() => new Forms.Scripting.TransformDocument(transformIndex, formBinding.GetData));
-        }
+        { Activate(() => new Forms.Scripting.Document(templateIndex, formBinding.GetData) { InitialTransform = transformIndex }); }
 
         private void DocumentOpenCommand_Click(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
-            //if (formBinding.DocumentData.TryGetCurrent(out TransformDocumentValue? value))
-            //{
-            //    DocumentIndex key = new DocumentIndex(value);
-            //    Activate(() => new Forms.Scripting.TransformDocument(key, formBinding.GetData), o => o.IsOpenItem(key));
-            //}
+            if (formBinding.DocumentData.TryGetCurrent(out DocumentValue? value))
+            {
+                DocumentIndex key = new DocumentIndex(value);
+                Activate(() => new Forms.Scripting.Document(key, formBinding.GetData), o => o.IsOpenItem(key));
+            }
         }
 
         private void RelativePathData_SelectCommand(object sender, EventArgs e)
@@ -163,7 +159,7 @@ namespace DataDictionary.Main.Forms.Scripting
         private void ScriptFileNameData_SelectCommand(object sender, EventArgs e)
         {
             if (formBinding.TryGetFile(out IDirectoryValue? directory, out IFileValue? file))
-            { openFileDialog.SelectDialog(directory, file); }
+            { openFileDialog.SelectFile(directory, file); }
         }
 
         private void ScriptFileNameData_Validated(object sender, EventArgs e)
@@ -214,17 +210,6 @@ namespace DataDictionary.Main.Forms.Scripting
             { errorProvider.SetError(relativePathData.ErrorControl, exception); }
         }
 
-        private void SchemaIdData_Validated(object sender, EventArgs e)
-        {
-            errorProvider.SetError(schemaIdData.ErrorControl, String.Empty);
-
-            if (formBinding.TransformData.TryGetCurrent(out TransformValue? transform))
-            {
-                if (!new SchemaDefinitionIndex(transform).HasValue)
-                { errorProvider.SetError(schemaIdData.ErrorControl, "Missing Value"); }
-            }
-        }
-
         private void BindingTemplate_CurrentItemChanged(object sender, EventArgs e)
         {
             if (formBinding.TemplateData.TryGetCurrent(out TemplateValue? template)
@@ -237,7 +222,7 @@ namespace DataDictionary.Main.Forms.Scripting
                     rootFolderData.ValidateChildren();
                 }
 
-                if(!String.IsNullOrWhiteSpace(template.RelativePath)
+                if (!String.IsNullOrWhiteSpace(template.RelativePath)
                     && String.IsNullOrWhiteSpace(transform.RelativePath))
                 {
                     transform.RelativePath = template.RelativePath;
